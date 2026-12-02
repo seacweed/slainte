@@ -195,6 +195,7 @@ namespace Slainte.Bartending
             Require(BartendingViewport.TryGetPointerWorldPosition(null, screen, out var world), "Canvas pointer mapping failed.");
             Require(Vector2.Distance(screen, BartendingViewport.GetPointerScreenPosition(null, world)) < 1, "Viewport round trip drifted.");
             Checks.Add("Canvas/world pointer round trip");
+            CheckIceOnlyDispenser(session, worldRect);
             var coverage = CheckLiquidRenderCoverage(session);
             while (coverage.MoveNext()) yield return coverage.Current;
 
@@ -268,6 +269,7 @@ namespace Slainte.Bartending
             System.IO.Directory.CreateDirectory("PlaytestEvidence/GpuCraftingIntegration20261104/ProductionRecheck");
             ScreenCapture.CaptureScreenshot("PlaytestEvidence/GpuCraftingIntegration20261104/ProductionRecheck/production-good-cocktail.png");
             yield return null;
+            var dispenser = session.Rig.World.Dispenser;
             Require(session.Rig.Interactor.ConsumePrimaryClick(servingScreen), "The serving click was not consumed. "
                 + $"held={session.Rig.Interactor.Held}, position={glass.Position}, target={glass.TargetPosition}, screen={servingScreen}; "
                 + session.Rig.Interactor.DescribePointerBlockers(servingScreen));
@@ -297,6 +299,10 @@ namespace Slainte.Bartending
             session = bootstrap.ActiveSession;
             Require(session.Rig == firstRig && session.Rig.inputCamera.targetTexture == firstTarget,
                 "Repeated crafting reallocated its GPU rig or viewport target.");
+            Require(dispenser.Mode == FluidExperimentDispenserMode.Ice && !dispenser.IsDispensing
+                && dispenser.bodyRenderer.sprite == dispenser.iceSprite,
+                "The reused hose did not reset to idle ice mode for the next order.");
+            Checks.Add("the hose starts the next order in idle ice mode");
             Checks.Add("prepared GPU rig/RenderTexture reused across business and episode sessions");
             session.Rig.Interactor.InputSuspended = true;
             session.Rig.Interactor.enabled = false;
@@ -346,15 +352,28 @@ namespace Slainte.Bartending
             var cabinet = Resources.Load<ToolCabinetCatalog>(ProjectResourcePaths.BartendingToolCabinetCatalog);
             var ids = cabinet.glasses.Where(d => d != null).Select(d => d.StableId)
                 .Concat(cabinet.tools.Where(d => d != null).Select(d => d.StableId));
+            var labels = FindFirstObjectByType<BartendingInteractionOverlay>();
+            Require(labels != null, "GPU vessel contents overlay is missing.");
             foreach (string id in ids)
             {
                 if (!tools.TryGetShelfWorldSize(id, out var expected)) continue;
                 Require(bootstrap.TryPickUpCabinetItem(id, screen.center, out var reason), reason);
                 var body = session.Rig.Interactor.Held;
                 CheckHeight(body, expected, id);
-                if (body.kind == LabItemKind.Jigger || body.kind == LabItemKind.Shaker)
+                bool isGlass = cabinet.TryGetGlass(id, out var glassDefinition);
+                if (isGlass)
+                    Require(body.kind == LabItemKind.Glass && Mathf.Approximately(body.capacityMl, glassDefinition.capacityMl),
+                        $"GPU glass capacity differs from its cabinet definition: {id}.");
+                bool hasContentsLabel = isGlass || body.kind is LabItemKind.Jigger or LabItemKind.Shaker;
+                void CheckContentsLabel(float amount)
                 {
-                    var labels = FindFirstObjectByType<BartendingInteractionOverlay>();
+                    string expectedMl = isGlass ? $"{amount:0.#} / {glassDefinition.capacityMl:0.#} ml" : $"{amount:0.#} ml";
+                    Require(labels.TryGetGpuVesselContentsText(body, out var text)
+                        && (isGlass ? text == expectedMl : text.EndsWith(expectedMl, StringComparison.Ordinal)),
+                        $"GPU contents label for {id} was '{text}', expected '{expectedMl}'.");
+                }
+                if (hasContentsLabel)
+                {
                     var labelIngredient = catalog.bottles.First(d => d != null && d.item != null).item;
                     session.Rig.Liquid.ResetSimulation();
                     float expectedTotal = 0;
@@ -367,27 +386,29 @@ namespace Slainte.Bartending
                         session.Rig.World.TickLiquid(.02f);
                         session.Rig.Liquid.ReadbackNow();
                         yield return new WaitForSecondsRealtime(.15f);
-                        string expectedMl = expectedTotal.ToString("0.#") + " ml";
-                        Require(labels.TryGetGpuVesselContentsText(body, out var text) && text.EndsWith(expectedMl),
-                            $"GPU volume label differs from contents: {id}, {text}.");
+                        CheckContentsLabel(expectedTotal);
                     }
                     session.Rig.Liquid.ResetSimulation();
                     session.Rig.World.TickLiquid(.02f);
                     session.Rig.Liquid.ReadbackNow();
                     yield return new WaitForSecondsRealtime(.15f);
-                    Require(labels.TryGetGpuVesselContentsText(body, out var empty) && empty.EndsWith("0 ml"), "Empty GPU vessel label was stale.");
-                    Checks.Add(id + " live contents label updates 0.5 -> 1 -> 0 ml");
+                    CheckContentsLabel(0);
                 }
                 Vector3 scale = body.transform.localScale;
                 Require(session.Supply.TryReturnTool(out reason), reason);
-                if (body.kind == LabItemKind.Jigger || body.kind == LabItemKind.Shaker)
+                if (hasContentsLabel)
                 {
                     yield return new WaitForSecondsRealtime(.15f);
-                    Require(!FindFirstObjectByType<BartendingInteractionOverlay>().TryGetGpuVesselContentsText(body, out _),
-                        "A stored GPU tool retained its volume label.");
+                    Require(!labels.TryGetGpuVesselContentsText(body, out _), $"Stored GPU vessel {id} retained its volume label.");
                 }
                 Require(bootstrap.TryPickUpCabinetItem(id, screen.center, out reason), reason);
                 Require(session.Rig.Interactor.Held == body && body.transform.localScale == scale, "Cabinet restore changed scale or identity.");
+                if (hasContentsLabel)
+                {
+                    yield return new WaitForSecondsRealtime(.15f);
+                    CheckContentsLabel(0);
+                    Checks.Add(id + " live contents label updates 0.5 -> 1 -> 0 ml and follows storage/restoration");
+                }
                 Require(session.Supply.TryReturnTool(out reason), reason);
                 cabinetItems++;
             }
@@ -417,6 +438,50 @@ namespace Slainte.Bartending
             Checks.Add($"shelf-sized {bottles} bottles and {cabinetItems} tools/glasses; restore scale stable; liquid/ice cross table and retire below bounds");
         }
 
+        private void CheckIceOnlyDispenser(GpuCraftingSession session, Rect worldRect)
+        {
+            var world = session.Rig.World;
+            var dispenser = world.Dispenser;
+            var interactor = session.Rig.Interactor;
+            Require(dispenser != null, "Production hose is missing.");
+            foreach (Vector2 modeButton in new[] { dispenser.IceButtonWorld, dispenser.HotButtonWorld })
+            {
+                Require(interactor.PickAt(modeButton) && interactor.HeldDispenser == null
+                    && interactor.Held == null && dispenser.State == FluidExperimentDispenserState.Docked
+                    && dispenser.Mode == FluidExperimentDispenserMode.Ice && dispenser.bodyRenderer.sprite == dispenser.iceSprite,
+                    "A mode button changed the ice-only hose or picked up an item.");
+            }
+
+            var existingItems = new HashSet<FluidExperimentBody>(world.Items);
+            Physics2D.SyncTransforms();
+            Require(interactor.PickAt(dispenser.Body.LocalToWorld(Vector2.zero)) && interactor.HeldDispenser == dispenser,
+                "The ice-only hose could not be picked up by its handle.");
+            try
+            {
+                float floorY = session.Rig.environment.table.bounds.max.y;
+                interactor.MoveHeld(new Vector2(worldRect.center.x, Mathf.Lerp(floorY, worldRect.yMax, .68f)));
+                Physics2D.SyncTransforms();
+                float remaining = dispenser.RemainingMl;
+                int count = dispenser.SpawnedIceCount;
+                dispenser.SetDispensing(true);
+                dispenser.Tick(Mathf.Max(.02f, dispenser.iceInterval));
+                Require(dispenser.SpawnedIceCount == count + 1 && Mathf.Approximately(dispenser.RemainingMl, remaining - 10f)
+                    && world.Items.Count(item => item != null && item.kind == LabItemKind.Ice && !existingItems.Contains(item)) == 1,
+                    "The held hose did not release exactly one ice cube: " + dispenser.BlockedReason);
+            }
+            finally
+            {
+                interactor.ReleaseWithVelocity(Vector2.zero);
+                foreach (var item in world.Items.Where(item => item != null && item.kind == LabItemKind.Ice && !existingItems.Contains(item)).ToArray())
+                {
+                    item.gameObject.SetActive(false);
+                    Destroy(item.gameObject);
+                }
+                dispenser.ResetDispenser();
+            }
+            Checks.Add("ice-only hose consumes both mode-button clicks and dispenses ice when held");
+        }
+
         private IEnumerator CheckDispenserDialogueFade(DialogueController dialogue)
         {
             float deadline = Time.realtimeSinceStartup + 10;
@@ -425,6 +490,11 @@ namespace Slainte.Bartending
             var session = FindFirstObjectByType<GpuCraftingSession>();
             var dock = session.Viewport.transform.Find("DockedDispenser");
             Require(dock != null, "The dispenser is missing its idle view.");
+            var dispenser = session.Rig.World.Dispenser;
+            var handle = dock.Find("Handle")?.GetComponent<UnityEngine.UI.Image>();
+            Require(dispenser != null && dispenser.Mode == FluidExperimentDispenserMode.Ice && !dispenser.IsDispensing
+                && dispenser.bodyRenderer.sprite == dispenser.iceSprite && handle != null && handle.sprite == dispenser.iceSprite,
+                "The prepared hose did not show idle ice mode.");
             var orderTicket = FindFirstObjectByType<OrderTicketUI>();
             var viewportParent = session.Viewport.transform.parent;
             var orderLayer = orderTicket != null ? orderTicket.transform : null;

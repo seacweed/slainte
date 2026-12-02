@@ -17,7 +17,7 @@ namespace Slainte.Editor
         {
             ValidateAll();
             Debug.Log(
-                "[WorldCapacityLabelValidator] Beaker-family label filtering and styling passed.");
+                "[WorldCapacityLabelValidator] Vessel label coverage and styling passed.");
         }
 
         public static void RunCommandLine()
@@ -26,7 +26,7 @@ namespace Slainte.Editor
             {
                 ValidateAll();
                 Debug.Log(
-                    "[WorldCapacityLabelValidator] Beaker-family label filtering and styling passed.");
+                    "[WorldCapacityLabelValidator] Vessel label coverage and styling passed.");
                 EditorApplication.Exit(0);
             }
             catch (Exception exception)
@@ -86,16 +86,17 @@ namespace Slainte.Editor
                 Require(overlay != null, "World capacity overlay was not created.");
                 Canvas.ForceUpdateCanvases();
 
-                Require(overlay.VisibleVesselLabelCount == 3,
-                    "Only beaker, 30 ml jigger, and cobbler shaker should have labels.");
+                Require(overlay.VisibleVesselLabelCount == 4,
+                    "Beaker, jigger, shaker, and cocktail glass should each have one label.");
                 Require(overlay.TryGetVesselContentsText(beaker, out _),
                     "Standalone beaker capacity label is missing.");
                 Require(overlay.TryGetVesselContentsText(jigger, out _),
                     "30 ml jigger capacity label is missing.");
                 Require(overlay.TryGetVesselContentsText(shaker, out _),
                     "Cobbler shaker capacity label is missing.");
-                Require(!overlay.TryGetVesselContentsText(glass, out _),
-                    "Cocktail glass incorrectly received a world capacity label.");
+                Require(overlay.TryGetVesselContentsText(glass, out string glassText)
+                        && glassText == "0 / 275 ml",
+                    "Cocktail glass capacity label is incorrect: " + glassText);
 
                 TMP_FontAsset expectedFont = settings.contentsLabelFont != null
                     ? settings.contentsLabelFont
@@ -120,8 +121,8 @@ namespace Slainte.Editor
                     Require(Mathf.Approximately(text.fontSize, TestFontSize),
                         "Capacity label ignored the inspector-selected font size.");
                 }
-                Require(capacityTextCount == 3,
-                    "Exactly three beaker-family capacity text objects are required.");
+                Require(capacityTextCount == 4,
+                    "Exactly four vessel capacity text objects are required.");
             }
             finally
             {
@@ -158,7 +159,7 @@ namespace Slainte.Editor
             BoxCollider2D trigger = item.AddComponent<BoxCollider2D>();
             trigger.isTrigger = true;
             GlassController glass = item.AddComponent<GlassController>();
-            item.AddComponent<VesselLiquidTracker>();
+            glass.ConfigureServingIdentity("rock", 275f);
             return glass;
         }
 

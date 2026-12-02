@@ -49,6 +49,7 @@ namespace Slainte.Bartending
             var root = FluidExperimentObjectFactory.CreateInactive(settings.gpuCrafting.runtimePrefab.gameObject, transform, "GpuCraftingRuntime");
             Rig = root.GetComponent<FluidExperimentRuntimeRig>();
             Rig.world.itemLayer = Mathf.Clamp(settings.renderLayer, 8, 31);
+            Rig.world.DispenserIceOnly = true;
             worldCamera = BartendingSessionBuilder.CreateWorldCamera(transform, settings, Rig.world.itemLayer);
             Rig.inputCamera = worldCamera;
             Rig.seedLiquids = false;

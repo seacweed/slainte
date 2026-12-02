@@ -35,6 +35,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         public FluidExperimentBody Body => body;
         public FluidExperimentDispenserState State { get; private set; }
         public FluidExperimentDispenserMode Mode { get; private set; }
+        internal bool IceOnly { private get; set; }
         public bool CollisionSuppressed { get; private set; }
         public float RemainingMl => remainingMl;
         public bool IsAvailable => isActiveAndEnabled && body != null && body.World != null
@@ -75,7 +76,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             Vector2 local = body.WorldToLocal(point);
             bool ice = iceButtonLocal.Contains(local), hot = hotButtonLocal.Contains(local);
             if (!ice && !hot) return false;
-            if (State != FluidExperimentDispenserState.Docked) return true;
+            if (IceOnly || State != FluidExperimentDispenserState.Docked) return true;
             FluidExperimentDispenserMode next = ice ? FluidExperimentDispenserMode.Ice : FluidExperimentDispenserMode.Hot;
             Mode = Mode == next ? FluidExperimentDispenserMode.None : next;
             StopEmission(); RefreshSprite();
@@ -131,7 +132,8 @@ namespace Slainte.Bartending.FluidGpuExperiment
         {
             EnsureInitialized(); StopEmission();
             suspensionJoint.enabled = false;
-            remainingMl = Mathf.Max(0, capacityMl); Mode = FluidExperimentDispenserMode.None;
+            remainingMl = Mathf.Max(0, capacityMl);
+            Mode = IceOnly ? FluidExperimentDispenserMode.Ice : FluidExperimentDispenserMode.None;
             State = FluidExperimentDispenserState.Docked; target = dockPosition;
             reelSpeed = 0; heldVelocity = Vector2.zero;
             spawnedIce.Clear(); SpawnedIceCount = 0; BlockedReason = null;

@@ -115,18 +115,18 @@ namespace Slainte.Bartending
 
     // 바텐딩 뷰포트 위에 그려지는 UI 오버레이. 두 가지 역할을 겸한다:
     // (1) 서빙 글라스를 들고 있을 때 손님 위치에 서빙 타겟 사각형을 페이드로 표시,
-    // (2) 슬롯에 놓인 비커/글라스 위에 실시간 액체 성분 라벨(RefreshLabelContent)을 띄운다.
+    // (2) 용기 옆에 실시간 액체 성분 또는 서빙 잔의 용량을 표시한다.
     public sealed class BartendingInteractionOverlay : MonoBehaviour, IBartendingServeTarget
     {
         private sealed class VesselLabel
         {
-            public SlotController Slot;
             public IBartendingItem Item;
             public VesselLiquidTracker Tracker;
             public FluidExperimentBody GpuBody;
             public RectTransform Root;
             public TextMeshProUGUI Text;
-            public GameObject Target => GpuBody != null ? GpuBody.gameObject : Item?.GameObject;
+            public GameObject Target;
+            public bool IsGlass => Item is GlassController || (GpuBody != null && GpuBody.kind == LabItemKind.Glass);
         }
 
         private readonly Dictionary<object, VesselLabel> labels = new();
@@ -303,13 +303,9 @@ namespace Slainte.Bartending
         {
             rootRect = transform as RectTransform;
             worldCamera = camera;
-            servingGlass = glass;
             settings = sessionSettings;
             servingTargetImage = CreateServingTargetImage();
-            servingGlassHeld = servingGlass != null && servingGlass.IsPickedUp;
-            if (servingGlass != null)
-                servingGlass.HeldStateChanged += HandleServingGlassHeldStateChanged;
-            RefreshServingTarget();
+            SetServingGlass(glass);
 
             if (slots == null)
                 return;
@@ -334,16 +330,23 @@ namespace Slainte.Bartending
 
         public void SetServingGlass(GlassController glass)
         {
-            if (servingGlass == glass)
+            if (ReferenceEquals(servingGlass, glass))
                 return;
 
+            RemoveLabel(servingGlass);
             if (servingGlass != null)
                 servingGlass.HeldStateChanged -= HandleServingGlassHeldStateChanged;
 
             servingGlass = glass;
             servingGlassHeld = servingGlass != null && servingGlass.IsPickedUp;
             if (servingGlass != null)
+            {
                 servingGlass.HeldStateChanged += HandleServingGlassHeldStateChanged;
+                var tracker = servingGlass.GetComponentInChildren<VesselLiquidTracker>(true);
+                VesselLabel label = CreateVesselLabel(null, servingGlass, tracker);
+                labels.Add(servingGlass, label);
+                RefreshLabelContent(label);
+            }
             RefreshServingTarget();
         }
 
@@ -440,14 +443,12 @@ namespace Slainte.Bartending
                 if (pair.Key is FluidExperimentBody body && (body == null || !body.isActiveAndEnabled))
                     removedGpuLabels.Add(pair.Key);
             foreach (var key in removedGpuLabels)
-            {
-                if (labels[key].Root != null) Destroy(labels[key].Root.gameObject);
-                labels.Remove(key);
-            }
+                RemoveLabel(key);
             foreach (var body in gpuWorld.Items)
             {
                 if (body == null || !body.isActiveAndEnabled || !body.IsVessel
-                    || (body.kind != LabItemKind.Jigger && body.kind != LabItemKind.Shaker) || labels.ContainsKey(body)) continue;
+                    || body.kind is not (LabItemKind.Glass or LabItemKind.Jigger or LabItemKind.Shaker)
+                    || labels.ContainsKey(body)) continue;
                 labels.Add(body, CreateVesselLabel(null, null, null, body));
             }
         }
@@ -578,17 +579,24 @@ namespace Slainte.Bartending
             VesselLiquidTracker tracker,
             FluidExperimentBody gpuBody = null)
         {
+            var label = new VesselLabel
+            {
+                Item = item,
+                Tracker = tracker,
+                GpuBody = gpuBody,
+                Target = gpuBody != null ? gpuBody.gameObject : item.GameObject
+            };
             GameObject labelObject = new GameObject(
-                "VesselContents_" + (gpuBody != null ? gpuBody.name : slot.name),
+                "VesselContents_" + (slot != null ? slot.name : label.Target.name),
                 typeof(RectTransform),
                 typeof(CanvasRenderer),
-                typeof(Image));
+                typeof(UnityEngine.UI.Image));
             RectTransform labelRect = (RectTransform)labelObject.transform;
             labelRect.SetParent(rootRect, false);
             labelRect.anchorMin = new Vector2(0.5f, 0.5f);
             labelRect.anchorMax = new Vector2(0.5f, 0.5f);
             labelRect.pivot = new Vector2(0.5f, 0.5f);
-            Image background = labelObject.GetComponent<Image>();
+            var background = labelObject.GetComponent<UnityEngine.UI.Image>();
             background.color = settings.contentsLabelBackgroundColor;
             background.raycastTarget = false;
 
@@ -610,19 +618,13 @@ namespace Slainte.Bartending
                 : TMP_Settings.defaultFontAsset;
             text.fontSize = Mathf.Max(8, settings.contentsLabelFontSize);
             text.color = settings.contentsLabelTextColor;
-            text.alignment = TextAlignmentOptions.TopLeft;
+            text.alignment = label.IsGlass ? TextAlignmentOptions.Center : TextAlignmentOptions.TopLeft;
             text.overflowMode = TextOverflowModes.Overflow;
             text.raycastTarget = false;
 
-            return new VesselLabel
-            {
-                Slot = slot,
-                Item = item,
-                Tracker = tracker,
-                GpuBody = gpuBody,
-                Root = labelRect,
-                Text = text
-            };
+            label.Root = labelRect;
+            label.Text = text;
+            return label;
         }
 
         private void RefreshLabelContents()
@@ -633,9 +635,11 @@ namespace Slainte.Bartending
 
         private void RefreshLabelContent(VesselLabel label)
         {
-            if (label == null || (label.Tracker == null && label.GpuBody == null) || label.Text == null)
+            if (label == null || label.Text == null)
                 return;
 
+            var glass = label.Item as GlassController;
+            bool isGlass = label.IsGlass;
             visibleVolumes.Clear();
             float totalMl = 0;
             if (label.GpuBody != null)
@@ -643,19 +647,36 @@ namespace Slainte.Bartending
                 foreach (var pair in gpuWorld.Liquid.IngredientsIn(label.GpuBody.Id))
                 {
                     totalMl += (float)pair.Value;
-                    if (pair.Key != null && pair.Value >= Mathf.Max(0f, settings.contentsMinimumVisibleMl))
+                    if (!isGlass && pair.Key != null && pair.Value >= Mathf.Max(0f, settings.contentsMinimumVisibleMl))
                         visibleVolumes.Add(new KeyValuePair<ItemDef, float>(pair.Key, (float)pair.Value));
                 }
             }
             else
             {
-                CocktailComposition composition = label.Tracker.BuildComposition();
-                totalMl = composition.TotalVolumeMl;
-                foreach (KeyValuePair<ItemDef, float> pair in composition.Volumes)
+                // Legacy serving glasses may add their tracker in Start, after the overlay is created.
+                VesselLiquidTracker tracker = label.Tracker;
+                if (tracker == null && glass != null)
+                    tracker = glass.LiquidTracker;
+                if (tracker != null)
                 {
-                    if (pair.Key != null && pair.Value >= Mathf.Max(0f, settings.contentsMinimumVisibleMl))
-                        visibleVolumes.Add(pair);
+                    CocktailComposition composition = tracker.BuildComposition();
+                    totalMl = composition.TotalVolumeMl;
+                    if (!isGlass)
+                    {
+                        foreach (KeyValuePair<ItemDef, float> pair in composition.Volumes)
+                        {
+                            if (pair.Key != null && pair.Value >= Mathf.Max(0f, settings.contentsMinimumVisibleMl))
+                                visibleVolumes.Add(pair);
+                        }
+                    }
                 }
+            }
+
+            if (isGlass)
+            {
+                float capacityMl = label.GpuBody != null ? label.GpuBody.capacityMl : glass.CapacityMl;
+                label.Text.text = $"{totalMl:0.#} / {capacityMl:0.#} ml";
+                return;
             }
 
             visibleVolumes.Sort((left, right) =>
@@ -722,7 +743,9 @@ namespace Slainte.Bartending
 
                 Vector2 size = settings.contentsLabelSizePixels;
                 size.x = Mathf.Max(80f, size.x);
-                size.y = Mathf.Max(50f, size.y);
+                size.y = label.IsGlass
+                    ? Mathf.Max(36f, label.Text.fontSize + 16f)
+                    : Mathf.Max(50f, size.y);
                 float x = Mathf.Max(left.x, right.x)
                     + Mathf.Max(0f, settings.contentsLabelOffsetPixels.x);
                 if (x + size.x > viewportRect.xMax)
@@ -794,12 +817,12 @@ namespace Slainte.Bartending
                 Mathf.Abs(localMax.y - localMin.y));
         }
 
-        private void RemoveLabel(SlotController slot)
+        private void RemoveLabel(object key)
         {
-            if (slot == null || !labels.TryGetValue(slot, out VesselLabel label))
+            if (key == null || !labels.TryGetValue(key, out VesselLabel label))
                 return;
 
-            labels.Remove(slot);
+            labels.Remove(key);
             if (label?.Root != null)
                 Destroy(label.Root.gameObject);
         }

@@ -140,15 +140,12 @@ namespace Slainte.Bartending.EditorTools
             Require(session.CobblerShaker is BeakerController,
                 "Cobbler shaker is not using the common beaker controller.");
             Require(session.Slots.Count == 8, "Expected exactly eight functional bartending slots.");
-            Require(session.InteractionOverlay.VisibleVesselLabelCount == 2,
-                "Only beaker-family capacity labels should exist after slot snap.");
+            Require(session.InteractionOverlay.VisibleVesselLabelCount == 3,
+                "The beaker, shaker, and serving glass should each have a label after slot snap.");
             Require(!session.InteractionOverlay.IsServingTargetVisible,
                 "Serving target is visible while the serving glass is not held.");
 
-            Require(!session.InteractionOverlay.TryGetVesselContentsText(
-                    session.ServingGlass,
-                    out _),
-                "Serving glass incorrectly received a world capacity label.");
+            ValidateEmptyServingGlassLabel(session.InteractionOverlay, session.ServingGlass);
             ValidateEmptyContentsLabel(session.InteractionOverlay, session.Beaker, "beaker");
             ValidateEmptyContentsLabel(session.InteractionOverlay, session.CobblerShaker, "shaker");
             ValidateCapacityLabelPresentation(session.InteractionOverlay);
@@ -172,8 +169,9 @@ namespace Slainte.Bartending.EditorTools
                 "Sandbox serving target rect could not be resolved.");
             Require(targetRect.width > 0f && targetRect.height > 0f,
                 "Sandbox serving target rect has no area.");
-            Require(overlay.VisibleVesselLabelCount == 2,
-                "Picking up the glass changed beaker-family capacity labels.");
+            Require(overlay.VisibleVesselLabelCount == 3,
+                "Picking up the glass changed the number of vessel capacity labels.");
+            ValidateEmptyServingGlassLabel(overlay, glass);
 
             Vector2 outside = new Vector2(targetRect.xMin - 10f, targetRect.center.y);
             Require(!glass.TryRequestServeAtScreenPosition(outside, true),
@@ -207,11 +205,10 @@ namespace Slainte.Bartending.EditorTools
 
             Require(session.InteractionOverlay.TryGetVesselContentsText(beaker, out string text),
                 "Beaker contents label disappeared while it was slotted.");
-            Require(text.Contains(testLiquid.displayName, StringComparison.Ordinal),
-                "Beaker contents label does not show the liquid name: " + text);
-            Require(text.Contains("37.5 ml", StringComparison.Ordinal),
-                "Beaker contents label does not show the liquid volume: " + text);
-            Require(text.Contains("합계 37.5 ml", StringComparison.Ordinal),
+            string expectedVolume = $"{TestLiquidVolumeMl:0.#} ml";
+            Require(text.Contains($"<b>{testLiquid.displayName}</b>  •  {expectedVolume}", StringComparison.Ordinal),
+                "Beaker contents label does not show the liquid name and volume: " + text);
+            Require(text.EndsWith($"<b>합계</b>  •  {expectedVolume}", StringComparison.Ordinal),
                 "Beaker contents label does not show the total volume: " + text);
 
             Require(testParticle.VesselOwner == beaker.LiquidTracker,
@@ -348,8 +345,9 @@ namespace Slainte.Bartending.EditorTools
                 "Session reset reused the destroyed interaction overlay.");
             Require(oldOverlay == null,
                 "Old interaction overlay survived session destruction.");
-            Require(session.InteractionOverlay.VisibleVesselLabelCount == 2,
-                "Recreated session did not restore only the beaker-family labels.");
+            Require(session.InteractionOverlay.VisibleVesselLabelCount == 3,
+                "Recreated session did not restore all three vessel capacity labels.");
+            ValidateEmptyServingGlassLabel(session.InteractionOverlay, session.ServingGlass);
             Require(session.InteractionOverlay.TryGetServeTargetScreenRect(out Rect targetRect)
                     && targetRect.width > 0f
                     && targetRect.height > 0f,
@@ -957,8 +955,18 @@ namespace Slainte.Bartending.EditorTools
         {
             Require(overlay.TryGetVesselContentsText(item, out string text),
                 label + " contents label is missing.");
-            Require(text.Contains("합계 0 ml", StringComparison.Ordinal),
+            Require(text.EndsWith("<b>합계</b>  •  0 ml", StringComparison.Ordinal),
                 label + " empty contents label is incorrect: " + text);
+        }
+
+        private static void ValidateEmptyServingGlassLabel(
+            BartendingInteractionOverlay overlay,
+            GlassController glass)
+        {
+            Require(glass != null, "Serving glass is missing.");
+            string expectedText = $"0 / {glass.CapacityMl:0.#} ml";
+            Require(overlay.TryGetVesselContentsText(glass, out string text) && text == expectedText,
+                "Serving glass capacity label is incorrect: " + text);
         }
 
         private static void ValidateCapacityLabelPresentation(
@@ -996,8 +1004,8 @@ namespace Slainte.Bartending.EditorTools
                     "World capacity label did not use the inspector-selected font size.");
             }
 
-            Require(capacityTextCount == 2,
-                "Exactly two beaker-family capacity text objects are required.");
+            Require(capacityTextCount == 3,
+                "Exactly three vessel capacity text objects are required.");
         }
 
         private static void HandleServeRequested(GlassController glass)
