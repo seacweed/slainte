@@ -8,7 +8,6 @@ public class InputRouter : MonoBehaviour
     [Header("Dependencies")]
     [SerializeField] private GameModeManager    modeManager;
     [SerializeField] private RecipeBookUI       recipeBook;
-    [SerializeField] private OrderTicketManager orderTicketManager;
     [SerializeField] private IngredientSelectionUI ingredientSelection;
     [SerializeField] private DialogueController dialogue;
 
@@ -26,7 +25,6 @@ public class InputRouter : MonoBehaviour
         bool advancePressed = Input.GetMouseButtonDown(0)
             || (!searchFocused && WasPressed(keyboard?.spaceKey, KeyCode.Space));
         bool bookPressed     = !searchFocused && WasPressed(keyboard?.qKey, KeyCode.Q);
-        bool ticketPressed   = !searchFocused && WasPressed(keyboard?.eKey, KeyCode.E);
         bool previousPressed = !searchFocused && WasPressed(keyboard?.aKey, KeyCode.A);
         bool nextPressed     = !searchFocused && WasPressed(keyboard?.dKey, KeyCode.D);
 
@@ -37,7 +35,7 @@ public class InputRouter : MonoBehaviour
             case GameMode.OrderMode:
                 if (advancePressed) dialogue?.Advance();
                 if (bookPressed)    recipeBook?.Toggle();
-                if (ticketPressed)  orderTicketManager?.ToggleTicket();
+                // 주문서는 플레이어가 직접 여닫지 않는다. OrderTicketManager가 흐름에 따라 자동으로 연다.
                 if (WasPressed(keyboard?.digit2Key, KeyCode.Alpha2) && testEpisode != null)
                 {
                     // 개발용 단축키: 진행도 기록 없이 러너만 바로 돌려 연출을 확인한다.
@@ -52,7 +50,6 @@ public class InputRouter : MonoBehaviour
             case GameMode.CraftingMode:
                 if (advancePressed) RouteAdvanceToEncounter();
                 if (bookPressed)    recipeBook?.Toggle();
-                if (ticketPressed)  orderTicketManager?.ToggleTicket();
                 // 술 선택 공간은 제조 중에만 올라와 있으므로 대분류 전환도 제조 모드에서만 받는다.
                 if (previousPressed) ingredientSelection?.ShowPrevious();
                 if (nextPressed)     ingredientSelection?.ShowNext();
