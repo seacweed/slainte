@@ -38,7 +38,6 @@ public class OrderTicketUI : MonoBehaviour
     [Header("참조")]
     [SerializeField] private RectTransform ticketRect;
     [SerializeField] private CanvasGroup   canvasGroup;
-    [SerializeField] private Button        toggleButton;
     [SerializeField] private Image         panelImage;
 
     [Header("이동 연출")]
@@ -60,7 +59,6 @@ public class OrderTicketUI : MonoBehaviour
         SetMoodPercent(defaultMoodPercent);
         ClearContent();
         ApplyClosedState();
-        SetButtonInteractable(true);
     }
 
     public void Show(OrderTicketData data)
@@ -115,14 +113,7 @@ public class OrderTicketUI : MonoBehaviour
         ResetScrollToTop();
     }
 
-    public void Toggle()
-    {
-        if (_slideCo != null) return;
-
-        if      (_state == TicketState.Open)   BeginClose();
-        else if (_state == TicketState.Closed) BeginOpen();
-    }
-
+    // 주문서는 플레이어가 직접 여닫지 않는다. 열고 닫는 시점은 OrderTicketManager·GameModeManager가 정한다.
     public void Open()
     {
         if (_state == TicketState.Closed) BeginOpen();
@@ -130,12 +121,9 @@ public class OrderTicketUI : MonoBehaviour
 
     public void HideAnimated() => BeginClose();
 
-    // EpisodeMode: close if open and disable interaction
-    // OrderMode/CraftingMode: re-enable interaction
+    // EpisodeMode 진입 시 열려 있으면 닫는다. 다른 모드로 돌아올 때 다시 여는 건 OrderTicketManager 몫이다.
     public void SetInteractable(bool on)
     {
-        SetButtonInteractable(on);
-
         if (!on && _state == TicketState.Open)
             BeginClose();
     }
@@ -178,11 +166,6 @@ public class OrderTicketUI : MonoBehaviour
     private void ApplySprite(Sprite s)
     {
         if (panelImage != null && s != null) panelImage.sprite = s;
-    }
-
-    private void SetButtonInteractable(bool on)
-    {
-        if (toggleButton) toggleButton.interactable = on;
     }
 
     private void ClearItems()

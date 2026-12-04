@@ -67,14 +67,6 @@ public class OrderTicketManager : MonoBehaviour
         ticketUI?.HideAnimated();
     }
 
-    // Ignored when no ticket has been prepared yet, so an empty ticket can't be toggled into view.
-    public void ToggleTicket()
-    {
-        if (_pendingTicketData == null
-            && string.IsNullOrWhiteSpace(_pendingTicketKey)) return;
-        ticketUI?.Toggle();
-    }
-
     // OrderMode: dialogue closes -> show ticket
     private void HandleDialogueClosed()
     {

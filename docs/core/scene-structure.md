@@ -51,13 +51,13 @@ BusinessScene
     │   │   ├── BarCounter     (table_crafting — 제조 상판 y 350~600, 윗변이 서빙 판정 아래 경계 + TableSlots: 런타임 슬롯 간격·배율 가이드, 지우지 말 것)
     │   │   ├── IngredientSelection  (IngredientSelectionUI — 술장 가운데, 항상 표시, 제조 중에만 조작, A/D 대분류 전환)
     │   │   ├── ToolSelection  (ToolSelectionUI — table_storage_glass_tool 배경, 왼쪽 잔·오른쪽 도구 진열)
-    │   │   └── CraftingSpace  (CraftingTable(table_bottom) + CraftingSlotRow(물리 바닥 y 470) + 런타임 BartendingViewport)
+    │   │   ├── CraftingSpace  (CraftingTable(table_bottom) + CraftingSlotRow(물리 바닥 y 470) + 런타임 BartendingViewport)
+    │   │   ├── OrderTicketPanel (OrderTicketUI — 플레이어가 여닫지 않음. OrderMode 대사 종료·CraftingMode 진입 시 자동 open, EpisodeMode에서 슬라이드 닫힘)
+    │   │   └── RecipeBookPanel  (RecipeBookUI — Q/버튼 토글, EpisodeMode에서 잠금)
     │   └── EpisodeRunner      (FrontCameraRig 밖 — 카메라 이동 영향 없음)
-    ├── DialoguePanel          (모든 모드에서 표시)
+    ├── DialoguePanel          (모든 모드에서 표시 — 도감·주문서보다 위에 그려짐)
     │   ├── DialogueController (공용 대화 렌더러)
     │   └── ChoiceContainer    (선택지 버튼 동적 생성)
-    ├── OrderTicketPanel       (OrderTicketUI, OrderMode/CraftingMode 진입 시 자동 open, EpisodeMode에서 잠금·슬라이드 닫힘)
-    ├── RecipeBookPanel        (RecipeBookUI, OrderTicketPanel과 동일한 open/lock 패턴)
     ├── CraftingJudgePanel     (CraftingJudgeUI, CraftingMode에서만 표시 — 임시 판정 버튼 6개, goodjob/badjob/midjob 4종)
     │   ├── GoodJobButton
     │   ├── MidIceButton
@@ -111,9 +111,9 @@ BartendingRuntime (런타임)
 
 ## 5. 카메라 추종 UI
 
-`FrontCameraRig`(2560×1440)는 대화 중 화자 슬롯으로 확대·이동하고, 제조에 들어가기 전에만 QHD 전체로 돌아온다([character-presentation.md](../gameplay/character-presentation.md#카메라-확대-포커스-frontcamerarig)). `OrderTicketPanel`/`RecipeBookPanel`·`DialoguePanel`은 리그 밖이라 확대되지 않고, 술 선택 공간·도구 공간·제작 공간은 리그 안에 있어 함께 확대된다(제조 중에는 항상 전체 화면).
+`FrontCameraRig`(2560×1440)는 대화 중 화자 슬롯으로 확대·이동하고, 제조에 들어가기 전에만 QHD 전체로 돌아온다([character-presentation.md](../gameplay/character-presentation.md#카메라-확대-포커스-frontcamerarig)). `DialoguePanel`만 리그 밖이라 확대되지 않는다. 술 선택 공간·도구 공간·제작 공간과 `OrderTicketPanel`·`RecipeBookPanel`은 리그 안에 있어 배경과 같은 비율로 함께 확대·이동한다(확대 중에는 아래 140px이 잘리고 좌우로 밀릴 수 있음, 제조 중에는 항상 전체 화면).
 
-단축키: 도감 Q, 주문서 E, 대분류 전환 A/D(제조 모드).
+단축키: 도감 Q, 대분류 전환 A/D(제조 모드). 주문서는 단축키·클릭으로 여닫을 수 없다.
 
 ## 6. 모드별 표시
 

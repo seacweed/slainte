@@ -78,6 +78,8 @@ DetailView — [<] + 오른쪽 정렬 이름(뒤로가기와 세로 중심 맞�
 ## 주문서 (`OrderTicketUI`)
 
 - 틀은 `주문서_screen`(789×461, 오른쪽 위 기둥 포함). 닫힘은 `hideOffsetY` 330만큼 위로 올려 아래 약 70px만 남긴다.
+- 플레이어가 여닫을 수 없다(단축키·클릭 토글 없음). 여닫는 시점은 `OrderTicketManager`·`GameModeManager`가 정한다.
+- 도감과 함께 `FrontCameraRig` 안에 있어 카메라 확대·이동을 배경과 같은 비율로 따른다. 말풍선(`DialoguePanel`)은 리그 밖이라 그 위에 그려진다.
 - 안쪽 왼쪽은 기존 주문자·주문 대사 텍스트(`Viewport`), 오른쪽은 표정 이미지(`MoodFace`, 180×180).
 - 표정: `SetMoodPercent(float)`가 `moodFaceThresholds`(기본 75/50/25, 이상이면 해당 표정)로 `moodFaceSprites`(order-face-1 최상 ~ 4 나쁨)를 고른다. 최상 100~75, 좋음 74~50, 보통 49~25, 나쁨 24~0. 아직 값을 주는 쪽이 없어 `defaultMoodPercent`(37.5, 보통)로 고정 표시된다.
 
