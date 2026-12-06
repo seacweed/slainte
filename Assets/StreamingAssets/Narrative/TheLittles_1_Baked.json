@@ -1,0 +1,70 @@
+{
+  "Nodes": [
+    {
+      "NodeId": "797e3277-1615-4a2b-9f06-a36014a20e06",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "1",
+      "NextNodeIds": ["fdccd995-1a63-470d-a611-840eb9ca51c3", "6743b31e-447e-47af-92e6-e77d7e310f7d", "48964a08-939c-47db-9fd6-e9f84007611c", "48964a08-939c-47db-9fd6-e9f84007611c", "48964a08-939c-47db-9fd6-e9f84007611c", "6743b31e-447e-47af-92e6-e77d7e310f7d"]
+    },
+    {
+      "NodeId": "fdccd995-1a63-470d-a611-840eb9ca51c3",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "10_1_1",
+      "NextNodeIds": ["a1919a94-e63f-4143-8009-586617cbe4a4"]
+    },
+    {
+      "NodeId": "6743b31e-447e-47af-92e6-e77d7e310f7d",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "10_2_1",
+      "NextNodeIds": ["a1919a94-e63f-4143-8009-586617cbe4a4"]
+    },
+    {
+      "NodeId": "48964a08-939c-47db-9fd6-e9f84007611c",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "10_3_1",
+      "NextNodeIds": ["a1919a94-e63f-4143-8009-586617cbe4a4"]
+    },
+    {
+      "NodeId": "a1919a94-e63f-4143-8009-586617cbe4a4",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "11",
+      "NextNodeIds": ["5ce8de27-34e4-4b90-8dcc-17f9f43f7ecd", "626a46ea-375a-4aae-8c65-724b439eeb73"]
+    },
+    {
+      "NodeId": "5ce8de27-34e4-4b90-8dcc-17f9f43f7ecd",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "31_1_1",
+      "NextNodeIds": ["da8d06d9-3638-4662-8daf-ad485def0e90"]
+    },
+    {
+      "NodeId": "626a46ea-375a-4aae-8c65-724b439eeb73",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "31_2_1",
+      "NextNodeIds": ["da8d06d9-3638-4662-8daf-ad485def0e90"]
+    },
+    {
+      "NodeId": "da8d06d9-3638-4662-8daf-ad485def0e90",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "32",
+      "NextNodeIds": ["9e9f7480-08ce-4192-98a0-5a504fdceeb0", "3e4eb7f3-bb92-45d6-9428-80ae5ceda4e1", "9e9f7480-08ce-4192-98a0-5a504fdceeb0"]
+    },
+    {
+      "NodeId": "9e9f7480-08ce-4192-98a0-5a504fdceeb0",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "35_1_1",
+      "NextNodeIds": ["9e28aa9c-f2ec-4ebd-8789-a29902d39472"]
+    },
+    {
+      "NodeId": "3e4eb7f3-bb92-45d6-9428-80ae5ceda4e1",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "35_2_1",
+      "NextNodeIds": ["9e28aa9c-f2ec-4ebd-8789-a29902d39472"]
+    },
+    {
+      "NodeId": "9e28aa9c-f2ec-4ebd-8789-a29902d39472",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "36",
+      "NextNodeIds": []
+    }
+  ]
+}

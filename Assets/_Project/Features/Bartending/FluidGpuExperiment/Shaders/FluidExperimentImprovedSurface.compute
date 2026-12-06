@@ -2,6 +2,7 @@
 #pragma kernel BuildSurfaceEllipses
 #pragma kernel ResetSurfaceHistory
 #pragma kernel RebaseSurfaceOwner
+#pragma kernel MeasureCalmGlassSurface
 #pragma target 5.0
 
 // Read-only view of the simulation. All writes target renderer-owned sidecars.
@@ -45,6 +46,15 @@ float2 _RebaseRotation;
 float _TickStartTime, _TickDuration, _ParticleRadius, _NominalVolume, _SupportMultiplier, _MaximumAspect, _CellSize;
 float2 _GridOrigin;
 
+int _CalmGlassOwner;
+float2 _CalmGlassVelocity;
+float4 _CalmGlassBounds;
+float _CalmGlassRimY;
+RWStructuredBuffer<float4> _CalmGlassSurface;
+groupshared float4 _CalmGlassMoments[64]; // mass, x, y, x squared
+groupshared float3 _CalmGlassRange[64]; // x times y, maximum y, maximum relative speed
+groupshared uint _CalmGlassUnsafe[64];
+
 float4 VesselParameters(uint owner)
 {
     for (int i = 1; i < _SurfaceVesselCount; ++i)
@@ -55,6 +65,85 @@ bool Visible(Particle p, Stream s)
 {
     return p.active != 0u && (p.stateFlags & 4u) == 0u && s.pending == 0u
         && p.volumeMl > 0 && all(isfinite(p.position));
+}
+
+// Exactly one group measures one glass after the physics tick. Coordinates near the
+// glass keep the variance computation stable even at the edges of the work area.
+[numthreads(64, 1, 1)]
+void MeasureCalmGlassSurface(uint3 laneId : SV_GroupThreadID)
+{
+    uint lane = laneId.x;
+    if (_CalmGlassOwner <= 0)
+    {
+        if (lane == 0u) _CalmGlassSurface[0] = 0;
+        return;
+    }
+
+    float originX = (_CalmGlassBounds.x + _CalmGlassBounds.z) * .5;
+    float4 moments = 0;
+    float crossMoment = 0, highestY = -1e20, fastest = 0;
+    uint unsafeSample = 0u;
+    for (uint index = lane; index < (uint)_ParticleCapacity; index += 64u)
+    {
+        Particle particle = _Particles[index];
+        if (!Visible(particle, _Streams[index])) continue;
+        if (particle.vesselId == (uint)_CalmGlassOwner)
+        {
+            if (!all(isfinite(particle.velocity)) || !isfinite(particle.volumeMl))
+            {
+                unsafeSample = 1u;
+                continue;
+            }
+            float x = particle.position.x - originX;
+            float y = particle.position.y - _CalmGlassRimY;
+            moments += particle.volumeMl * float4(1, x, y, x * x);
+            crossMoment += particle.volumeMl * x * y;
+            highestY = max(highestY, y);
+            fastest = max(fastest, length(particle.velocity - _CalmGlassVelocity));
+        }
+        else if (particle.vesselId == 0u && all(particle.position >= _CalmGlassBounds.xy)
+            && all(particle.position <= _CalmGlassBounds.zw))
+        {
+            // An incoming stream or a spill in this region takes priority over the effect.
+            unsafeSample = 1u;
+        }
+    }
+
+    _CalmGlassMoments[lane] = moments;
+    _CalmGlassRange[lane] = float3(crossMoment, highestY, fastest);
+    _CalmGlassUnsafe[lane] = unsafeSample;
+    GroupMemoryBarrierWithGroupSync();
+    for (uint stride = 32u; stride > 0u; stride >>= 1u)
+    {
+        if (lane < stride)
+        {
+            uint other = lane + stride;
+            _CalmGlassMoments[lane] += _CalmGlassMoments[other];
+            float3 ownRange = _CalmGlassRange[lane], otherRange = _CalmGlassRange[other];
+            _CalmGlassRange[lane] = float3(ownRange.x + otherRange.x, max(ownRange.yz, otherRange.yz));
+            _CalmGlassUnsafe[lane] |= _CalmGlassUnsafe[other];
+        }
+        GroupMemoryBarrierWithGroupSync();
+    }
+
+    if (lane != 0u) return;
+    _CalmGlassSurface[0] = 0;
+    float4 sums = _CalmGlassMoments[0];
+    float3 distribution = _CalmGlassRange[0];
+    const float maxRelativeSpeed = 2.5;
+    float rimMargin = -distribution.y - _ParticleRadius * 1.2;
+    if (_CalmGlassUnsafe[0] != 0u || sums.x < 3 || rimMargin <= 0 || distribution.z >= maxRelativeSpeed) return;
+
+    float2 mean = sums.yz / sums.x;
+    float varianceX = sums.w / sums.x - mean.x * mean.x;
+    if (varianceX < .001) return;
+    float covariance = distribution.x / sums.x - mean.x * mean.y;
+    float slope = covariance / varianceX;
+    if (!isfinite(slope)) return;
+    // A settled glass can have an uneven particle distribution because of its shape.
+    // Fade the correction away with the motion so the settled silhouette is unchanged.
+    float strength = smoothstep(.06, .30, distribution.z) * (1 - smoothstep(1.5, maxRelativeSpeed, distribution.z));
+    _CalmGlassSurface[0] = float4(originX + mean.x, slope * .7, min(.12, rimMargin), strength);
 }
 
 [numthreads(64, 1, 1)]

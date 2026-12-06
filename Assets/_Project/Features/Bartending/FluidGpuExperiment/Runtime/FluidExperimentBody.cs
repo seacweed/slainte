@@ -58,6 +58,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         public event Action<FluidExperimentBody, bool> HeldChanged;
         private float pourCredit;
         private float iceTimer;
+        private float nextEmissionSound;
         private bool hasBeenPlaced;
         private Vector2 targetPosition;
         private float targetAngle;
@@ -373,7 +374,17 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 float previousSupply = remainingMl;
                 EmitBottle(dt);
                 // 저장/배송이 같은 프레임에 실행돼도 사용량은 이미 반영되어야 한다.
-                if (remainingMl < previousSupply) NotifySupplyChanged();
+                if (remainingMl < previousSupply)
+                {
+                    if (World.GameplaySfxEnabled)
+                    {
+                        // Coffee powder shares the simulated liquid path, so choose its cue by ingredient ID.
+                        bool isPowder = ingredient != null && ingredient.id == "item_1015";
+                        CraftingSfx.PlayPaced(isPowder ? CraftingSfx.Powder : CraftingSfx.Liquid,
+                            isPowder ? CraftingSfx.PowderInterval : CraftingSfx.PourInterval, ref nextEmissionSound);
+                    }
+                    NotifySupplyChanged();
+                }
             }
             if (kind == LabItemKind.IceBucket && icePrefab != null && iceStock > 0)
             {
@@ -392,6 +403,8 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 ice.MarkPlaced(); // Poured stock is already placed, not a fresh hand pickup.
                 iceStock--;
                 RefreshIceStockVisual();
+                if (World.GameplaySfxEnabled)
+                    CraftingSfx.PlayPaced(CraftingSfx.Ice, CraftingSfx.IceInterval, ref nextEmissionSound);
             }
         }
         internal Vector2 EmissionPointVelocity(Vector2 arm, float dt)

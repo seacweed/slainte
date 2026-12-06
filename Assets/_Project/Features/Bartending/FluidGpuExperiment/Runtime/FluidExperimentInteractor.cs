@@ -184,6 +184,15 @@ namespace Slainte.Bartending.FluidGpuExperiment
             lastPointer = point;
             samples.Clear();
             Sample(Time.unscaledTime);
+            if (world.GameplaySfxEnabled && !world.SimulationSuspended)
+            {
+                switch (item.kind)
+                {
+                    case LabItemKind.Bottle: SlainteSfx.PlayVariant(CraftingSfx.BottlePickup); break;
+                    case LabItemKind.Glass: SlainteSfx.Play("sfx_selected"); break;
+                    case LabItemKind.Garnish: SlainteSfx.PlayVariant(CraftingSfx.GarnishPickup); break;
+                }
+            }
             return true;
         }
         public void MoveHeld(Vector2 pointer)
@@ -300,7 +309,10 @@ namespace Slainte.Bartending.FluidGpuExperiment
             FluidExperimentBody target = Held.kind == LabItemKind.Garnish ? null : world.FindSwapTarget(Held, pointer);
             // Every drop retains the sampled motion. A target only adds the next pickup.
             if (!world.TryResolveRelease(Held, target)) return false;
+            bool releasedGlass = Held.kind == LabItemKind.Glass;
             FinishDrop(velocity, spin);
+            if (releasedGlass && world.GameplaySfxEnabled && !world.SimulationSuspended)
+                SlainteSfx.Play("sfx_drop");
             return target == null || Pick(target, pointer);
         }
         public void ReleaseWithVelocity(Vector2 velocity, float angularVelocity = 0)

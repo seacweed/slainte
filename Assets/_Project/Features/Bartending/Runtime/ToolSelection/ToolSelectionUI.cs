@@ -220,7 +220,8 @@ namespace Slainte.Bartending
                     definition.shelfInSprite,
                     definition.shelfDisabledSprite,
                     definition.worldScale,
-                    false);
+                    false,
+                    isGlass: true);
             }
 
             ToolDef[] tools = catalog.tools ?? Array.Empty<ToolDef>();
@@ -257,11 +258,13 @@ namespace Slainte.Bartending
             Sprite shelfIn,
             Sprite shelfDisabled,
             float worldScale,
-            bool flipVertical)
+            bool flipVertical,
+            bool isGlass = false)
         {
             Vector2 measured = shelfIn != null ? shelfIn.rect.size : MeasureSprites(sprites);
             Vector2 iconSize = measured * Mathf.Max(0.05f, worldScale) * iconScale;
             ToolSlotUI slot = Instantiate(slotPrefab, row);
+            slot.IsGlass = isGlass;
             slot.name = "ToolSlot_" + definitionId;
             RectTransform slotRect = (RectTransform)slot.transform;
             slotRect.sizeDelta = iconSize;

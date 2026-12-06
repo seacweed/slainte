@@ -1,0 +1,22 @@
+{
+  "Nodes": [
+    {
+      "NodeId": "b77307fd-66ad-45d1-8723-4cc42cd27817",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "0",
+      "NextNodeIds": ["ae750821-a777-4d84-b2fa-7f22ebb07fc2", "f1ee47a9-ee24-4383-86b9-687cc12a5da2"]
+    },
+    {
+      "NodeId": "ae750821-a777-4d84-b2fa-7f22ebb07fc2",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "6_1_1",
+      "NextNodeIds": []
+    },
+    {
+      "NodeId": "f1ee47a9-ee24-4383-86b9-687cc12a5da2",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "6_2_1",
+      "NextNodeIds": []
+    }
+  ]
+}

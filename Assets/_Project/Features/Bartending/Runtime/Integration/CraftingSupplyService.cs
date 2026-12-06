@@ -21,7 +21,6 @@ namespace Slainte.Bartending
         {
             public FluidExperimentBody prefab;
             public FluidExperimentBody instance;
-            public Sprite shelfDisabledSprite;
         }
 
         private readonly FluidExperimentRuntimeRig rig;
@@ -31,6 +30,8 @@ namespace Slainte.Bartending
         private readonly Dictionary<string, CabinetEntry> cabinet = new Dictionary<string, CabinetEntry>(StringComparer.OrdinalIgnoreCase);
         public event Action<string> StockChanged;
         public event Action<string, bool> ToolAvailabilityChanged;
+        internal event Action<FluidExperimentBody> ReturnStarted;
+        internal event Action<FluidExperimentBody, bool> ReturnFinished;
         public int DeployedCount => supplies.Count;
 
         public CraftingSupplyService(FluidExperimentRuntimeRig runtime, GpuCraftingSettings configuration,
@@ -146,7 +147,7 @@ namespace Slainte.Bartending
             {
                 foreach (var glass in catalog.glasses)
                     if (glass != null)
-                        AddCabinet(glass.StableId, FindBody(LabItemKind.Glass, glass.glassId), glass.shelfDisabledSprite);
+                        AddCabinet(glass.StableId, FindBody(LabItemKind.Glass, glass.glassId));
                 foreach (var tool in catalog.tools)
                     if (tool != null)
                     {
@@ -158,17 +159,17 @@ namespace Slainte.Bartending
                             ToolKind.IceBucket => LabItemKind.IceBucket,
                             _ => null
                         };
-                        if (kind.HasValue) AddCabinet(tool.StableId, FindBody(kind.Value), tool.shelfDisabledSprite);
+                        if (kind.HasValue) AddCabinet(tool.StableId, FindBody(kind.Value));
                     }
             }
             foreach (var entry in cabinet)
                 ToolAvailabilityChanged?.Invoke(entry.Key, entry.Value.instance == null || entry.Value.instance.IsStored);
         }
 
-        private void AddCabinet(string id, FluidExperimentBody prefab, Sprite shelfDisabledSprite)
+        private void AddCabinet(string id, FluidExperimentBody prefab)
         {
             if (prefab == null) { Debug.LogError("[GpuCrafting] Missing cabinet mapping: " + id); return; }
-            cabinet.Add(id, new CabinetEntry { prefab = prefab, shelfDisabledSprite = shelfDisabledSprite });
+            cabinet.Add(id, new CabinetEntry { prefab = prefab });
         }
 
         public FluidExperimentBody FindBody(LabItemKind kind, string glassId = null)
@@ -211,14 +212,7 @@ namespace Slainte.Bartending
             return null;
         }
 
-        internal bool CanReturnHeldTool(out Sprite shelfDisabledSprite)
-        {
-            shelfDisabledSprite = null;
-            string id = FindHeldToolId();
-            if (id == null || !CheckToolReturn(rig.Interactor.Held, out _)) return false;
-            shelfDisabledSprite = cabinet[id].shelfDisabledSprite;
-            return true;
-        }
+        internal bool CanReturnHeldTool() => IsHeldTool() && CheckToolReturn(rig.Interactor.Held, out _);
 
         private bool CheckToolReturn(FluidExperimentBody held, out string failure)
         {
@@ -236,19 +230,17 @@ namespace Slainte.Bartending
             string id = FindHeldToolId();
             var held = rig.Interactor.Held;
             if (id == null || !CheckToolReturn(held, out failure)) return false;
+            ReturnStarted?.Invoke(held);
             rig.Interactor.ReleaseWithVelocity(Vector2.zero);
             rig.World.RefreshIceContainment();
-            if (!held.TryStore()) { failure = "The tool could not be stored."; return false; }
+            bool stored = held.TryStore();
+            ReturnFinished?.Invoke(held, stored);
+            if (!stored) { failure = "The tool could not be stored."; return false; }
             ToolAvailabilityChanged?.Invoke(id, true);
             return true;
         }
 
-        internal bool CanReturnHeldIngredient(out Sprite shelfDisabledSprite)
-        {
-            int index = FindHeldSupplyIndex();
-            shelfDisabledSprite = index >= 0 ? supplies[index].definition.GetShelfDisabledSprite() : null;
-            return index >= 0;
-        }
+        internal bool CanReturnHeldIngredient() => FindHeldSupplyIndex() >= 0;
 
         private int FindHeldSupplyIndex()
         {
@@ -270,9 +262,11 @@ namespace Slainte.Bartending
             supplies.RemoveAt(index); // 반환용 해제는 가니쉬 사용으로 집계하지 않는다.
             held.SupplyChanged -= HandleSupplyChanged;
             held.Placed -= HandleSupplyChanged;
+            ReturnStarted?.Invoke(held);
             rig.Interactor.ReleaseWithVelocity(Vector2.zero);
             held.gameObject.SetActive(false);
             UnityEngine.Object.Destroy(held.gameObject);
+            ReturnFinished?.Invoke(held, true);
             StockChanged?.Invoke(supply.definition.InventoryId);
             return true;
         }

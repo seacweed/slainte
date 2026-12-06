@@ -130,11 +130,14 @@ namespace Slainte.Bartending
 
         public void OnPointerEnter(PointerEventData eventData)
         {
-            if (owner == null || eventData == null || !owner.CanHover(eventData.position))
+            if (hovered || owner == null || eventData == null || !owner.CanHover(eventData.position))
                 return;
 
             SetHovered(true);
+            PlayHoverSound();
         }
+
+        protected virtual void PlayHoverSound() { }
 
         public void OnPointerExit(PointerEventData eventData)
         {

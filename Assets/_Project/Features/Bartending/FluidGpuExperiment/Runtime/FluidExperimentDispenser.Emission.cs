@@ -7,6 +7,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
     {
         private readonly List<FluidExperimentBody> spawnedIce = new List<FluidExperimentBody>();
         private float waterCredit, iceClock, streamRadius;
+        private float nextWaterSound, nextIceSound;
         private uint streamId, lastToken;
         public int SpawnedIceCount { get; private set; }
 
@@ -66,10 +67,12 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 streamRadius = Mathf.Clamp(body.mouthWidth * .5f, .018f, liquid.Radius * 1.5f);
                 if (!liquid.TryEmitStream(nozzle, velocity, hotWater, amount, body.Id, streamId,
                     lastToken, delay, streamRadius, out uint token))
-                { ClearEmissionClock(); BlockedReason = "Liquid capacity reached"; return; }
+                { ClearEmissionClock(); BlockedReason = "Liquid capacity reached"; break; }
                 lastToken = token; remainingMl = Mathf.Max(0, remainingMl - amount);
                 waterCredit = Mathf.Max(0, waterCredit - amount); consumed += amount;
             }
+            if (consumed > 0 && body.World.GameplaySfxEnabled)
+                CraftingSfx.PlayPaced(CraftingSfx.Liquid, CraftingSfx.PourInterval, ref nextWaterSound);
             if (remainingMl <= 0) ClearEmissionClock();
         }
         private void EmitIce(float dt)
@@ -90,6 +93,8 @@ namespace Slainte.Bartending.FluidGpuExperiment
             piece.Body.angularVelocity = (SpawnedIceCount % 2 == 0 ? 1 : -1) * 18;
             spawnedIce.Add(piece); SpawnedIceCount++;
             remainingMl = Mathf.Max(0, remainingMl - 10);
+            if (body.World.GameplaySfxEnabled)
+                CraftingSfx.PlayPaced(CraftingSfx.Ice, CraftingSfx.IceInterval, ref nextIceSound);
         }
         private void CleanupIce()
         {

@@ -1,0 +1,28 @@
+{
+  "Nodes": [
+    {
+      "NodeId": "74c42b32-3394-4ec0-865a-b168895e15ca",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "1",
+      "NextNodeIds": ["39083c5b-46cc-4d0d-a327-ac3b684e450a", "6102ea97-c7b4-4cdd-bde7-cbb6c354dd9c", "39083c5b-46cc-4d0d-a327-ac3b684e450a", "39083c5b-46cc-4d0d-a327-ac3b684e450a", "39083c5b-46cc-4d0d-a327-ac3b684e450a", "6102ea97-c7b4-4cdd-bde7-cbb6c354dd9c"]
+    },
+    {
+      "NodeId": "39083c5b-46cc-4d0d-a327-ac3b684e450a",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "15_1_1",
+      "NextNodeIds": ["ade6d41d-d82a-436e-9383-10866aa5c5c9"]
+    },
+    {
+      "NodeId": "6102ea97-c7b4-4cdd-bde7-cbb6c354dd9c",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "15_2_1",
+      "NextNodeIds": ["ade6d41d-d82a-436e-9383-10866aa5c5c9"]
+    },
+    {
+      "NodeId": "ade6d41d-d82a-436e-9383-10866aa5c5c9",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "16",
+      "NextNodeIds": []
+    }
+  ]
+}

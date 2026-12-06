@@ -75,6 +75,8 @@ namespace Slainte.Bartending
             tableAnchor = floorAnchor != null ? floorAnchor : counter;
             BuildEnvironment(settings.gpuCrafting.tableThickness, viewportParent != null ? viewportParent : counter.parent as RectTransform);
             Rig.ApplyConfiguration();
+            Rig.Liquid.CalmGlassSurfaceExperiment = Array.IndexOf(Environment.GetCommandLineArgs(), "-slainte-calm-glass-surface") >= 0;
+            Rig.World.GameplaySfxEnabled = true;
             Rig.world.Cocktails.showControls = false;
             Rig.world.Cocktails.panelOpen = false;
             Rig.interactor.ScreenToWorldOverride = screen =>
@@ -87,6 +89,8 @@ namespace Slainte.Bartending
             Rig.interactor.IgnoreUiHit = IsNonBlockingSceneGraphic;
             Supply = new CraftingSupplyService(Rig, settings.gpuCrafting, shelfWorldSize);
             returnPreview = new CraftingReturnPreview(transform, Rig.World);
+            Supply.ReturnStarted += returnPreview.CaptureReturn;
+            Supply.ReturnFinished += OnItemReturnFinished;
             // The cabinet glasses share one authored sprite frame. Scale the runtime
             // fluid lengths with that frame so a smaller display still holds the same ml.
             float liquidScale = Supply.GetShelfScale(Supply.FindBody(LabItemKind.Glass, "rock"), "glass_rock");
@@ -210,7 +214,7 @@ namespace Slainte.Bartending
             using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.End);
             if (!activeForCrafting || closing) return;
             dispenserPresentation?.CaptureClosingPose();
-            returnPreview.Show(null);
+            returnPreview.Clear();
             activeForCrafting = false;
             Supply?.Finish();
             Rig.Interactor.ReleaseWithVelocity(Vector2.zero);
@@ -244,7 +248,7 @@ namespace Slainte.Bartending
                     { simulatedBodies.Add(body, body.simulated); body.simulated = false; }
             Supply?.SynchronizeConsumption();
             var held = Rig.Interactor.Held;
-            UpdateReturnPreview(Rig.Interactor.DisplayedPointerScreen);
+            UpdateReturnPreview(Rig.Interactor.DisplayedPointerScreen, Time.unscaledDeltaTime);
             overlay?.SetExternalServingHeld(Ready && held != null && held.kind == LabItemKind.Glass);
         }
 
@@ -266,22 +270,20 @@ namespace Slainte.Bartending
         private bool IsShelfClickBlocked(Vector2 screen)
             => Rig.Interactor.IsPointerBlocked(screen, hit => hit.GetComponentInParent<SelectionSlotUI>() != null);
 
-        internal void UpdateReturnPreview(Vector2 screen)
+        internal void UpdateReturnPreview(Vector2 screen, float deltaTime)
         {
-            var body = GetReturnPreviewBody(screen, out Sprite sprite);
-            returnPreview.Show(body, sprite);
+            var held = Rig.Interactor.Held;
+            bool canReturn = Ready && !submitted && held != null
+                && ((BottleReturnZones.Contains(screen) && Supply.CanReturnHeldIngredient())
+                    || (ToolReturnZones.Contains(screen) && Supply.CanReturnHeldTool()))
+                && !IsShelfClickBlocked(screen);
+            returnPreview.Update(held, canReturn, deltaTime);
         }
 
-        private FluidExperimentBody GetReturnPreviewBody(Vector2 screen, out Sprite shelfDisabledSprite)
+        private void OnItemReturnFinished(FluidExperimentBody body, bool succeeded)
         {
-            shelfDisabledSprite = null;
-            var held = Rig.Interactor.Held;
-            if (!Ready || submitted || held == null) return null;
-            bool canReturn = (BottleReturnZones.Contains(screen) && Supply.CanReturnHeldIngredient(out shelfDisabledSprite))
-                || (ToolReturnZones.Contains(screen) && Supply.CanReturnHeldTool(out shelfDisabledSprite));
-            if (canReturn && !IsShelfClickBlocked(screen)) return held;
-            shelfDisabledSprite = null;
-            return null;
+            returnPreview.FinishReturn(body, succeeded);
+            if (succeeded) SlainteSfx.Play("sfx_return");
         }
 
         private bool ConsumePrimaryClick(Vector2 screen)
@@ -374,7 +376,7 @@ namespace Slainte.Bartending
         {
             if (closing) return;
             closing = true;
-            returnPreview?.Show(null);
+            returnPreview?.Clear();
             Supply?.Finish(); // 컨트롤러 비활성화 전에 사용량을 확정한다.
             if (Rig != null && Rig.Interactor != null) Rig.Interactor.ReleaseWithVelocity(Vector2.zero);
             if (Viewport != null) { Viewport.gameObject.SetActive(false); Destroy(Viewport.gameObject); }

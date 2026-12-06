@@ -14,6 +14,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         public bool showControls = true;
         public bool seedLiquids = true;
         public bool SimulationSuspended;
+        internal bool GameplaySfxEnabled { get; set; }
         [System.NonSerialized] public float SpawnedIceScale = 1;
         public FluidExperimentGpuLiquid Liquid => liquid;
         public IReadOnlyList<FluidExperimentBody> Items => items;

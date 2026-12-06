@@ -374,6 +374,7 @@ namespace Slainte.Business
                 return;
             }
 
+            SlainteSfx.Play("sfx_order");
             modeManager?.RequestModeChange(GameMode.CraftingMode);
             servingTarget = null;
             submittedComposition = null;
@@ -486,6 +487,16 @@ namespace Slainte.Business
         {
             modeManager?.RequestModeChange(GameMode.OrderMode);
             ticketManager?.ClearTicket();
+
+            if (presentConfiguredFeedback)
+            {
+                SlainteSfx.Play(pendingResult.grade switch
+                {
+                    OrderEvaluationGrade.Good => "sfx_goodjob",
+                    OrderEvaluationGrade.Mid => "sfx_midjob",
+                    _ => "sfx_badjob"
+                });
+            }
 
             if (!presentConfiguredFeedback
                 || currentRequest == null

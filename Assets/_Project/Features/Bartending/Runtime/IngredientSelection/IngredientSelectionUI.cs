@@ -422,6 +422,7 @@ namespace Slainte.Bartending
             slidingInRow = incoming;
             incoming.Rect.gameObject.SetActive(true);
             categoryRoutine = StartCoroutine(SlideRows(outgoing, incoming, direction));
+            SlainteSfx.Play("sfx_swap");
         }
 
         private IEnumerator SlideRows(CategoryRow outgoing, CategoryRow incoming, int direction)

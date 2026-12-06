@@ -46,7 +46,14 @@ namespace Slainte.EditorTools
             ValidateCount<Sprite>(ProjectResourcePaths.RestEpisodeBoardSprites, 35);
 
             ValidateCount<AudioClip>(ProjectResourcePaths.CoreBgm, 9);
-            ValidateCount<AudioClip>(ProjectResourcePaths.CoreSfx, 2);
+            string[] requiredSfx =
+            {
+                "sfx_come_in", "sfx_trrr",
+                "sfx_open", "sfx_close", "sfx_click_screen", "sfx_order",
+                "sfx_goodjob", "sfx_midjob", "sfx_badjob", "sfx_shut_1"
+            };
+            foreach (string clipName in requiredSfx)
+                ValidateRequired<AudioClip>($"{ProjectResourcePaths.CoreSfx}/{clipName}");
 
             Debug.Log(
                 "[RuntimeResourceStructureValidator] PASS: Bartending, Business, "

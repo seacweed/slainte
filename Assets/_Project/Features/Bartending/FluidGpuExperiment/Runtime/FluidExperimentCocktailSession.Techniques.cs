@@ -43,8 +43,16 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private readonly Dictionary<FluidExperimentBody, TechniqueObservation> observations =
             new Dictionary<FluidExperimentBody, TechniqueObservation>();
         private float techniqueTime;
+        private FluidExperimentBody soundingShaker;
+        private Vector2 previousShakeDirection;
+        private float lastShakeMotionTime, nextShakeSound;
 
-        private void ResetTechniqueTracking() { observations.Clear(); techniqueTime = 0; }
+        private void ResetTechniqueTracking()
+        {
+            observations.Clear();
+            techniqueTime = 0;
+            soundingShaker = null;
+        }
 
         private ContentSignature CaptureSignature(FluidExperimentBody vessel)
         {
@@ -81,12 +89,18 @@ namespace Slainte.Bartending.FluidGpuExperiment
             SynchronizeGeneration();
             if (!Available || dt <= 0 || !float.IsFinite(dt)) { observations.Clear(); return; }
             techniqueTime += dt;
+            // Rotation and the upright-return animation move the body around its pivot without shaking it.
+            bool observeShakeSound = world.GameplaySfxEnabled && world.interactor != null
+                && !world.interactor.Rotating && !world.interactor.Returning;
+            if (soundingShaker != null && (!observeShakeSound || !soundingShaker.IsHeld || !soundingShaker.HasCap))
+                soundingShaker = null;
             foreach (var vessel in world.Items)
             {
                 if (vessel == null || !vessel.IsVessel || !vessel.isActiveAndEnabled) continue;
                 bool stirring = IsStirring(vessel, dt);
                 bool shaking = vessel.kind == LabItemKind.Shaker && vessel.HasCap && vessel.IsHeld
                     && (vessel.Position - vessel.PreviousPosition).magnitude / dt >= shakeMinimumSpeed;
+                if (shaking && observeShakeSound) PlayShakeSound(vessel);
                 if (!stirring && !shaking)
                 {
                     if (observations.TryGetValue(vessel, out var idle))
@@ -109,6 +123,18 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 if (stirring) ObserveStir(vessel, state, dt);
                 if (shaking) ObserveShake(vessel, state, dt);
             }
+        }
+
+        private void PlayShakeSound(FluidExperimentBody vessel)
+        {
+            float now = Time.unscaledTime;
+            Vector2 direction = (vessel.Position - vessel.PreviousPosition).normalized;
+            if (soundingShaker == vessel && now - lastShakeMotionTime < .45f
+                && Vector2.Dot(previousShakeDirection, direction) <= 0)
+                CraftingSfx.PlayPaced(CraftingSfx.Shake, CraftingSfx.ShakeInterval, ref nextShakeSound);
+            soundingShaker = vessel;
+            previousShakeDirection = direction;
+            lastShakeMotionTime = now;
         }
 
         private bool RefreshUnchanged(FluidExperimentBody vessel, TechniqueObservation state)

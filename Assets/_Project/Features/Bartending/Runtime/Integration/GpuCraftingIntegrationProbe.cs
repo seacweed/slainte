@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using Slainte.Bartending.FluidGpuExperiment;
 using Slainte.Business;
 using Slainte.Content;
@@ -25,6 +26,8 @@ namespace Slainte.Bartending
         private PlaytestProgressIsolation isolation;
         private BusinessOrderFlowSettings testSettings;
         private bool measuringEntry;
+        private bool captureEntryFrameDetails;
+        private const int EntryFrameDetailLimit = 4096;
         private readonly List<float> entryFrameTimes = new List<float>();
         private readonly List<float> craftingEntryFrameTimes = new List<float>();
         private readonly List<string> entryFrameDetails = new List<string>();
@@ -50,12 +53,14 @@ namespace Slainte.Bartending
                 float ms = Time.unscaledDeltaTime * 1000;
                 entryFrameTimes.Add(ms);
                 if (observedMode != null && observedMode.CurrentMode == GameMode.CraftingMode) craftingEntryFrameTimes.Add(ms);
-                entryFrameDetails.Add($"{Time.frameCount},{ms:0.###},{observedMode?.CurrentMode},{flow?.OrderSessionController?.State}");
+                if (captureEntryFrameDetails && entryFrameDetails.Count < EntryFrameDetailLimit)
+                    entryFrameDetails.Add($"{Time.frameCount},{ms:0.###},{observedMode?.CurrentMode},{flow?.OrderSessionController?.State}");
             }
         }
 
         private void Awake()
         {
+            captureEntryFrameDetails = Environment.GetEnvironmentVariable("SLAINTE_CRAFTING_FRAME_TRACE") == "1";
             RenderPipelineManager.beginCameraRendering += ApplyForeignRenderState;
             observedMode = FindFirstObjectByType<GameModeManager>();
             isolation = PlaytestProgressIsolation.Attach(gameObject);
@@ -131,7 +136,7 @@ namespace Slainte.Bartending
             };
             int moneyBefore = GameProgress.Instance.CurrentMoney;
             int salesBefore = GameProgress.Instance.DayDrinkSalesCount;
-            measuringEntry = true;
+            measuringEntry = !manualInspection;
             Require(flow.OrderSessionController.BeginOrder(request, value => result = value), "Business order was rejected.");
             deadline = Time.realtimeSinceStartup + (manualInspection ? 600 : 30);
             while (Time.realtimeSinceStartup < deadline && !bootstrap.IsSessionReady)
@@ -161,7 +166,8 @@ namespace Slainte.Bartending
             if (craftingEntryFrameTimes.Count > 0) entryTiming += $"; crafting-mode max={craftingEntryFrameTimes.Max():0.##} ms";
             System.IO.Directory.CreateDirectory("PlaytestEvidence/GpuCraftingIntegration20261104/TransitionRecheck");
             System.IO.File.WriteAllText("PlaytestEvidence/GpuCraftingIntegration20261104/TransitionRecheck/entry-timing.txt", entryTiming);
-            System.IO.File.WriteAllLines("PlaytestEvidence/GpuCraftingIntegration20261104/TransitionRecheck/entry-frames.csv", entryFrameDetails);
+            if (captureEntryFrameDetails)
+                System.IO.File.WriteAllLines("PlaytestEvidence/GpuCraftingIntegration20261104/TransitionRecheck/entry-frames.csv", entryFrameDetails);
             Checks.Add(entryTiming);
             session.Rig.Interactor.InputSuspended = true; // 재현 중 실제 마우스가 객체를 건드리지 않게 한다.
             session.Rig.Interactor.enabled = false; // 카메라 전환 완료가 InputSuspended를 풀어도 고정 입력에 OS 포인터가 섞이지 않게 한다.
@@ -241,10 +247,21 @@ namespace Slainte.Bartending
             Require(session.Rig.Liquid.Fill(glass, ingredient, 5) > 0, "Storage fixture fill failed.");
             session.Rig.World.TickLiquid(.02f);
             session.Rig.Liquid.ReadbackNow();
+            int filledFrame = Time.frameCount;
+            while (session.Rig.Liquid.LastRenderedSurfaceFrame < filledFrame && Time.frameCount - filledFrame < 30)
+                yield return null;
             uint originalId = glass.Id;
             double originalMl = session.Rig.Liquid.IngredientsIn(glass.Id).Values.Sum();
+            var layers = (IDictionary)typeof(FluidExperimentGpuLiquid).GetField("ownedLiquidLayers", BindingFlags.Instance | BindingFlags.NonPublic)
+                .GetValue(session.Rig.Liquid);
+            object renderedLayer = layers[originalId];
+            var liquidArt = renderedLayer?.GetType().GetField("renderer").GetValue(renderedLayer) as MeshRenderer;
+            Require(liquidArt != null && originalMl > 0, "Filled glass did not have a rendered liquid layer to fade.");
+            session.UpdateReturnPreview(screen, .18f);
             Require(session.Supply.TryReturnTool(out reason), reason);
             Require(glass.IsStored && !glass.gameObject.activeSelf, "Tool was not stored.");
+            Require(!layers.Contains(originalId), "Stored glass did not detach its rendered liquid layer.");
+            CheckReturnedArtFade(session, screen, liquidArt);
             Require(bootstrap.TryPickUpCabinetItem(glassId, screen, out reason), reason);
             Require(session.Rig.Interactor.Held == glass && glass.Id == originalId, "Restoring the glass changed its identity.");
             Require(BartendingViewport.TryGetPointerWorldPosition(null, screen, out var restoredPoint)
@@ -252,7 +269,7 @@ namespace Slainte.Bartending
                 $"Restored glass missed its pointer: body={glass.Position}, expected={restoredPoint}.");
             session.Rig.Liquid.ReadbackNow();
             Require(Math.Abs(session.Rig.Liquid.IngredientsIn(glass.Id).Values.Sum() - originalMl) < .01, "Storage lost contents.");
-            Checks.Add("filled glass storage/restoration preserves identity and ml");
+            Checks.Add("filled glass fades its retained liquid surface while storage/restoration preserves identity and ml");
 
             session.Rig.Liquid.ResetSimulation();
             Vector2 servingScreen = PlaceInServingArea(session, glass);
@@ -561,55 +578,90 @@ namespace Slainte.Bartending
                 && !bootstrap.TryPlaceBottleFromShelf(stock, out _), "The same bottle was taken twice.");
             Require(session.Rig.Interactor.Pick(bottle, bottle.Position), "The checked-out bottle could not be picked up again.");
             var above = new Vector2(area.center.x, area.yMax + 5);
-            CheckHeldReturnSprite(session, area.center, above, stock.GetShelfDisabledSprite());
+            CheckHeldReturnSprite(session, area.center, above);
             Require(!BottleReturnZones.TryReturnHeldBottle(above)
                 && session.Rig.Interactor.Held != null, "Bottle returned above the rectangle.");
+            session.UpdateReturnPreview(area.center, .18f);
             Require(session.Rig.Interactor.ConsumePrimaryClick(area.center) && session.Rig.Interactor.Held == null
                 && !slot.IsCheckedOut,
                 "Bottle did not return inside the rectangle.");
+            CheckReturnedArtFade(session, above);
             Checks.Add("stocked bottle blocks a second checkout and restores its slot on return");
             yield return null;
-            var catalog = Resources.Load<ToolCabinetCatalog>(ProjectResourcePaths.BartendingToolCabinetCatalog);
-            Require(catalog != null, "Tool and glass artwork catalog missing.");
-            Require(catalog.TryGetTool("tool_jigger", out var jigger), "Jigger artwork missing.");
             Require(bootstrap.TryPickUpCabinetItem("tool_jigger", screen.center, out reason), reason);
             var below = new Vector2(area.center.x, area.yMin - 5);
-            CheckHeldReturnSprite(session, area.center, below, jigger.shelfDisabledSprite);
+            CheckHeldReturnSprite(session, area.center, below);
             Require(!ToolReturnZones.TryReturnHeldItem(below,
                 () => session.Supply.TryReturnTool(out _)) && session.Rig.Interactor.Held != null,
                 "Tool returned below the rectangle.");
-            Require(ToolReturnZones.TryReturnHeldItem(area.center, () => session.Supply.TryReturnTool(out _))
+            Require(session.Rig.Interactor.ConsumePrimaryClick(area.center)
                 && session.Rig.Interactor.Held == null, "Tool did not return inside the rectangle.");
-            Require(catalog.TryGetGlass("glass_rock", out var glass), "Rock glass artwork missing.");
+            CheckReturnedArtFade(session, below);
             Require(bootstrap.TryPickUpCabinetItem("glass_rock", screen.center, out reason), reason);
-            CheckHeldReturnSprite(session, area.center, below, glass.shelfDisabledSprite);
-            Require(session.Supply.TryReturnTool(out reason), reason);
-            Checks.Add("held bottle, tool and glass use their exact shelf disabled sprite at 86 percent and restore the original art outside");
+            CheckHeldReturnSprite(session, area.center, below);
+            var glass = session.Rig.Interactor.Held;
+            Require(session.Rig.Interactor.ConsumePrimaryClick(area.center) && glass.IsStored,
+                "Glass was not stored immediately on return.");
+            CheckReturnedArtFade(session, below);
+            Checks.Add("held bottle, tool and glass animate their original art to 86 percent scale and 40 percent black, reverse on exit, and fade after return");
             Checks.Add("one shared shelf return rectangle; bottles/tools return inside and remain held outside");
         }
 
-        private static void CheckHeldReturnSprite(GpuCraftingSession session, Vector2 inside, Vector2 outside, Sprite disabledSprite)
+        private static SpriteRenderer[] VisibleReturnCopies(GpuCraftingSession session)
+            => session.GetComponentsInChildren<SpriteRenderer>()
+                .Where(renderer => renderer.name == "ShelfReturnPreview" && !renderer.forceRenderingOff).ToArray();
+
+        private static void CheckHeldReturnSprite(GpuCraftingSession session, Vector2 inside, Vector2 outside)
         {
+            session.UpdateReturnPreview(outside, .18f);
             var held = session.Rig.Interactor.Held;
-            Require(held != null && disabledSprite != null, "The return artwork fixture is incomplete.");
+            Require(held != null, "The return artwork fixture is incomplete.");
             var originalArt = held.GetComponentsInChildren<SpriteRenderer>()
                 .Where(renderer => renderer.enabled && renderer.sprite != null && !renderer.forceRenderingOff).ToArray();
             Require(originalArt.Length > 0, "Held item has no original artwork.");
             var reference = originalArt[0];
             float originalHeight = reference.transform.TransformVector(Vector3.up * reference.sprite.bounds.size.y).magnitude;
             Vector3 bodyScale = held.transform.localScale;
+            Color originalColor = reference.color;
 
-            session.UpdateReturnPreview(inside);
-            var preview = session.GetComponentsInChildren<SpriteRenderer>()
-                .Where(renderer => renderer.name == "ShelfReturnPreview" && !renderer.forceRenderingOff).ToArray();
-            Require(preview.Length == 1 && preview[0].sprite == disabledSprite && originalArt.All(renderer => renderer.forceRenderingOff),
-                "The held item did not switch to a single shelf disabled sprite.");
-            float previewHeight = preview[0].transform.TransformVector(Vector3.up * disabledSprite.bounds.size.y).magnitude;
-            Require(Mathf.Abs(previewHeight / originalHeight - .86f) < .001f && Mathf.Approximately(preview[0].color.a, 1f)
-                && held.transform.localScale == bodyScale, "Preview scaling or opacity changed the held body or the authored sprite.");
-            session.UpdateReturnPreview(outside);
-            Require(preview[0].forceRenderingOff && originalArt.All(renderer => !renderer.forceRenderingOff),
-                "Leaving the return area did not restore the held artwork.");
+            session.UpdateReturnPreview(inside, .09f);
+            var preview = VisibleReturnCopies(session);
+            var copy = preview.FirstOrDefault(renderer => renderer.sprite == reference.sprite);
+            Require(copy != null && preview.Length == originalArt.Length && originalArt.All(renderer => renderer.forceRenderingOff),
+                "The hold preview lost part of the original artwork.");
+            float ScaledHeight() => copy.transform.TransformVector(Vector3.up * copy.sprite.bounds.size.y).magnitude / originalHeight;
+            Require(Mathf.Abs(ScaledHeight() - .93f) < .001f && Mathf.Approximately(copy.color.r, originalColor.r * .8f),
+                "The first half of preview did not interpolate the size and black coverage.");
+            session.UpdateReturnPreview(inside, .09f);
+            Require(Mathf.Abs(ScaledHeight() - .86f) < .001f && Mathf.Approximately(copy.color.r, originalColor.r * .6f)
+                && Mathf.Approximately(copy.color.a, originalColor.a) && held.transform.localScale == bodyScale,
+                "The preview did not reach 86 percent and 40 percent black with original opacity and body scale.");
+            session.UpdateReturnPreview(outside, .09f);
+            Require(!copy.forceRenderingOff && Mathf.Abs(ScaledHeight() - .93f) < .001f,
+                "Leaving the return area did not animate the held artwork back.");
+            session.UpdateReturnPreview(outside, .09f);
+            Require(copy.forceRenderingOff && originalArt.All(renderer => !renderer.forceRenderingOff),
+                "The reverse preview did not restore the held artwork.");
+        }
+
+        private static void CheckReturnedArtFade(GpuCraftingSession session, Vector2 outside, MeshRenderer liquidArt = null)
+        {
+            var artwork = VisibleReturnCopies(session);
+            Require(artwork.Length > 0, "Successful return did not leave a fading copy.");
+            float opacity = artwork[0].color.a;
+            session.UpdateReturnPreview(outside, .09f);
+            Require(!artwork[0].forceRenderingOff && Mathf.Approximately(artwork[0].color.a, opacity * .5f),
+                "The returned artwork did not fade out gradually.");
+            if (liquidArt != null)
+            {
+                var properties = new MaterialPropertyBlock();
+                liquidArt.GetPropertyBlock(properties);
+                Require(Mathf.Approximately(properties.GetFloat("_ReturnOpacity"), .5f),
+                    "The stored glass' last rendered liquid did not fade with the artwork.");
+            }
+            session.UpdateReturnPreview(outside, .09f);
+            Require(artwork.All(renderer => renderer.forceRenderingOff), "The return fade did not clear its artwork.");
+            Require(liquidArt == null || liquidArt.forceRenderingOff, "The return fade did not clear the detached liquid layer.");
         }
 
         private IEnumerator CheckLiquidRenderCoverage(GpuCraftingSession session)

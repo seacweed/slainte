@@ -41,6 +41,12 @@ namespace Slainte.Bartending
         public bool TryGetShelfWorldSize(out Vector2 size, BartendingViewport viewport = null)
             => BartendingViewport.TryGetImageWorldSize(icon, out size, viewport);
 
+        protected override void PlayHoverSound()
+        {
+            if (Definition != null)
+                SlainteSfx.PlayVariant(Definition is GarnishDef ? CraftingSfx.GarnishHover : CraftingSfx.BottleHover);
+        }
+
         protected override void OnInitialize()
         {
             if (icon != null)

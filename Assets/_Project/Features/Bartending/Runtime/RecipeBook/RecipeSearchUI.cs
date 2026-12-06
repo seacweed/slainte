@@ -84,16 +84,27 @@ public class RecipeSearchUI : MonoBehaviour
 
     void Awake()
     {
-        if (moodButton)  moodButton.onClick.AddListener(() => ShowCategory(RecipeSearchCategory.Mood));
-        if (tasteButton) tasteButton.onClick.AddListener(() => ShowCategory(RecipeSearchCategory.Taste));
-        if (backButton)  backButton.onClick.AddListener(ShowMain);
-        if (resultsBackButton) resultsBackButton.onClick.AddListener(BackFromResults);
-        if (detailBackButton)  detailBackButton.onClick.AddListener(BackFromDetail);
-        if (searchButton) searchButton.onClick.AddListener(OnSearchSubmit);
+        BindScreenClick(moodButton, () => ShowCategory(RecipeSearchCategory.Mood));
+        BindScreenClick(tasteButton, () => ShowCategory(RecipeSearchCategory.Taste));
+        BindScreenClick(backButton, ShowMain);
+        BindScreenClick(resultsBackButton, BackFromResults);
+        BindScreenClick(detailBackButton, BackFromDetail);
+        BindScreenClick(searchButton, OnSearchSubmit);
         if (searchInputField) searchInputField.onSubmit.AddListener(_ => OnSearchSubmit());
 
         LoadRecipes();
         ShowMain();
+    }
+
+    private static void BindScreenClick(UnityEngine.UI.Button button, Action onClick)
+    {
+        if (!button) return;
+
+        button.onClick.AddListener(() =>
+        {
+            SlainteSfx.Play("sfx_click_screen");
+            onClick();
+        });
     }
 
     private void LoadRecipes()
@@ -180,6 +191,7 @@ public class RecipeSearchUI : MonoBehaviour
 
     private void OnTagSelected(RecipeSearchCategory category, TasteMoodTagPaletteDef.TagColorEntry entry)
     {
+        SlainteSfx.Play("sfx_click_screen");
         List<CocktailRecipe> matches = _allBookRecipes
             .Where(recipe => category == RecipeSearchCategory.Mood
                 ? recipe.moodTags.Contains(entry.tag)
@@ -204,6 +216,7 @@ public class RecipeSearchUI : MonoBehaviour
 
     private void ShowDetail(CocktailRecipe recipe, DetailOrigin origin)
     {
+        SlainteSfx.Play("sfx_click_screen");
         _detailOrigin = origin;
         recipeDetailUI?.Bind(recipe, tagPalette);
         SetViews(main: false, category: false, results: false, detail: true);

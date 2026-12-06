@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using Slainte.Content;
 using Slainte.Shared.Lifecycle;
 using UnityEngine;
@@ -13,6 +14,7 @@ public class AudioManager : MonoSingleton<AudioManager>
     [Header("SFX")]
     [SerializeField] private AudioSource sfxSource;
 
+    private readonly Dictionary<string, AudioClip> _sfxClips = new();
     private AudioSource _activeSource;
     private AudioSource _inactiveSource;
     private Coroutine   _fadeRoutine;
@@ -35,8 +37,7 @@ public class AudioManager : MonoSingleton<AudioManager>
     {
         if (string.IsNullOrWhiteSpace(clipName)) return;
 
-        AudioClip clip = Resources.Load<AudioClip>(
-            $"{ProjectResourcePaths.CoreSfx}/{clipName}");
+        AudioClip clip = LoadSfxClip(clipName);
         if (clip == null)
         {
             Debug.LogWarning(
@@ -45,6 +46,24 @@ public class AudioManager : MonoSingleton<AudioManager>
             return;
         }
 
+        PlaySfxClip(clip, volume);
+    }
+
+    internal AudioClip LoadSfxClip(string clipName)
+    {
+        if (string.IsNullOrWhiteSpace(clipName)) return null;
+
+        if (!_sfxClips.TryGetValue(clipName, out AudioClip clip))
+        {
+            clip = Resources.Load<AudioClip>($"{ProjectResourcePaths.CoreSfx}/{clipName}");
+            _sfxClips.Add(clipName, clip);
+        }
+
+        return clip;
+    }
+
+    internal void PlaySfxClip(AudioClip clip, float volume = 1f)
+    {
         sfxSource.PlayOneShot(clip, volume);
     }
 

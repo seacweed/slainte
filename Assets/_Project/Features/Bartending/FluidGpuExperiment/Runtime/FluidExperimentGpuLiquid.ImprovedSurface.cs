@@ -41,10 +41,15 @@ namespace Slainte.Bartending.FluidGpuExperiment
         [Range(1, 4)] public float improvedMaximumAspect = 3;
         [Range(0, .4f)] public float improvedOpticalAbsorption = .18f;
         [NonSerialized] public float ImprovedSurfaceInterpolationOverride = -1;
+        public bool CalmGlassSurfaceExperiment { get; set; }
 
         private ComputeShader improvedSurfaceProgram;
         private GraphicsBuffer improvedSurfaceHistoryBuffer, improvedSurfaceParticleBuffer;
         private GraphicsBuffer improvedSurfaceHullBuffer, improvedSurfaceVertexBuffer, improvedSurfaceVesselBuffer;
+        private GraphicsBuffer calmGlassSurfaceBuffer;
+        private FluidExperimentBody calmGlassTickOwner;
+        private Vector2 calmGlassTickVelocity;
+        private float calmGlassStreamUntil;
         private readonly List<GpuImprovedSurfaceHull> improvedSurfaceHulls = new List<GpuImprovedSurfaceHull>(64);
         private readonly List<Vector2> improvedSurfaceVertices = new List<Vector2>(MaximumBoundarySegments);
         private readonly List<Vector4> improvedSurfaceVessels = new List<Vector4>(64);
@@ -55,7 +60,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private readonly Vector2[] improvedBoxPath = new Vector2[4];
         private int improvedUploadedHullCount = -1, improvedUploadedVertexCount = -1;
         private int improvedUploadedVesselCount = -1;
-        private int improvedCaptureKernel, improvedBuildKernel, improvedResetKernel, improvedRebaseKernel;
+        private int improvedCaptureKernel, improvedBuildKernel, improvedResetKernel, improvedRebaseKernel, calmGlassMeasureKernel;
         private float improvedTickDuration = .02f, improvedTickStart, improvedLastTickTime;
         private bool improvedSurfaceTickReady;
         public bool ImprovedSurfaceReady => improvedSurfaceProgram != null && improvedSurfaceTickReady;
@@ -82,7 +87,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         internal void EndImprovedSurfaceTick(float dt)
         {
             if (improvedSurfaceProgram == null) return;
-            UploadImprovedSurfaceVessels();
+            UploadImprovedSurfaceVessels(dt);
             BindImprovedSurfaceTick();
             improvedSurfaceProgram.Dispatch(improvedBuildKernel, SurfaceDispatchGroups, 1, 1);
             improvedLastTickTime = Time.inFixedTimeStep ? Time.fixedTime : Time.time;
@@ -91,6 +96,8 @@ namespace Slainte.Bartending.FluidGpuExperiment
 
         internal void ResetImprovedSurfaceHistory()
         {
+            calmGlassTickOwner = null;
+            calmGlassStreamUntil = 0f;
             improvedSurfaceTickReady = false;
             if (improvedSurfaceProgram == null) return;
             improvedSurfaceProgram.Dispatch(improvedResetKernel, SurfaceDispatchGroups, 1, 1);
@@ -125,10 +132,12 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 improvedSurfaceHullBuffer = CreateStructured<GpuImprovedSurfaceHull>(MaximumBoundarySegments);
                 improvedSurfaceVertexBuffer = CreateStructured<Vector2>(MaximumBoundarySegments);
                 improvedSurfaceVesselBuffer = CreateStructured<Vector4>(MaximumBoundarySegments);
+                calmGlassSurfaceBuffer = CreateStructured<Vector4>(1);
                 improvedCaptureKernel = ImprovedSurfaceKernel("CaptureTickStart");
                 improvedBuildKernel = ImprovedSurfaceKernel("BuildSurfaceEllipses");
                 improvedResetKernel = ImprovedSurfaceKernel("ResetSurfaceHistory");
                 improvedRebaseKernel = ImprovedSurfaceKernel("RebaseSurfaceOwner");
+                calmGlassMeasureKernel = ImprovedSurfaceKernel("MeasureCalmGlassSurface");
                 improvedSurfaceProgram.SetInt("_ParticleCapacity", particleCapacity);
                 foreach (int kernel in new[] { improvedCaptureKernel, improvedBuildKernel, improvedResetKernel, improvedRebaseKernel })
                 {
@@ -140,6 +149,9 @@ namespace Slainte.Bartending.FluidGpuExperiment
                     improvedSurfaceProgram.SetBuffer(kernel, "_GridNext", gridNextBuffer);
                     improvedSurfaceProgram.SetBuffer(kernel, "_SurfaceVessels", improvedSurfaceVesselBuffer);
                 }
+                improvedSurfaceProgram.SetBuffer(calmGlassMeasureKernel, "_Particles", particleBuffer);
+                improvedSurfaceProgram.SetBuffer(calmGlassMeasureKernel, "_Streams", streamParticleBuffer);
+                improvedSurfaceProgram.SetBuffer(calmGlassMeasureKernel, "_CalmGlassSurface", calmGlassSurfaceBuffer);
                 ResetImprovedSurfaceHistory();
                 ImprovedSurfaceError = null;
                 return true;
@@ -175,9 +187,10 @@ namespace Slainte.Bartending.FluidGpuExperiment
             improvedSurfaceProgram.SetInt("_GridHeight", gridHeight);
         }
 
-        private void UploadImprovedSurfaceVessels()
+        private void UploadImprovedSurfaceVessels(float motionDt = 0)
         {
             improvedSurfaceVessels.Clear();
+            if (motionDt > 0) calmGlassTickOwner = null;
             // Entry zero supplies the unchanged cohesive support radius for unowned liquid.
             improvedSurfaceVessels.Add(new Vector4(0, 0, SolverSmoothingRadius, 0));
             for (int bodyIndex = 0; bodyIndex < world.Items.Count; bodyIndex++)
@@ -187,6 +200,18 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 if (improvedSurfaceVessels.Count >= MaximumBoundarySegments)
                     throw new InvalidOperationException("Improved surface vessel budget exceeded.");
                 improvedSurfaceVessels.Add(new Vector4(body.Id, 0, SolverSmoothingRadius, body.IsHeld ? 1 : 0));
+                if (motionDt > 0 && body.kind == LabItemKind.Glass && body.IsHeld && !body.sealedVessel
+                    && body.isActiveAndEnabled && body.Body.simulated && body.PourTilt <= 12
+                    && Mathf.Abs(body.StepAngle) <= 55 * motionDt)
+                {
+                    // World.TickLiquid clears this pose history before the camera renders.
+                    Vector2 velocity = body.ContactPointVelocity(body.Position, motionDt);
+                    if (velocity.sqrMagnitude <= 1.8f * 1.8f)
+                    {
+                        calmGlassTickOwner = body;
+                        calmGlassTickVelocity = velocity;
+                    }
+                }
             }
             bool changed = improvedUploadedVesselCount != improvedSurfaceVessels.Count;
             for (int i = 0; i < improvedSurfaceVessels.Count; i++)
@@ -212,8 +237,40 @@ namespace Slainte.Bartending.FluidGpuExperiment
             surfaceParticleProperties.SetInt("_ImprovedHullCount", improvedSurfaceHulls.Count);
             surfaceParticleProperties.SetInt("_SurfaceVesselCount", improvedSurfaceVessels.Count);
             surfaceParticleProperties.SetFloat("_SurfaceInterpolation", ImprovedSurfaceInterpolation);
+            PrepareCalmGlassSurface();
             surfaceCompositeMaterial.SetFloat("_OpticalAbsorption", Mathf.Clamp(improvedOpticalAbsorption, 0, .4f));
             return true;
+        }
+
+        private void PrepareCalmGlassSurface()
+        {
+            surfaceParticleProperties.SetInt("_CalmGlassOwner", 0);
+            surfaceParticleProperties.SetBuffer("_CalmGlassSurface", calmGlassSurfaceBuffer);
+            FluidExperimentBody glass = calmGlassTickOwner;
+            if (!CalmGlassSurfaceExperiment || !world.ObjectSortingActive || simulationTime < calmGlassStreamUntil || glass == null
+                || !glass.IsHeld || !glass.isActiveAndEnabled || !glass.Body.simulated || glass.Id == returnPreviewOwner)
+                return;
+
+            Vector2[] interior = glass.LiquidInteriorPath;
+            if (interior.Length < 3) return;
+            float rim = Mathf.Min(glass.LocalToWorld(interior[0]).y, glass.LocalToWorld(interior[interior.Length - 1]).y);
+            Bounds bounds = glass.SolidBounds;
+            bounds.Expand(new Vector3(.38f, .5f, 0));
+            foreach (FluidExperimentBody body in world.Items)
+            {
+                if (body == null || !body.isActiveAndEnabled || !body.Body.simulated) continue;
+                if (body.IsLooseSolid && (body.ContainingVesselId == glass.Id || bounds.Intersects(body.SolidBounds))) return;
+                if (body.kind == LabItemKind.Spoon && body.IsHeld
+                    && (body.SpoonLiquidVessel == glass || bounds.Intersects(body.SolidBounds))) return;
+            }
+
+            int owner = (int)glass.Id;
+            improvedSurfaceProgram.SetInt("_CalmGlassOwner", owner);
+            improvedSurfaceProgram.SetVector("_CalmGlassVelocity", calmGlassTickVelocity);
+            improvedSurfaceProgram.SetVector("_CalmGlassBounds", new Vector4(bounds.min.x, bounds.min.y, bounds.max.x, bounds.max.y));
+            improvedSurfaceProgram.SetFloat("_CalmGlassRimY", rim);
+            improvedSurfaceProgram.Dispatch(calmGlassMeasureKernel, 1, 1, 1);
+            surfaceParticleProperties.SetInt("_CalmGlassOwner", owner);
         }
 
         // The same authored solid hulls used by CPU/GPU contact provide the visual mask.
@@ -309,9 +366,10 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private void DisposeImprovedSurface()
         {
             foreach (GraphicsBuffer buffer in new[] { improvedSurfaceHistoryBuffer, improvedSurfaceParticleBuffer,
-                improvedSurfaceHullBuffer, improvedSurfaceVertexBuffer, improvedSurfaceVesselBuffer }) buffer?.Dispose();
+                improvedSurfaceHullBuffer, improvedSurfaceVertexBuffer, improvedSurfaceVesselBuffer, calmGlassSurfaceBuffer }) buffer?.Dispose();
             improvedSurfaceHistoryBuffer = improvedSurfaceParticleBuffer = improvedSurfaceHullBuffer = null;
-            improvedSurfaceVertexBuffer = improvedSurfaceVesselBuffer = null;
+            improvedSurfaceVertexBuffer = improvedSurfaceVesselBuffer = calmGlassSurfaceBuffer = null;
+            calmGlassTickOwner = null;
             if (improvedSurfaceProgram != null) Destroy(improvedSurfaceProgram);
             improvedSurfaceProgram = null; improvedSurfaceTickReady = false;
             improvedSurfaceHulls.Clear(); improvedSurfaceVertices.Clear(); improvedSurfaceVessels.Clear();

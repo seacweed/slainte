@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -11,27 +12,61 @@ namespace Slainte.Bartending.FluidGpuExperiment
             public RenderTexture texture;
             public MeshRenderer renderer;
             public MaterialPropertyBlock properties = new MaterialPropertyBlock();
+            public int lastCompositedFrame = -1;
         }
         // Retain only rendering resources; body, liquid and inventory state still reset per order.
         private const int MaxCachedLiquidLayers = 4;
         private readonly Stack<OwnedLiquidLayer> cachedLiquidLayers = new Stack<OwnedLiquidLayer>(MaxCachedLiquidLayers);
         private readonly Dictionary<uint, OwnedLiquidLayer> ownedLiquidLayers = new Dictionary<uint, OwnedLiquidLayer>();
+        private readonly HashSet<OwnedLiquidLayer> fadingLiquidLayers = new HashSet<OwnedLiquidLayer>();
         private readonly List<uint> liquidLayerOwners = new List<uint>();
         private readonly List<uint> removedLiquidLayers = new List<uint>();
         private uint returnPreviewOwner;
         private Vector2 returnPreviewPivot;
-        private float returnPreviewScale = 1;
+        private float returnPreviewScale = 1, returnPreviewShade;
 
-        internal void SetReturnPreview(uint owner, Vector2 pivot, float scale)
+        internal void SetReturnPreview(uint owner, Vector2 pivot, float scale, float shade)
         {
             returnPreviewOwner = owner;
             returnPreviewPivot = pivot;
             returnPreviewScale = scale;
+            returnPreviewShade = shade;
+        }
+
+        // Keep the last composited surface for the visual fade after normal storage has suspended the contents.
+        internal Action<float> DetachReturnLiquid(uint owner)
+        {
+            if (!ownedLiquidLayers.TryGetValue(owner, out var layer) || layer.renderer == null
+                || layer.texture == null || layer.lastCompositedFrame < 0 || layer.lastCompositedFrame != LastRenderedSurfaceFrame
+                || Time.frameCount - layer.lastCompositedFrame > 1) return null;
+
+            ownedLiquidLayers.Remove(owner);
+            fadingLiquidLayers.Add(layer);
+            layer.properties.SetFloat("_ReturnShade", owner == returnPreviewOwner ? returnPreviewShade : 0f);
+            layer.renderer.SetPropertyBlock(layer.properties);
+            return opacity =>
+            {
+                if (opacity <= 0f)
+                {
+                    if (fadingLiquidLayers.Remove(layer)) CacheLiquidLayer(layer);
+                    return;
+                }
+                if (layer.renderer == null) return;
+                layer.properties.SetFloat("_ReturnOpacity", opacity);
+                layer.renderer.SetPropertyBlock(layer.properties);
+            };
         }
 
         private void HideOwnedLiquidLayers()
         {
             foreach (var layer in ownedLiquidLayers.Values) if (layer.renderer != null) layer.renderer.forceRenderingOff = true;
+            SetFadingLiquidLayersVisible(false);
+        }
+
+        private void SetFadingLiquidLayersVisible(bool visible)
+        {
+            foreach (var layer in fadingLiquidLayers)
+                if (layer.renderer != null) layer.renderer.forceRenderingOff = !visible;
         }
         private void PrepareLiquidLayers()
         {
@@ -45,11 +80,17 @@ namespace Slainte.Bartending.FluidGpuExperiment
             foreach (uint owner in removedLiquidLayers)
             {
                 var layer = ownedLiquidLayers[owner];
-                if (layer.renderer != null) layer.renderer.forceRenderingOff = true;
                 ownedLiquidLayers.Remove(owner);
-                if (cachedLiquidLayers.Count < MaxCachedLiquidLayers) cachedLiquidLayers.Push(layer);
-                else DestroyLiquidLayer(layer);
+                CacheLiquidLayer(layer);
             }
+        }
+
+        private void CacheLiquidLayer(OwnedLiquidLayer layer)
+        {
+            if (layer.renderer != null) layer.renderer.forceRenderingOff = true;
+            layer.lastCompositedFrame = -1;
+            if (cachedLiquidLayers.Count < MaxCachedLiquidLayers) cachedLiquidLayers.Push(layer);
+            else DestroyLiquidLayer(layer);
         }
         private OwnedLiquidLayer GetLiquidLayer(uint owner)
         {
@@ -71,6 +112,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             if (layer.texture == null || layer.texture.width != surfaceComposite.width || layer.texture.height != surfaceComposite.height || !layer.texture.IsCreated())
             {
                 if (layer.texture != null) { layer.texture.Release(); Destroy(layer.texture); }
+                layer.lastCompositedFrame = -1;
                 layer.texture = CreateSurfaceTarget("Owner " + owner, surfaceComposite.width, surfaceComposite.height, RenderTextureFormat.ARGBHalf);
             }
             return layer;
@@ -84,6 +126,9 @@ namespace Slainte.Bartending.FluidGpuExperiment
             properties.SetFloat("_HighlightWidth", settings.surfaceHighlightWidth);
             properties.SetFloat("_RimStrength", settings.polishLiquidAppearance ? settings.surfaceRimStrength : 0);
             properties.SetFloat("_LowerEdgeShade", settings.polishLiquidAppearance ? settings.surfaceLowerEdgeShade : 0);
+            bool previewingReturn = owner != 0 && owner == returnPreviewOwner;
+            properties.SetFloat("_ReturnShade", previewingReturn ? returnPreviewShade : 0f);
+            properties.SetFloat("_ReturnOpacity", 1f);
             renderer.SetPropertyBlock(properties);
             if (world.ObjectSortingActive && world.TryGetLiquidVisualOrder(owner, out int layer, out int order))
             { renderer.sortingLayerID = layer; renderer.sortingOrder = order; }
@@ -92,7 +137,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             Vector3 center = camera.ViewportToWorldPoint(new Vector3(.5f, .5f, distance));
             Vector3 bottomLeft = camera.ViewportToWorldPoint(new Vector3(0, 0, distance));
             Vector3 topRight = camera.ViewportToWorldPoint(new Vector3(1, 1, distance));
-            float scale = owner != 0 && owner == returnPreviewOwner ? returnPreviewScale : 1f;
+            float scale = previewingReturn ? returnPreviewScale : 1f;
             // Scale the composited liquid with the preview art. Particle coordinates and collision stay in world space.
             if (scale != 1f)
             {
@@ -123,7 +168,9 @@ namespace Slainte.Bartending.FluidGpuExperiment
         {
             foreach (var layer in ownedLiquidLayers.Values) DestroyLiquidLayer(layer);
             foreach (var layer in cachedLiquidLayers) DestroyLiquidLayer(layer);
+            foreach (var layer in fadingLiquidLayers) DestroyLiquidLayer(layer);
             ownedLiquidLayers.Clear(); cachedLiquidLayers.Clear();
+            fadingLiquidLayers.Clear();
             liquidLayerOwners.Clear(); removedLiquidLayers.Clear();
         }
     }

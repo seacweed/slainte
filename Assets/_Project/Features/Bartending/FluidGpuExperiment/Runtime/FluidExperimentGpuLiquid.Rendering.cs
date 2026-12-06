@@ -73,7 +73,9 @@ namespace Slainte.Bartending.FluidGpuExperiment
 
                 SetLiquidLayerOutput(camera, layer != null ? layer.renderer : surfaceRenderer,
                     layer != null ? layer.properties : surfaceOutputProperties, compositeTarget, owner);
+                if (layer != null) layer.lastCompositedFrame = Time.frameCount;
             }
+            SetFadingLiquidLayersVisible(true);
             // Count only successful surface submissions from the actual camera render path.
             if (LastRenderedSurfaceFrame != Time.frameCount)
             {

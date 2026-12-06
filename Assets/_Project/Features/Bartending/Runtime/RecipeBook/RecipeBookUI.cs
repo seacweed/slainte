@@ -48,8 +48,16 @@ public class RecipeBookUI : MonoBehaviour
     {
         if (_temporarilyBlocked || _slideCo != null) return;
 
-        if      (_state == BookState.Open)   BeginClose();
-        else if (_state == BookState.Closed) BeginOpen();
+        if (_state == BookState.Open)
+        {
+            BeginClose();
+            SlainteSfx.Play("sfx_close");
+        }
+        else
+        {
+            BeginOpen();
+            SlainteSfx.Play("sfx_open");
+        }
     }
 
     public void Open()

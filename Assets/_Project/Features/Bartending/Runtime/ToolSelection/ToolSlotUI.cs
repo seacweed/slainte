@@ -34,6 +34,13 @@ namespace Slainte.Bartending
         }
 
         public string DefinitionId { get; private set; } = string.Empty;
+        internal bool IsGlass { get; set; }
+
+        protected override void PlayHoverSound()
+        {
+            if (IsGlass) SlainteSfx.PlayVariant(CraftingSfx.GlassHover);
+        }
+
         public bool TryGetShelfWorldSize(out Vector2 size, BartendingViewport viewport = null)
         {
             size = default;
