@@ -27,6 +27,8 @@ Shader "Slainte/FluidExperiment/LiquidSurface"
             TEXTURE2D(_SurfaceTex); SAMPLER(sampler_SurfaceTex);
             CBUFFER_START(UnityPerMaterial)
                 float4 _SurfaceTex_TexelSize;
+                float4x4 _SurfaceWorldToClip;
+                float _UseSurfaceProjection;
                 float _HighlightStrength, _HighlightWidth;
                 float _RimStrength, _LowerEdgeShade;
                 float _ReturnShade, _ReturnOpacity;
@@ -36,7 +38,9 @@ Shader "Slainte/FluidExperiment/LiquidSurface"
             Varyings Vert(Attributes input)
             {
                 Varyings output;
-                output.positionCS=TransformObjectToHClip(input.positionOS.xyz);
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionCS = _UseSurfaceProjection > .5
+                    ? mul(_SurfaceWorldToClip, float4(positionWS, 1)) : TransformWorldToHClip(positionWS);
                 output.uv=input.uv;
                 return output;
             }

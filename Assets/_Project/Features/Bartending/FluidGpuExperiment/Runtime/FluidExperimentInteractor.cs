@@ -22,7 +22,8 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private Vector2 rotationAnchor;
         private Vector2 lastPointer;
         private float angle;
-        private Vector2 returnPosition;
+        private Vector2 returnPivotPosition;
+        private Vector2 returnPivotLocal;
         private Vector2 returnStartPointer;
         private float returnStartAngle;
         private float returnElapsed;
@@ -203,7 +204,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             if (Held == null || Rotating) return;
             if (Returning)
             {
-                Held.SetHeldPose(returnPosition + pointer - returnStartPointer, angle);
+                Held.SetHeldPose(ReturnBodyPosition(pointer), angle);
                 return;
             }
             Vector2 offset = Held.PointAt(grabLocal, Vector2.zero, angle);
@@ -237,11 +238,13 @@ namespace Slainte.Bartending.FluidGpuExperiment
             Held.ApplyHeldPose();
             Rotating = false;
             BeginPointerHandoff(pointer);
-            returnPosition = Held.Position;
             returnStartPointer = pointer;
             returnStartAngle = Mathf.DeltaAngle(0, Held.HeldAngle);
             angle = returnStartAngle;
-            Held.RestoreHeldPose(returnPosition, angle);
+            returnPivotLocal = world != null && world.KeepBottlePivotAtTopBoundary && Held.kind == LabItemKind.Bottle
+                ? Held.rotationPivotLocal : Vector2.zero;
+            returnPivotPosition = Held.PointAt(returnPivotLocal, Held.Position, angle);
+            Held.RestoreHeldPose(Held.Position, angle);
             ReturnGrabPoint = Held.LocalToWorld(grabLocal);
             returnElapsed = 0;
             Returning = true;
@@ -255,6 +258,9 @@ namespace Slainte.Bartending.FluidGpuExperiment
 
         public void AdvanceUprightReturn(float dt) => AdvanceUprightReturn(dt, lastPointer);
 
+        private Vector2 ReturnBodyPosition(Vector2 pointer)
+            => returnPivotPosition + pointer - returnStartPointer - Held.PointAt(returnPivotLocal, Vector2.zero, angle);
+
         public void AdvanceUprightReturn(float dt, Vector2 pointer)
         {
             if (Held == null || !Returning) return;
@@ -262,7 +268,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             returnElapsed += Mathf.Max(0, dt);
             float t = Mathf.Clamp01(returnElapsed / Mathf.Max(.01f, uprightReturnDuration));
             angle = Mathf.Lerp(returnStartAngle, 0, Mathf.SmoothStep(0, 1, t));
-            Held.RestoreHeldPose(returnPosition + pointer - returnStartPointer, angle);
+            Held.RestoreHeldPose(ReturnBodyPosition(pointer), angle);
             ReturnGrabPoint = Held.LocalToWorld(grabLocal);
             if (t < 1) return;
             Returning = false;

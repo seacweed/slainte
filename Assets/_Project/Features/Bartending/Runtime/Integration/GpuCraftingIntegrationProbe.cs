@@ -202,12 +202,14 @@ namespace Slainte.Bartending
             Require(Vector2.Distance(screen, BartendingViewport.GetPointerScreenPosition(null, world)) < 1, "Viewport round trip drifted.");
             Checks.Add("Canvas/world pointer round trip");
             CheckIceOnlyDispenser(session, worldRect);
-            var coverage = CheckLiquidRenderCoverage(session);
-            while (coverage.MoveNext()) yield return coverage.Current;
-
             var shopCatalog = Resources.Load<LiquorShopCatalog>(ProjectResourcePaths.BartendingShopCatalog);
             var stock = shopCatalog != null ? shopCatalog.bottles.FirstOrDefault(d => d != null && d.item != null) : null;
             Require(stock != null, "Bottle inventory definition missing.");
+            var tropicalJuice = shopCatalog.bottles.FirstOrDefault(d => d?.item != null && d.item.id == "item_1001");
+            Require(tropicalJuice != null, "Tropical Juice is missing from the production shelf.");
+            var coverage = CheckLiquidRenderCoverage(session, tropicalJuice);
+            while (coverage.MoveNext()) yield return coverage.Current;
+
             var shelfAndFalls = CheckShelfSizesAndFalls(session, shopCatalog);
             while (shelfAndFalls.MoveNext()) yield return shelfAndFalls.Current;
             var sharedReturnArea = CheckSharedReturnArea(session, stock);
@@ -664,7 +666,7 @@ namespace Slainte.Bartending
             Require(liquidArt == null || liquidArt.forceRenderingOff, "The return fade did not clear the detached liquid layer.");
         }
 
-        private IEnumerator CheckLiquidRenderCoverage(GpuCraftingSession session)
+        private IEnumerator CheckLiquidRenderCoverage(GpuCraftingSession session, LiquorBottleDef tropicalJuice)
         {
             session.Viewport.TryGetWorldRect(out var rect);
             var liquid = session.Rig.Liquid;
@@ -757,6 +759,8 @@ namespace Slainte.Bartending
             }
             renderGlass.gameObject.SetActive(false);
             Destroy(renderGlass.gameObject);
+            var highPour = CheckHeldBottleAtUpperEdge(session, tropicalJuice, rect, pixels);
+            while (highPour.MoveNext()) yield return highPour.Current;
             Destroy(pixels);
             injectRenderClip = false;
             camera.targetTexture = originalTarget;
@@ -768,6 +772,91 @@ namespace Slainte.Bartending
             System.IO.File.WriteAllLines(folder + "liquid-coverage.txt", details);
             Require(visible == points.Count * 2, $"Liquid render coverage clipped: {visible}/{points.Count * 2}. " + string.Join("; ", details));
             Checks.Add("actual free/owned liquid alpha present separately at all 9 QHD viewport positions");
+        }
+
+        private IEnumerator CheckHeldBottleAtUpperEdge(GpuCraftingSession session, LiquorBottleDef stock,
+            Rect area, Texture2D pixels)
+        {
+            var world = session.Rig.World;
+            var liquid = session.Rig.Liquid;
+            var input = session.Rig.Interactor;
+            var camera = session.Rig.inputCamera;
+            bool inputWasEnabled = input.enabled;
+            input.enabled = false;
+            liquid.ResetSimulation();
+            GameProgress.Instance.SetBottleAmount(stock.InventoryId, stock.unitVolume * 2);
+            Require(session.Supply.TryTake(stock, area.center, true, out var reason), reason);
+            var bottle = input.Held;
+            input.MoveHeld(new Vector2(area.center.x, area.yMax));
+            bottle.ApplyHeldPose();
+            input.BeginRotation();
+            Vector2 pivot = input.RotationPointerWorld;
+            float maximumDrift = 0;
+            foreach (float turn in new[] { 95f, 30f, 30f, -60f })
+            {
+                input.RotateBy(turn);
+                bottle.ApplyHeldPose();
+                maximumDrift = Mathf.Max(maximumDrift, Vector2.Distance(pivot, input.RotationPointerWorld));
+            }
+
+            bottle.SynchronizeHistory();
+            float startingAmount = bottle.remainingMl;
+            world.SimulationSuspended = false;
+            for (int i = 0; i < 55; i++) yield return new WaitForFixedUpdate();
+            world.SimulationSuspended = true;
+            // Compare against the rendered end of the same tick as the particle readback.
+            float interpolationOverride = liquid.ImprovedSurfaceInterpolationOverride;
+            liquid.ImprovedSurfaceInterpolationOverride = 1;
+            for (int i = 0; i < 4; i++) yield return null;
+            liquid.ReadbackNow();
+
+            var previous = RenderTexture.active;
+            RenderTexture.active = camera.targetTexture;
+            pixels.ReadPixels(new Rect(0, 0, pixels.width, pixels.height), 0, 0);
+            pixels.Apply();
+            RenderTexture.active = previous;
+            liquid.ImprovedSurfaceInterpolationOverride = interpolationOverride;
+            var colors = pixels.GetPixels32();
+            float upperSampleLimit = camera.WorldToViewportPoint(bottle.NozzleAt(1)).y - .012f;
+            int nearTop = 0, middle = 0;
+            int drawnNearTop = 0, drawnMiddle = 0;
+            foreach (var particle in liquid.Snapshot)
+            {
+                if (particle.Active == 0 || particle.VesselId != 0) continue;
+                Vector3 uv = camera.WorldToViewportPoint(particle.Position);
+                if (uv.x < .05f || uv.x > .95f || uv.y > upperSampleLimit || uv.y < .25f) continue;
+                bool upper = uv.y >= .75f;
+                bool drawn = HasOrangeLiquidNear(colors, pixels.width, pixels.height, uv, 10);
+                if (upper) { nearTop++; if (drawn) drawnNearTop++; }
+                else { middle++; if (drawn) drawnMiddle++; }
+            }
+
+            input.EndRotation(input.RotationPointerWorld);
+            for (int i = 0; i < 12; i++)
+            {
+                input.AdvanceUprightReturn(.02f, pivot);
+                maximumDrift = Mathf.Max(maximumDrift, Vector2.Distance(pivot, input.RotationPointerWorld));
+            }
+            float emitted = startingAmount - bottle.remainingMl;
+            Require(session.Supply.TryReturnIngredient(out reason), reason);
+            input.enabled = inputWasEnabled;
+            Checks.Add($"high Tropical Juice pour: pivot drift {maximumDrift:F4}, {emitted:F1} ml emitted, "
+                + $"upper liquid {drawnNearTop}/{nearTop}, middle liquid {drawnMiddle}/{middle}");
+            Require(maximumDrift < .005f, "Holding a bottle at the top moved its rotation pivot.");
+            Require(emitted > 10 && nearTop >= 3 && middle >= 5 && drawnNearTop * 5 >= nearTop * 4 && drawnMiddle * 5 >= middle * 4,
+                "A steady high pour lost visible liquid near actual free particles.");
+        }
+
+        private static bool HasOrangeLiquidNear(Color32[] pixels, int width, int height, Vector3 uv, int radius)
+        {
+            int cx = Mathf.RoundToInt(uv.x * width), cy = Mathf.RoundToInt(uv.y * height);
+            for (int y = Mathf.Max(0, cy - radius); y < Mathf.Min(height, cy + radius); y++)
+            for (int x = Mathf.Max(0, cx - radius); x < Mathf.Min(width, cx + radius); x++)
+            {
+                Color32 c = pixels[y * width + x];
+                if (c.a > 16 && c.r > c.g + 20 && c.g > c.b + 12) return true;
+            }
+            return false;
         }
 
         // 조성 직접 주입과 구분한다. 실제 병 emitter와 native 물리/GPU 틱만으로 잔에 들어오는 양을 검사한다.

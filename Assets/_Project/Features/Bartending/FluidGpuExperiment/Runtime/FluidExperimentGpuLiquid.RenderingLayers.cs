@@ -60,13 +60,18 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private void HideOwnedLiquidLayers()
         {
             foreach (var layer in ownedLiquidLayers.Values) if (layer.renderer != null) layer.renderer.forceRenderingOff = true;
-            SetFadingLiquidLayersVisible(false);
+            foreach (var layer in fadingLiquidLayers) if (layer.renderer != null) layer.renderer.forceRenderingOff = true;
         }
 
-        private void SetFadingLiquidLayersVisible(bool visible)
+        private void ShowFadingLiquidLayers(Camera camera, Matrix4x4 surfaceWorldToClip)
         {
             foreach (var layer in fadingLiquidLayers)
-                if (layer.renderer != null) layer.renderer.forceRenderingOff = !visible;
+            {
+                if (layer.renderer == null) continue;
+                SetLiquidLayerProjection(camera, layer.properties, surfaceWorldToClip);
+                layer.renderer.SetPropertyBlock(layer.properties);
+                layer.renderer.forceRenderingOff = false;
+            }
         }
         private void PrepareLiquidLayers()
         {
@@ -118,10 +123,11 @@ namespace Slainte.Bartending.FluidGpuExperiment
             return layer;
         }
         private void SetLiquidLayerOutput(Camera camera, MeshRenderer renderer, MaterialPropertyBlock properties,
-            RenderTexture texture, uint owner)
+            RenderTexture texture, uint owner, Matrix4x4 surfaceWorldToClip)
         {
             properties.SetTexture("_SurfaceTex", texture);
             properties.SetVector("_SurfaceTex_TexelSize", new Vector4(1f / texture.width, 1f / texture.height, texture.width, texture.height));
+            SetLiquidLayerProjection(camera, properties, surfaceWorldToClip);
             properties.SetFloat("_HighlightStrength", settings.surfaceHighlightStrength);
             properties.SetFloat("_HighlightWidth", settings.surfaceHighlightWidth);
             properties.SetFloat("_RimStrength", settings.polishLiquidAppearance ? settings.surfaceRimStrength : 0);
@@ -148,6 +154,12 @@ namespace Slainte.Bartending.FluidGpuExperiment
             renderer.transform.localScale = new Vector3(Vector3.Dot(topRight - bottomLeft, camera.transform.right) * .5f * scale,
                 Vector3.Dot(topRight - bottomLeft, camera.transform.up) * .5f * scale, 1);
             renderer.forceRenderingOff = false;
+        }
+        private static void SetLiquidLayerProjection(Camera camera, MaterialPropertyBlock properties, Matrix4x4 surfaceWorldToClip)
+        {
+            // Offscreen presentation shares the projection that generated its texture.
+            properties.SetMatrix("_SurfaceWorldToClip", surfaceWorldToClip);
+            properties.SetFloat("_UseSurfaceProjection", camera.targetTexture != null ? 1f : 0f);
         }
         private static void ReleaseLiquidLayerTarget(OwnedLiquidLayer layer)
         {

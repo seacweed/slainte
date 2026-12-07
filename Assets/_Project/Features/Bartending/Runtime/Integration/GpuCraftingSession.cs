@@ -50,6 +50,7 @@ namespace Slainte.Bartending
             Rig = root.GetComponent<FluidExperimentRuntimeRig>();
             Rig.world.itemLayer = Mathf.Clamp(settings.renderLayer, 8, 31);
             Rig.world.DispenserIceOnly = true;
+            Rig.world.KeepBottlePivotAtTopBoundary = true;
             worldCamera = BartendingSessionBuilder.CreateWorldCamera(transform, settings, Rig.world.itemLayer);
             Rig.inputCamera = worldCamera;
             Rig.seedLiquids = false;

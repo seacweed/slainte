@@ -33,14 +33,18 @@ namespace Slainte.Bartending.FluidGpuExperiment
             surfaceParticleProperties.SetFloat("_GpuParticleZ", 0);
             // Own the offscreen projection. URP's camera constants can belong to the
             // Editor or another camera when this callback runs before camera setup.
-            surfaceParticleProperties.SetMatrix("_SurfaceWorldToClip",
-                GL.GetGPUProjectionMatrix(camera.projectionMatrix, true) * camera.worldToCameraMatrix);
+            Matrix4x4 surfaceWorldToClip = GL.GetGPUProjectionMatrix(camera.projectionMatrix, true) * camera.worldToCameraMatrix;
+            surfaceParticleProperties.SetMatrix("_SurfaceWorldToClip", surfaceWorldToClip);
             if (!PrepareImprovedSurface()) return false;
             surfaceCompositeMaterial.SetTexture("_DensityTex", surfaceDensity);
             surfaceCompositeMaterial.SetTexture("_ColorTex", surfaceColor);
             surfaceCompositeMaterial.SetFloat("_Threshold", referenceDensityThreshold);
             surfaceCompositeMaterial.SetFloat("_EdgeSoftness", referenceEdgeSoftness);
 
+            // DX12 can clip the upper rows when binding the density and color textures
+            // together. The same targets cover the full view when bound individually.
+            bool useMrt = SystemInfo.supportedRenderTargetCount >= 2
+                && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Direct3D12;
             PrepareLiquidLayers();
             foreach (uint owner in liquidLayerOwners)
             {
@@ -51,9 +55,10 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 surfaceCommands.Clear();
                 const string sample = "FluidExperiment Improved Surface";
                 surfaceCommands.BeginSample(sample);
+                surfaceCommands.DisableScissorRect();
                 ClearSurfaceTarget(surfaceDensity); ClearSurfaceTarget(surfaceColor);
                 // The composite overwrites every pixel, including exact zero in empty space.
-                if (SystemInfo.supportedRenderTargetCount >= 2)
+                if (useMrt)
                 {
                     surfaceCommands.SetRenderTarget(surfaceMrt, BuiltinRenderTextureType.None);
                     SetSurfaceRasterArea(surfaceDensity);
@@ -72,10 +77,10 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 context.ExecuteCommandBuffer(surfaceCommands);
 
                 SetLiquidLayerOutput(camera, layer != null ? layer.renderer : surfaceRenderer,
-                    layer != null ? layer.properties : surfaceOutputProperties, compositeTarget, owner);
+                    layer != null ? layer.properties : surfaceOutputProperties, compositeTarget, owner, surfaceWorldToClip);
                 if (layer != null) layer.lastCompositedFrame = Time.frameCount;
             }
-            SetFadingLiquidLayersVisible(true);
+            ShowFadingLiquidLayers(camera, surfaceWorldToClip);
             // Count only successful surface submissions from the actual camera render path.
             if (LastRenderedSurfaceFrame != Time.frameCount)
             {
@@ -149,7 +154,8 @@ namespace Slainte.Bartending.FluidGpuExperiment
             scale = Mathf.Min(scale, 2048f / Mathf.Max(camera.pixelWidth, camera.pixelHeight, 1));
             int width = Mathf.Max(32, Mathf.RoundToInt(camera.pixelWidth * scale));
             int height = Mathf.Max(32, Mathf.RoundToInt(camera.pixelHeight * scale));
-            if (surfaceComposite != null && surfaceComposite.width == width && surfaceComposite.height == height) return true;
+            if (surfaceComposite != null && surfaceComposite.width == width && surfaceComposite.height == height
+                && surfaceComposite.IsCreated() && surfaceDensity.IsCreated() && surfaceColor.IsCreated()) return true;
             ReleaseSurfaceTargets();
             RenderTextureFormat densityFormat = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RHalf)
                 ? RenderTextureFormat.RHalf : RenderTextureFormat.ARGBHalf;
