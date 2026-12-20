@@ -12,6 +12,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         public FluidExperimentSplashProfile splashProfile;
         public FluidExperimentBody Body { get; private set; }
         public bool IsBroken { get; private set; }
+        internal event System.Action<FluidExperimentBreakableGlass> Broken;
         public bool BreakQueued => breakQueued;
         public float LastImpactSpeed { get; private set; }
         public float LastImpactImpulse { get; private set; }
@@ -133,11 +134,15 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 totalArea += shard.area; weightedCenter += shard.localCenter * shard.area;
             }
             Vector2 center = Body.LocalToWorld(weightedCenter / totalArea);
-            // Create disabled native bodies while the original pose/velocity is available.
-            // Enable them only after the intact colliders and GPU owner are removed.
-            var fragments = new FluidExperimentGlassShard[profile.shards.Length];
-            for (int i = 0; i < fragments.Length; i++)
-                fragments[i] = FluidExperimentGlassShard.Create(this, world, i, totalArea, center);
+            // The cabinet uses collision-free artwork. Comparison rigs keep their
+            // authored native bodies and liquid-contact policy.
+            FluidExperimentGlassShard[] fragments = null;
+            if (!world.TryShowFallingShards(this, center))
+            {
+                fragments = new FluidExperimentGlassShard[profile.shards.Length];
+                for (int i = 0; i < fragments.Length; i++)
+                    fragments[i] = FluidExperimentGlassShard.Create(this, world, i, totalArea, center);
+            }
             // Ownership must still identify the old vessel while its impact is applied.
             // Current particle velocity already includes falling/rotation; never add body velocity again.
             world.Liquid.ReleaseWithSplash(Body.Id, Body.LocalToWorld(FluidExperimentCollisionProfile.BoundsOf(Body.LiquidInteriorPath).center),
@@ -145,8 +150,12 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 LastImpactImpulse / Mathf.Max(.0001f, Body.Body.mass), splashProfile, world.ExplosiveGlassBreakage);
             IsBroken = true; breakQueued = false;
             gameObject.SetActive(false); // Body.OnDisable unregisters input, contents and liquid ownership.
-            foreach (var shard in fragments) shard.Activate();
-            world.RefreshGlassShardContacts();
+            if (fragments != null)
+            {
+                foreach (var shard in fragments) shard.Activate();
+                world.RefreshGlassShardContacts();
+            }
+            Broken?.Invoke(this);
         }
 
         internal void RestoreIntact()

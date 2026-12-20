@@ -14,7 +14,7 @@ namespace Slainte.Bartending
 {
     // 에디터 검증 전용. 실제 영업 씬을 사용하되 저장은 억제하고 시작 전 진행 상태로 복원한다.
     [DefaultExecutionOrder(-30000)]
-    public sealed class GpuCraftingIntegrationProbe : MonoBehaviour
+    public sealed partial class GpuCraftingIntegrationProbe : MonoBehaviour
     {
         public bool Done { get; private set; }
         public bool manualInspection;
@@ -207,6 +207,35 @@ namespace Slainte.Bartending
             Require(stock != null, "Bottle inventory definition missing.");
             var tropicalJuice = shopCatalog.bottles.FirstOrDefault(d => d?.item != null && d.item.id == "item_1001");
             Require(tropicalJuice != null, "Tropical Juice is missing from the production shelf.");
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-physicsAudit") >= 0)
+            {
+                var failures = new System.Collections.Generic.List<string>();
+                foreach (var check in new[] { CheckPhysicsMotion(session, tropicalJuice, worldRect),
+                    CheckPhysicsTransfer(session, tropicalJuice, worldRect), CheckPhysicsIce(session, tropicalJuice, worldRect),
+                    CheckPhysicsShakeEnergy(session, tropicalJuice, worldRect) })
+                {
+                    while (true)
+                    {
+                        try { if (!check.MoveNext()) break; }
+                        catch (System.Exception e) { failures.Add(e.ToString()); break; }
+                        yield return check.Current;
+                    }
+                }
+                Require(failures.Count == 0, string.Join("\n", failures));
+                yield break;
+            }
+            var breaks = CheckCabinetBreakage(session);
+            while (breaks.MoveNext()) yield return breaks.Current;
+            CheckSizePreview(session, tropicalJuice, worldRect);
+            CheckProductionControls(session, tropicalJuice, worldRect);
+            var shakerReview = CheckShakerReview(session, tropicalJuice, worldRect);
+            while (shakerReview.MoveNext()) yield return shakerReview.Current;
+            var glassSurfaces = CheckGlassSurfaces(session, worldRect);
+            while (glassSurfaces.MoveNext()) yield return glassSurfaces.Current;
+            var assembly = CheckShakerAssembly(session, tropicalJuice, worldRect);
+            while (assembly.MoveNext()) yield return assembly.Current;
+            var shakeFrames = CheckShakeRendering(session, tropicalJuice, worldRect);
+            while (shakeFrames.MoveNext()) yield return shakeFrames.Current;
             var coverage = CheckLiquidRenderCoverage(session, tropicalJuice);
             while (coverage.MoveNext()) yield return coverage.Current;
 
@@ -355,7 +384,17 @@ namespace Slainte.Bartending
                 Physics2D.SyncTransforms();
                 var renderer = BartendingNativeSpriteSizer.FindReferenceRenderer(body.gameObject);
                 float height = renderer.bounds.size.y;
-                Require(Mathf.Abs(height - expected.y) < .005f, $"Shelf size mismatch for {id}: {height} vs {expected.y}.");
+                float target = expected.y * session.Supply.DeployedScale;
+                Require(Mathf.Abs(height - target) < .005f, $"Deployed size mismatch for {id}: {height} vs {target}.");
+                if (body.kind == LabItemKind.Bottle && body.pickCollider is BoxCollider2D grip)
+                    Require(body.Contains(body.LocalToWorld(grip.offset))
+                        && !body.Contains(body.LocalToWorld(grip.offset + grip.size * .45f)),
+                        $"Bottle hit test missed its grip or accepted the empty upper corner of {id}.");
+                if (body.kind == LabItemKind.Glass)
+                    Require(body.GetComponentsInChildren<SpriteRenderer>().Count(r => Mathf.Approximately(r.color.a, .6f)) == 2,
+                        $"Glass tint layers not applied on {id}.");
+                if (body.kind == LabItemKind.Shaker)
+                    Require(Mathf.Approximately(body.shakerStrainerArt.color.a, 1), "The strainer must be opaque.");
                 details.Add($"{id}: shelf={expected}, deployedHeight={height:0.####}, scale={body.transform.localScale}");
             }
             foreach (var definition in catalog.bottles)
@@ -454,7 +493,7 @@ namespace Slainte.Bartending
             const string folder = "PlaytestEvidence/GpuCraftingIntegration20261104/ShelfAndFalls20261108/";
             System.IO.Directory.CreateDirectory(folder);
             System.IO.File.WriteAllLines(folder + "shelf-sizes.txt", details);
-            Checks.Add($"shelf-sized {bottles} bottles and {cabinetItems} tools/glasses; restore scale stable; liquid/ice cross table and retire below bounds");
+            Checks.Add($"scale {session.Supply.DeployedScale:P0} for {bottles} bottles and {cabinetItems} tools/glasses; glass and strainer opacity, restore scale stable; liquid/ice cross table and retire below bounds");
         }
 
         private void CheckIceOnlyDispenser(GpuCraftingSession session, Rect worldRect)
@@ -965,7 +1004,11 @@ namespace Slainte.Bartending
                         input.MoveHeld(new Vector2(input.LastWorldPointer.x, nextY));
                         yield return new WaitForFixedUpdate();
                     }
-                    for (int i = 0; i < 12; i++) yield return new WaitForFixedUpdate();
+                    // The first pickup splashes liquid up the walls. At the same height the
+                    // initial area settles from 47 pixels at tick 12 to 30 at tick 60.
+                    // Use still liquid as the reference, retaining the fast checks during the drag.
+                    int settleTicks = counts.Count == 0 ? 60 : 12;
+                    for (int i = 0; i < settleTicks; i++) yield return new WaitForFixedUpdate();
                     yield return null;
                     yield return null;
                     liquid.ReadbackNow();
@@ -989,7 +1032,7 @@ namespace Slainte.Bartending
                         if (pixel.a > .05f && pixel.r > pixel.b * 1.2f) visible++;
                     }
                     counts.Add(visible);
-                    rows.Add($"requested={clearance:0.00}, actual={actualClearance:0.000}, screenY={camera.WorldToViewportPoint(input.LastWorldPointer).y:0.000}, volume={ml:0.###} ml, liquidPixels={visible}");
+                    rows.Add($"ticks={settleTicks}, requested={clearance:0.00}, actual={actualClearance:0.000}, screenY={camera.WorldToViewportPoint(input.LastWorldPointer).y:0.000}, volume={ml:0.###} ml, liquidPixels={visible}");
                 }
             }
             finally { Destroy(pixels); }
@@ -997,7 +1040,7 @@ namespace Slainte.Bartending
             System.IO.Directory.CreateDirectory(folder);
             System.IO.File.WriteAllLines(folder + "/held-glass-sweep.txt", rows);
             Require(initialMl > 0 && retainedVolume &&
-                counts.All(n => n > 0 && n >= counts[0] / 2) && clearOfTable,
+                counts.All(n => n > 0 && 2 * n >= counts[0]) && clearOfTable,
                 "Held glass lower-edge regression: " + string.Join(" | ", rows));
             Checks.Add("poured glass retains volume and rendering while dragged to the worktop limit and raised");
         }

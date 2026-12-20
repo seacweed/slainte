@@ -21,6 +21,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private bool previousCursorVisible;
         private Vector2 pointerWarpTarget;
         private float pointerHandoffStarted;
+        private bool retriedHandoff;
         private Vector2 previousHandoffAbsolute;
         private int stationaryHandoffUpdates;
         private Texture2D pointerTexture;
@@ -40,35 +41,52 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 RebaseFollowPointer(absolute);
                 rebasePointerOnResume = false;
             }
-            if (PointerHandoffPending && fresh)
-            {
-                // Windows relative RAWINPUT is independent of the asynchronous position warp.
-                // Continue the drag even if that update still contains the old locked position.
-                LogicalPointerScreen += delta;
-                LogicalPointerScreen = new Vector2(Mathf.Clamp(LogicalPointerScreen.x, 0, Screen.width),
-                    Mathf.Clamp(LogicalPointerScreen.y, 0, Screen.height));
-                // A broad pixel tolerance would acknowledge a stale position during slow
-                // movement and replay that same movement when absolute input catches up.
-                bool arrived = (absolute - LogicalPointerScreen).sqrMagnitude < .0001f;
-                stationaryHandoffUpdates = delta.sqrMagnitude < .0001f
-                    && (absolute - previousHandoffAbsolute).sqrMagnitude < .0001f
-                    ? stationaryHandoffUpdates + 1 : 0;
-                previousHandoffAbsolute = absolute;
-                // OS acceleration/scaling can differ from RAWINPUT. Reconcile such offsets
-                // only after motion settles, never while late absolute events could count it twice.
-                bool settled = Time.unscaledTime - pointerHandoffStarted >= .25f && stationaryHandoffUpdates >= 2;
-                if (arrived || settled)
-                {
-                    // Apply real motion before changing coordinate systems. The correction is
-                    // a grab/return-baseline change, never body motion or sampled throw velocity.
-                    MoveHeld(ScreenToWorld(LogicalPointerScreen));
-                    RebaseFollowPointer(absolute);
-                    CompletePointerHandoff();
-                }
-            }
+            if (PointerHandoffPending && fresh) AdvancePointerHandoff(absolute, delta);
             if (!PointerCaptured && !PointerHandoffPending) LogicalPointerScreen = absolute;
             screen = LogicalPointerScreen;
             return fresh;
+        }
+
+        private static Vector2 ClampCursor(Vector2 p) => new Vector2(
+            Mathf.Clamp(p.x, 0, Screen.width - 1), Mathf.Clamp(p.y, 0, Screen.height - 1));
+
+        private void AdvancePointerHandoff(Vector2 absolute, Vector2 delta)
+        {
+            // On some devices the warp arrives as motion from the locked cursor.
+            // Consume a matching absolute jump only once, without swallowing a drag.
+            if ((previousHandoffAbsolute - pointerWarpTarget).sqrMagnitude > 2f
+                && (absolute - pointerWarpTarget).sqrMagnitude <= 1f
+                && (absolute - previousHandoffAbsolute - delta).sqrMagnitude < .0001f)
+                delta = Vector2.zero;
+            LogicalPointerScreen = ClampCursor(LogicalPointerScreen + delta);
+            stationaryHandoffUpdates = delta.sqrMagnitude < .0001f
+                && (absolute - previousHandoffAbsolute).sqrMagnitude < .0001f
+                ? stationaryHandoffUpdates + 1 : 0;
+            previousHandoffAbsolute = absolute;
+
+            // A stationary lock-centre sample is not an acknowledgement. Allow
+            // subpixel rounding only at rest, and retry a missed warp once.
+            float distanceSquared = (absolute - LogicalPointerScreen).sqrMagnitude;
+            if (distanceSquared >= .0001f)
+            {
+                if (stationaryHandoffUpdates < 2) return;
+                if (distanceSquared > 2f)
+                {
+                    if (Time.unscaledTime - pointerHandoffStarted < .1f) return;
+                    if (!retriedHandoff)
+                    {
+                        retriedHandoff = true;
+                        WarpToLogicalPointer();
+                        return;
+                    }
+                    // Never bind a held item to a stale cursor. If the OS denied
+                    // the warp, release control once the player has put it down.
+                    if (Held != null || HeldPart != null || HeldDispenser != null) return;
+                }
+            }
+            MoveHeld(ScreenToWorld(LogicalPointerScreen));
+            RebaseFollowPointer(absolute);
+            CompletePointerHandoff();
         }
 
         private void RebaseFollowPointer(Vector2 nextScreen)
@@ -92,13 +110,18 @@ namespace Slainte.Bartending.FluidGpuExperiment
 
         private void CapturePointer(Mouse mouse)
         {
-            CompletePointerHandoff();
+            // Immediate re-grabs reuse cursor ownership without briefly showing a
+            // stale OS pointer or overwriting its original visibility setting.
+            PointerHandoffPending = false;
             capturedMouse = mouse;
             PointerCaptured = true;
             LogicalPointerScreen = WorldToScreen(RotationPointerWorld);
             if (Application.isBatchMode) return;
-            previousCursorLock = Cursor.lockState;
-            previousCursorVisible = Cursor.visible;
+            if (!nativeCursorOwned)
+            {
+                previousCursorLock = Cursor.lockState;
+                previousCursorVisible = Cursor.visible;
+            }
             nativeCursorOwned = true;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
@@ -109,15 +132,19 @@ namespace Slainte.Bartending.FluidGpuExperiment
             if (!PointerCaptured) return; // Direct simulation APIs do not manipulate the OS cursor.
             PointerCaptured = false;
             PointerHandoffPending = true;
-            LogicalPointerScreen = pointerWarpTarget = WorldToScreen(worldPointer);
+            LogicalPointerScreen = ClampCursor(WorldToScreen(worldPointer));
+            retriedHandoff = false;
+            previousHandoffAbsolute = capturedMouse != null ? capturedMouse.position.ReadValue() : LogicalPointerScreen;
+            if (nativeCursorOwned) Cursor.lockState = previousCursorLock;
+            WarpToLogicalPointer();
+        }
+
+        private void WarpToLogicalPointer()
+        {
             pointerHandoffStarted = Time.unscaledTime;
             stationaryHandoffUpdates = 0;
-            previousHandoffAbsolute = capturedMouse != null ? capturedMouse.position.ReadValue() : pointerWarpTarget;
-            if (!nativeCursorOwned) return;
-            Cursor.lockState = previousCursorLock;
-            // Keep displaying the freely moving software pointer until position catches up.
-            // This is the only warp in a normal capture session, after manual rotation has ended.
-            if (Application.isFocused && capturedMouse != null)
+            pointerWarpTarget = new Vector2(Mathf.Round(LogicalPointerScreen.x), Mathf.Round(LogicalPointerScreen.y));
+            if (nativeCursorOwned && Application.isFocused && capturedMouse != null)
                 capturedMouse.WarpCursorPosition(pointerWarpTarget);
         }
 

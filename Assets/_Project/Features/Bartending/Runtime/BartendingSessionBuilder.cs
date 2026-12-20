@@ -126,6 +126,7 @@ namespace Slainte.Bartending
             public RectTransform Root;
             public TextMeshProUGUI Text;
             public GameObject Target;
+            public bool ShowShakeProgress;
             public bool IsGlass => Item is GlassController || (GpuBody != null && GpuBody.kind == LabItemKind.Glass);
         }
 
@@ -691,6 +692,15 @@ namespace Slainte.Bartending
             });
 
             contentsBuilder.Clear();
+            var shaker = label.GpuBody;
+            label.ShowShakeProgress = shaker != null && shaker.kind == LabItemKind.Shaker
+                && shaker.IsHeld && shaker.HasCap && totalMl > 0 && gpuWorld.Cocktails != null;
+            if (label.ShowShakeProgress)
+            {
+                contentsBuilder.Append("<b>셰이킹</b>  ");
+                contentsBuilder.Append(gpuWorld.Cocktails.ShakePercent(shaker));
+                contentsBuilder.AppendLine("%");
+            }
             if (visibleVolumes.Count == 0)
             {
                 contentsBuilder.AppendLine("비어 있음");
@@ -746,6 +756,7 @@ namespace Slainte.Bartending
                 size.y = label.IsGlass
                     ? Mathf.Max(36f, label.Text.fontSize + 16f)
                     : Mathf.Max(50f, size.y);
+                if (label.ShowShakeProgress) size.y += label.Text.fontSize * 1.25f;
                 float x = Mathf.Max(left.x, right.x)
                     + Mathf.Max(0f, settings.contentsLabelOffsetPixels.x);
                 if (x + size.x > viewportRect.xMax)

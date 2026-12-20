@@ -22,9 +22,11 @@ namespace Slainte.Bartending.FluidGpuExperiment
         public FluidExperimentHull[] ShakerStrainerLiquidHulls { get; private set; } = Array.Empty<FluidExperimentHull>();
         public Vector2 ShakerOutletLocal { get; private set; }
         public float ShakerOutletWidth { get; private set; }
-        public Vector2[] LiquidInteriorPath => HasStrainer && !HasCap && strainingInterior.Length > 0
-            ? strainingInterior : collisionProfile != null ? collisionProfile.interior : liquidWall;
+        public Vector2[] LiquidInteriorPath => HasCap && sealedInterior.Length >= 3 ? sealedInterior
+            : HasStrainer && !HasCap && strainingInterior.Length > 0 ? strainingInterior
+            : collisionProfile != null ? collisionProfile.interior : liquidWall;
         public event Action<FluidExperimentBody> ShakerClosureChanged;
+        private Vector2[] sealedInterior = Array.Empty<Vector2>();
         private Vector2[] strainingInterior = Array.Empty<Vector2>();
         private bool shakerPartsInitialized;
         private bool shakerPartsSuspended;
@@ -80,6 +82,8 @@ namespace Slainte.Bartending.FluidGpuExperiment
         {
             Vector2[] bowl = collisionProfile != null ? collisionProfile.interior : liquidWall;
             if (bowl == null || bowl.Length < 3) return;
+            if (collisionProfile != null && collisionProfile.lid.Length >= 3)
+                sealedInterior = ClipBowlAtSeal(bowl, FluidExperimentCollisionProfile.BoundsOf(collisionProfile.lid).yMin);
             if (shakerProfile != null && shakerProfile.leftGuide.Length >= 2 && shakerProfile.rightGuide.Length >= 2)
             {
                 BuildStrainerGeometry(shakerProfile.leftGuide, shakerProfile.rightGuide, bowl, Mathf.Max(.001f, shakerProfile.halfThickness));
@@ -92,6 +96,23 @@ namespace Slainte.Bartending.FluidGpuExperiment
             Vector2[] left = { bowl[0], Point(67, 344), Point(91, 369), Point(121, 383), Point(121, 433) };
             Vector2[] right = { bowl[bowl.Length - 1], Point(243, 344), Point(219, 369), Point(189, 383), Point(189, 433) };
             BuildStrainerGeometry(left, right, bowl, .018f);
+        }
+
+        // The assembled lid extends below the open rim. During a shake the GPU
+        // restores escaped particles to the closed contour, so terminate that
+        // contour at the underside of the seal, clear of the narrow side seams.
+        private static Vector2[] ClipBowlAtSeal(Vector2[] bowl, float sealY)
+        {
+            var path = new List<Vector2>(bowl.Length);
+            Vector2 a = bowl[bowl.Length - 1];
+            foreach (Vector2 b in bowl)
+            {
+                if ((a.y < sealY && b.y > sealY) || (a.y > sealY && b.y < sealY))
+                    path.Add(Vector2.LerpUnclamped(a, b, (sealY - a.y) / (b.y - a.y)));
+                if (b.y <= sealY) path.Add(b);
+                a = b;
+            }
+            return path.ToArray();
         }
 
         private void BuildStrainerGeometry(Vector2[] left, Vector2[] right, Vector2[] bowl, float halfThickness)

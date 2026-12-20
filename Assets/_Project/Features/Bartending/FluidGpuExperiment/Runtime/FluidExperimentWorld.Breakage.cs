@@ -47,6 +47,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         }
         private void ProcessGlassBreakage()
         {
+            StepFallingShards(Time.fixedDeltaTime);
             for (int i = 0; i < pendingGlassBreakage.Count; i++)
                 if (pendingGlassBreakage[i] != null) pendingGlassBreakage[i].CompleteBreak();
             pendingGlassBreakage.Clear();
@@ -64,6 +65,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         }
         private void ResetGlassBreakage()
         {
+            ClearFallingShards();
             ClearShardContactPairs();
             pendingGlassBreakage.Clear();
             foreach (var shard in glassShards)

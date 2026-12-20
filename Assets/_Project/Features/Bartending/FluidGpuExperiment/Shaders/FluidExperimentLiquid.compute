@@ -393,6 +393,9 @@ void SweepCohesiveIceBoundaries(uint3 dispatchId : SV_DispatchThreadID)
     if (_StreamParticles[index].stepDt <= 0.000001 || particle.active == 0u || (particle.stateFlags & STATE_SUSPENDED) != 0u) return;
     float2 position = particle.position;
     float2 cohesiveIceRecovery = 0.0;
+#if defined(PHYSICSLAB_LINEAR_BOUNDARIES)
+    [unroll(1)] // The reference path always scans one flat range.
+#endif
     for (int group = 0; group < BoundarySearchGroupCount(); group++)
     {
         uint first, end;
@@ -456,6 +459,7 @@ bool TryFindNearestCompatibleBoundary(
     float2 position,
     uint vesselId,
     float maximumDistance,
+    bool vesselWallsOnly,
     out float2 closestPoint,
     out float2 normal,
     out float distance,
@@ -469,6 +473,9 @@ bool TryFindNearestCompatibleBoundary(
     boundaryVelocity = 0.0;
     bool found = false;
 
+#if defined(PHYSICSLAB_LINEAR_BOUNDARIES)
+    [unroll(1)] // The reference path always scans one flat range.
+#endif
     for (int group = 0; group < BoundarySearchGroupCount(); group++)
     {
         uint first, end;
@@ -476,6 +483,10 @@ bool TryFindNearestCompatibleBoundary(
         for (uint boundaryIndex = first; boundaryIndex < end; boundaryIndex++)
         {
             BoundarySegment boundary = _Boundaries[boundaryIndex];
+            // Density support from glass walls excludes ice and nearby solids,
+            // even if a piece of ice has acquired the glass's owner ID.
+            if (vesselWallsOnly && ((boundary.flags & 64u) == 0u || boundary.vesselId != vesselId))
+                continue;
             if (!IsBoundaryCompatible(vesselId, boundary.vesselId, boundary.flags))
                 continue;
 
@@ -726,6 +737,55 @@ float2 ConstrainToClosedVessel(float2 position, uint vesselId)
     return position;
 }
 
+// A rigid ice face can close the last particle-sized gap against the shaker.
+// A normal projection alone then points through the wall. Search along the
+// wall for the closest available space, without relaxing the closed contour.
+bool InsideShakerIce(float2 p, uint vesselId, out CohesiveContact contact)
+{
+    contact = (CohesiveContact)0;
+    [loop] for (int i = 0; i < _BoundaryGroupCount; i++)
+    {
+        BoundaryGroup group = _BoundaryGroups[i];
+        if (group.first >= group.end || any(p < group.minPosition) || any(p > group.maxPosition)) continue;
+        BoundarySegment first = _Boundaries[group.first];
+        if ((first.flags & 512u) == 0u || first.vesselId != vesselId) continue;
+        if (InteriorIceContact(group.first, group.end, p, contact)) return true;
+    }
+    return false;
+}
+
+float2 ReleaseShakerIceGap(float2 p, uint vesselId)
+{
+    CohesiveContact interior, ignored;
+    if (!InsideShakerIce(p, vesselId, interior)) return p;
+    float2 anchor, normal, velocity;
+    float gap, t;
+    if (!TryFindNearestCompatibleBoundary(p, vesselId, _SmoothingRadius, true,
+        anchor, normal, gap, t, velocity))
+    {
+        // Ice can also catch a particle away from the vessel wall. Try the
+        // nearest ice face first. A second cube may block the direct exit.
+        normal = interior.normal;
+        float2 exitPoint = ConstrainToClosedVessel(
+            p + normal * min(interior.penetration, 2.0 * _ParticleRadius), vesselId);
+        if (!InsideShakerIce(exitPoint, vesselId, ignored)) return exitPoint;
+    }
+    float2 tangent = float2(-normal.y, normal.x);
+    [loop] for (int step = 1; step <= 6; step++)
+    {
+        // A corner can block both straight tangents. Also check diagonals
+        // back into the bowl at the same distance before extending the search.
+        [loop] for (int ray = 0; ray < 4; ray++)
+        {
+            float2 direction = (ray & 1) == 0 ? tangent : -tangent;
+            if (ray >= 2) direction = (direction + normal) * 0.70710678;
+            float2 candidate = ConstrainToClosedVessel(p + direction * (step * _ParticleRadius), vesselId);
+            if (!InsideShakerIce(candidate, vesselId, ignored)) return candidate;
+        }
+    }
+    return p;
+}
+
 bool IsClosedVessel(uint vesselId)
 {
     if (vesselId == 0u)
@@ -905,6 +965,50 @@ void SetVesselSuspended(uint3 dispatchId : SV_DispatchThreadID)
     _Particles[index] = particle;
 }
 
+// A contact may belong to ice or a different moving solid. Use the owner's
+// contour for translation and for the rigid velocity at a given liquid point.
+float2 VesselFlowVelocity(uint vesselId, float2 position, bool atStart, float2 fallback)
+{
+    uint first, end;
+    VesselContourRange(vesselId, first, end);
+    [loop] for (uint i = first; i < end; i++)
+    {
+        BoundarySegment edge = _Boundaries[i];
+        if (edge.vesselId != vesselId || (edge.flags & 8u) == 0u) continue;
+        float2 travel = edge.endPosition - edge.startPosition;
+        float2 arm = position - (atStart ? edge.startPosition : edge.endPosition);
+        return (travel + float2(-arm.y, arm.x) * edge.angleDelta) / max(_DeltaTime, 1e-5);
+    }
+    return fallback;
+}
+
+// Resolve fast lateral slip before it is concentrated into a single wall
+// projection. Evaluate rigid motion at the liquid, since a tool may turn
+// about the lip while its transform origin moves through a large arc.
+float CarryGlassFlow(LiquidParticle p, float dt)
+{
+    if (p.vesselId == 0u) return p.velocity.x;
+    [loop] for (int i = 0; i < _VesselTriggerCount; i++)
+    {
+        VesselTrigger glass = _VesselTriggers[i];
+        if (glass.vesselId != p.vesselId) continue;
+        bool jigger = (glass.flags & 8192u) != 0u;
+        if ((!jigger && (glass.flags & 4096u) == 0u) || glass.axisY.y <= 0) break;
+        float horizontal = VesselFlowVelocity(p.vesselId, p.position, true, p.velocity).x;
+        float slip = horizontal - p.velocity.x;
+        // Leave waves below one kernel of pressure head to the glass solver.
+        // The shallow measure needs drag at smaller speeds and over half
+        // that distance, otherwise it spills before the user starts to tilt.
+        float waveSpeed = jigger ? 0.0 : sqrt(2.0 * abs(_Gravity.y) * _SmoothingRadius);
+        float excess = max(0.0, abs(slip) - waveSpeed);
+        // Fade out as the mouth turns sideways so tipping still releases liquid.
+        float travel = excess * dt * glass.axisY.y * glass.axisY.y;
+        float dragLength = (jigger ? 0.25 : 0.5) * _SmoothingRadius;
+        return p.velocity.x + slip * travel / (dragLength + travel);
+    }
+    return p.velocity.x;
+}
+
 [numthreads(THREAD_GROUP_SIZE, 1, 1)]
 void IntegrateParticles(uint3 dispatchId : SV_DispatchThreadID)
 {
@@ -934,6 +1038,7 @@ void IntegrateParticles(uint3 dispatchId : SV_DispatchThreadID)
 
     _IceStepOrigins[index] = particle.position;
     particle.previousPosition = particle.position;
+    particle.velocity.x = CarryGlassFlow(particle, dt);
     particle.velocity += _Gravity * dt;
     uint priorIceContact = particle.padding;
     particle.padding = _RigidIceCollisionEnabled != 0 && particle.vesselId == 0u && priorIceContact != 0u
@@ -1061,6 +1166,9 @@ void ApplyCohesiveIceContacts(uint3 dispatchId : SV_DispatchThreadID)
     // Include its full travel length, also preserving the existing side-change rule
     // where projection onto the edge (rather than path intersection) chooses contact.
     float searchRadius = _ParticleRadius + length(_PositionDeltas[index]);
+#if defined(PHYSICSLAB_LINEAR_BOUNDARIES)
+    [unroll(1)] // The reference path always scans one flat range.
+#endif
     for (int group = 0; group < BoundarySearchGroupCount(); group++)
     {
         if (cohesiveIceContact) break;
@@ -1132,6 +1240,13 @@ void ApplyCohesiveIceContacts(uint3 dispatchId : SV_DispatchThreadID)
     }
     bool preserveClosedVessel = IsClosedVessel(previousVesselId);
     position = ConstrainToClosedVessel(position, previousVesselId);
+    // Containment itself can create a new overlap after the contact solve.
+    if (preserveClosedVessel && _CohesiveIceBoundaryCount > 0)
+    {
+        float2 released = ReleaseShakerIceGap(position, previousVesselId);
+        particle.previousPosition += released - position;
+        position = released;
+    }
     particle.vesselId = preserveClosedVessel
         ? previousVesselId
         : ResolveParticleOwner(particle.position, position, previousVesselId, 1.0);
@@ -1188,12 +1303,11 @@ void UpdateCohesiveContactVelocities(uint3 dispatchId : SV_DispatchThreadID)
     float boundaryT;
     float2 boundaryVelocity;
     float contactDistance = _ParticleRadius * 1.1;
-    CohesiveContact cohesiveContacts[COHESIVE_CONTACT_CAPACITY];
     bool hasCohesiveIceContact = false;
     int cohesiveContactCount = 0;
     if (_CohesiveIceBoundaryCount > 0)
         cohesiveContactCount = GatherCohesiveContacts(particle.position, particle.position,
-            particle.vesselId, false, cohesiveContacts, hasCohesiveIceContact);
+            particle.vesselId, false, hasCohesiveIceContact);
     float boundarySearchDistance = closedVessel
         ? length(_WorldMax - _WorldMin) + _SmoothingRadius
         : contactDistance;
@@ -1201,6 +1315,7 @@ void UpdateCohesiveContactVelocities(uint3 dispatchId : SV_DispatchThreadID)
         particle.position,
         particle.vesselId,
         boundarySearchDistance,
+        false,
         boundaryPoint,
         boundaryNormal,
         boundaryDistance,
@@ -1226,8 +1341,7 @@ void UpdateCohesiveContactVelocities(uint3 dispatchId : SV_DispatchThreadID)
     }
 
     if (hasCohesiveIceContact)
-        velocity = ResolveCohesiveContactVelocity(velocity, _StreamParticles[index].stepDt,
-            cohesiveContacts, cohesiveContactCount);
+        velocity = ResolveCohesiveContactVelocity(velocity, _StreamParticles[index].stepDt, cohesiveContactCount);
     if (particle.padding != 0u)
     {
         // An almost closed moving wedge can satisfy hard normal constraints only
@@ -1242,17 +1356,17 @@ void UpdateCohesiveContactVelocities(uint3 dispatchId : SV_DispatchThreadID)
             budget = max(budget, length(boundaryVelocity));
         if (hasCohesiveIceContact)
             [loop] for (int source = 0; source < cohesiveContactCount; source++)
-                budget = max(budget, length(cohesiveContacts[source].velocity));
+                budget = max(budget, length(LoadCohesiveContact(source).velocity));
         float speed = length(velocity);
         if (speed > budget && speed > 1e-7) velocity *= budget / speed;
     }
 
+    float retention = 1.0 - TimeScaledBlend(_VelocityDamping, _StreamParticles[index].stepDt);
+    float maximumSpeed = _MaximumSpeed;
     if (closedVessel && hasCompatibleBoundary)
     {
-        // Bound only the liquid's motion relative to the sealed shaker. The
-        // shaker can still move freely, while repeated wall corrections can no
-        // longer ratchet the internal kinetic energy toward the global cap.
-        float2 relativeVelocity = velocity - boundaryVelocity;
+        float2 vesselVelocity = VesselFlowVelocity(particle.vesselId, particle.position, false, boundaryVelocity);
+        float2 relativeVelocity = velocity - vesselVelocity;
         relativeVelocity *= exp(
             -max(0.0, _ClosedVesselDampingRate) * _StreamParticles[index].stepDt);
         float relativeSpeed = length(relativeVelocity);
@@ -1261,13 +1375,16 @@ void UpdateCohesiveContactVelocities(uint3 dispatchId : SV_DispatchThreadID)
             _ClosedVesselMaximumRelativeSpeed);
         if (relativeSpeed > maximumRelativeSpeed)
             relativeVelocity *= maximumRelativeSpeed / relativeSpeed;
-        velocity = boundaryVelocity + relativeVelocity;
+        velocity = vesselVelocity + relativeVelocity * retention;
+        // Clamping below the carrier's speed would inject relative motion
+        // during a fast reversal, even for fluid at rest inside the shaker.
+        maximumSpeed = max(maximumSpeed, length(vesselVelocity));
     }
+    else velocity *= retention;
 
-    velocity *= 1.0 - TimeScaledBlend(_VelocityDamping, _StreamParticles[index].stepDt);
     float speed = length(velocity);
-    if (speed > _MaximumSpeed)
-        velocity *= _MaximumSpeed / speed;
+    if (speed > maximumSpeed)
+        velocity *= maximumSpeed / speed;
     particle.velocity = velocity;
     _Particles[index] = particle;
 }
@@ -1443,10 +1560,11 @@ void MixCompositionConservative(uint3 dispatchId : SV_DispatchThreadID)
     if (i >= (uint)_ParticleCapacity) return;
     LiquidParticle p = _Particles[i];
     uint offset = i * (uint)_MaximumIngredients;
-    for (int ingredient = 0; ingredient < _MaximumIngredients; ingredient++)
+    // Reset and spawn initialise both buffers. Unregistered channels stay zero.
+    for (int ingredient = 0; ingredient < _IngredientCount; ingredient++)
     {
         float ratio = _CompositionRead[offset + ingredient], delta = 0.0;
-        if (ingredient < _IngredientCount && p.active != 0u && p.volumeMl > 0.0)
+        if (p.active != 0u && p.volumeMl > 0.0)
         {
             int2 origin = GetCell(p.position);
             for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)

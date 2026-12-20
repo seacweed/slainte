@@ -11,7 +11,7 @@ namespace Slainte.Bartending
 {
     // Canvas 출력은 기존 뷰포트를 사용하고 제조는 GPU 원본 런타임에 위임한다.
     // 주문/보상을 소유하지 않으며 유효한 잔의 조성만 한 번 제출한다.
-    public sealed class GpuCraftingSession : MonoBehaviour
+    public sealed partial class GpuCraftingSession : MonoBehaviour
     {
         public FluidExperimentRuntimeRig Rig { get; private set; }
         public BartendingViewport Viewport { get; private set; }
@@ -75,6 +75,8 @@ namespace Slainte.Bartending
             sceneBackdropRoot = counter.parent;
             tableAnchor = floorAnchor != null ? floorAnchor : counter;
             BuildEnvironment(settings.gpuCrafting.tableThickness, viewportParent != null ? viewportParent : counter.parent as RectTransform);
+            // Production ice displaces liquid as well as sampling its buoyancy and drag.
+            Rig.iceLiquidMode = FluidExperimentIceLiquidMode.Colliding;
             Rig.ApplyConfiguration();
             Rig.Liquid.CalmGlassSurfaceExperiment = Array.IndexOf(Environment.GetCommandLineArgs(), "-slainte-calm-glass-surface") >= 0;
             Rig.World.GameplaySfxEnabled = true;
@@ -94,11 +96,10 @@ namespace Slainte.Bartending
             Supply.ReturnFinished += OnItemReturnFinished;
             // The cabinet glasses share one authored sprite frame. Scale the runtime
             // fluid lengths with that frame so a smaller display still holds the same ml.
-            float liquidScale = Supply.GetShelfScale(Supply.FindBody(LabItemKind.Glass, "rock"), "glass_rock");
-            Rig.Liquid.settings.gpuLiquidParticleRadius = Rig.liquidSettings.gpuLiquidParticleRadius * liquidScale;
-            Rig.Liquid.settings.referenceSmoothingRadius = Rig.liquidSettings.referenceSmoothingRadius * liquidScale;
-            Rig.Liquid.settings.improvedAreaPerMl = Rig.liquidSettings.improvedAreaPerMl * liquidScale * liquidScale;
-            Rig.World.SpawnedIceScale = liquidScale;
+            ApplyLiquidScale(Supply.GetShelfScale(Supply.FindBody(LabItemKind.Glass, "rock"), "glass_rock"));
+#if UNITY_EDITOR
+            Rig.Liquid.PreviewGridReserve = Supply.DeployedScale;
+#endif
             overlay = BartendingInteractionOverlay.Create(Viewport, worldCamera, null, null, settings);
             overlay.BindGpuWorld(Rig.World);
             overlay.ConfigureServingTarget(characters, counter, false);
@@ -112,6 +113,14 @@ namespace Slainte.Bartending
             root.SetActive(true);
             Rig.Interactor.InputSuspended = true;
             StartCoroutine(WaitForReady(settings.gpuCrafting, gameArea, layout));
+        }
+
+        private void ApplyLiquidScale(float scale)
+        {
+            Rig.Liquid.settings.gpuLiquidParticleRadius = Rig.liquidSettings.gpuLiquidParticleRadius * scale;
+            Rig.Liquid.settings.referenceSmoothingRadius = Rig.liquidSettings.referenceSmoothingRadius * scale;
+            Rig.Liquid.settings.improvedAreaPerMl = Rig.liquidSettings.improvedAreaPerMl * scale * scale;
+            Rig.World.SpawnedIceScale = scale;
         }
 
         private void BuildEnvironment(float thickness, RectTransform layout)
@@ -174,6 +183,7 @@ namespace Slainte.Bartending
                     dispenserPresentation = new CraftingDispenserPresentation(dispenser, worldCamera, (RectTransform)Viewport.transform);
             }
             // 첫 compute/surface 할당도 손님 주문 단계에서 끝낸다. 제조 진입 시 GPU 자원을 다시 만들지 않는다.
+            Rig.Liquid.PrepareBreakSplash();
             for (int i = 0; i < 3 && !closing; i++) yield return new WaitForFixedUpdate();
             yield return null;
             if (closing) yield break;
@@ -346,7 +356,8 @@ namespace Slainte.Bartending
             for (int i = 0; i < count; i++)
             {
                 var body = pointerHits[i] != null ? pointerHits[i].GetComponentInParent<FluidExperimentBody>() : null;
-                if (body != null && body.World == Rig.World) return true;
+                if (body != null && body.World == Rig.World
+                    && (body.kind != LabItemKind.Bottle || body.Contains(position))) return true;
             }
             return false;
         }

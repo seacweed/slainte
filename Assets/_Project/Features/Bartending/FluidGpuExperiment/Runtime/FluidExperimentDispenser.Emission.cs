@@ -72,7 +72,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 waterCredit = Mathf.Max(0, waterCredit - amount); consumed += amount;
             }
             if (consumed > 0 && body.World.GameplaySfxEnabled)
-                CraftingSfx.PlayPaced(CraftingSfx.Liquid, CraftingSfx.PourInterval, ref nextWaterSound);
+                body.PlayLiquidEmission(ref nextWaterSound);
             if (remainingMl <= 0) ClearEmissionClock();
         }
         private void EmitIce(float dt)

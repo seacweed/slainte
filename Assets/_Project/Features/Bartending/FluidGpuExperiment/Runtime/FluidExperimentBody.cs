@@ -93,6 +93,9 @@ namespace Slainte.Bartending.FluidGpuExperiment
 
         private void OnDisable()
         {
+#if UNITY_EDITOR
+            pourPreview?.Stop();
+#endif
             if (IsStored) return;
             RestoreContentsInterpolation();
             SuspendShakerParts();
@@ -320,7 +323,10 @@ namespace Slainte.Bartending.FluidGpuExperiment
         public bool Contains(Vector2 point)
         {
             Vector2 local = WorldToLocal(point);
-            if (kind == LabItemKind.Garnish && collisionProfile != null)
+            // The bottle's box includes empty space around the neck and inside the
+            // handle. Keep the box for nozzle clearance but pick the authored hulls.
+            if ((kind == LabItemKind.Garnish || kind == LabItemKind.Bottle)
+                && collisionProfile != null && collisionProfile.solids.Length > 0)
             {
                 foreach (var hull in collisionProfile.solids)
                     if (FluidExperimentCollisionProfile.Contains(hull.points, local)) return true;
@@ -380,8 +386,10 @@ namespace Slainte.Bartending.FluidGpuExperiment
                     {
                         // Coffee powder shares the simulated liquid path, so choose its cue by ingredient ID.
                         bool isPowder = ingredient != null && ingredient.id == "item_1015";
-                        CraftingSfx.PlayPaced(isPowder ? CraftingSfx.Powder : CraftingSfx.Liquid,
-                            isPowder ? CraftingSfx.PowderInterval : CraftingSfx.PourInterval, ref nextEmissionSound);
+                        if (isPowder)
+                            CraftingSfx.PlayPaced(CraftingSfx.Powder, CraftingSfx.PowderInterval, ref nextEmissionSound);
+                        else
+                            PlayLiquidEmission(ref nextEmissionSound);
                     }
                     NotifySupplyChanged();
                 }
@@ -423,8 +431,46 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 + new Vector2(-(point - Position).y, (point - Position).x) * (turn * Mathf.Deg2Rad * inverseDt);
         }
 
+        internal void PlayLiquidEmission(ref float nextTime)
+        {
+#if UNITY_EDITOR
+            if (World.pourLoopPreview != null)
+            {
+                pourPreview ??= new CraftingSfx.PourPreview();
+                pourPreview.Emit(gameObject, World.pourLoopPreview);
+                return;
+            }
+#endif
+            CraftingSfx.PlayPaced(CraftingSfx.Liquid, CraftingSfx.PourInterval, ref nextTime);
+        }
+
+#if UNITY_EDITOR
+        private CraftingSfx.PourPreview pourPreview;
+
+        private void UpdatePourPreview()
+        {
+            if (World == null || !World.isActiveAndEnabled || !World.GameplaySfxEnabled
+                || World.pourLoopPreview == null)
+            {
+                pourPreview.Stop();
+                return;
+            }
+            bool paused = World.SimulationSuspended || Time.timeScale == 0;
+            pourPreview.SetPaused(paused);
+            if (paused) return;
+            // A live stream may be accumulating credit for its next particle.
+            bool flowing = kind == LabItemKind.Dispenser
+                ? World.Dispenser != null && World.Dispenser.TryGetStreamHead(out _)
+                : TryGetStreamHead(out _);
+            pourPreview.Tick(flowing, Time.deltaTime);
+        }
+#endif
+
         private void Update()
         {
+#if UNITY_EDITOR
+            if (pourPreview != null && pourPreview.Active) UpdatePourPreview();
+#endif
             // Infinite supplies must not keep sending already discarded pieces to the GPU.
             if (kind != LabItemKind.Garnish || IsHeld || World == null || World.Liquid == null
                 || World.Liquid.settings == null || Position.y >= World.Liquid.settings.gpuLiquidWorldMin.y - 1) return;

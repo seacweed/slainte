@@ -205,6 +205,9 @@ void BuildSurfaceEllipses(uint3 id : SV_DispatchThreadID)
     result.opacityScale = 1;
 
     float4 vessel = VesselParameters(p.vesselId);
+    // A non-interpolated sealed shaker has already moved to this tick's endpoint.
+    // A splat starting outside that pose cannot be clipped by its wall mask.
+    if (vessel.y > .5) result.startPosition = result.endPosition;
     float support = _ParticleRadius * _SupportMultiplier;
     float h = max(_CellSize * .5, vessel.z);
     float mass = p.volumeMl / max(.00001, _NominalVolume);

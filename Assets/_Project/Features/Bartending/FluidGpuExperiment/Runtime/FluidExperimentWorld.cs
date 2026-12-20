@@ -15,6 +15,10 @@ namespace Slainte.Bartending.FluidGpuExperiment
         public bool seedLiquids = true;
         public bool SimulationSuspended;
         internal bool GameplaySfxEnabled { get; set; }
+#if UNITY_EDITOR
+        [Tooltip("Play Mode A/B test. None uses the original paced sounds. Assign a loop before pouring to preview continuous playback.")]
+        public AudioClip pourLoopPreview;
+#endif
         [System.NonSerialized] public float SpawnedIceScale = 1;
         public FluidExperimentGpuLiquid Liquid => liquid;
         public IReadOnlyList<FluidExperimentBody> Items => items;

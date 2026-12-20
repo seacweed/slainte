@@ -199,7 +199,11 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 if (body == null || !body.IsVessel) continue;
                 if (improvedSurfaceVessels.Count >= MaximumBoundarySegments)
                     throw new InvalidOperationException("Improved surface vessel budget exceeded.");
-                improvedSurfaceVessels.Add(new Vector4(body.Id, 0, SolverSmoothingRadius, body.IsHeld ? 1 : 0));
+                // The held shaker and its solid contents display the completed physics pose.
+                // Match it without changing free streams or released Rigidbody interpolation.
+                bool completedPose = body.kind == LabItemKind.Shaker && body.IsHeld && body.sealedVessel
+                    && body.Body.interpolation == RigidbodyInterpolation2D.None;
+                improvedSurfaceVessels.Add(new Vector4(body.Id, completedPose ? 1 : 0, SolverSmoothingRadius, body.IsHeld ? 1 : 0));
                 if (motionDt > 0 && body.kind == LabItemKind.Glass && body.IsHeld && !body.sealedVessel
                     && body.isActiveAndEnabled && body.Body.simulated && body.PourTilt <= 12
                     && Mathf.Abs(body.StepAngle) <= 55 * motionDt)

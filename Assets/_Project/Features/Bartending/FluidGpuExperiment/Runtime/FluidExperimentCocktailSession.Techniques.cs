@@ -47,6 +47,21 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private Vector2 previousShakeDirection;
         private float lastShakeMotionTime, nextShakeSound;
 
+        // The overlay reads the same observation used to mark the recipe. Never issue a
+        // synchronous GPU readback, or show completion for a newly refilled shaker.
+        internal int ShakePercent(FluidExperimentBody vessel)
+        {
+            if (!Available || vessel == null || !vessel.HasCap || !vessel.IsHeld
+                || !observations.TryGetValue(vessel, out var state) || state.ice != HasIce(vessel))
+                return 0;
+            if (state.revision != Gpu.SnapshotRevision && !state.signature.Same(CaptureSignature(vessel)))
+                return 0;
+            if (state.shaken) return 100;
+            float elapsed = state.shakeTime / Mathf.Max(.2f, shakeCompletionDuration);
+            float turns = (float)state.reversals / Mathf.Max(1, shakeMinimumReversals);
+            return Mathf.Min(99, Mathf.FloorToInt(100f * Mathf.Min(elapsed, turns)));
+        }
+
         private void ResetTechniqueTracking()
         {
             observations.Clear();
@@ -170,7 +185,12 @@ namespace Slainte.Bartending.FluidGpuExperiment
         {
             if (state.shaken) return;
             if (techniqueTime - state.lastReversal > shakeMaximumReversalInterval)
-            { state.reversals = 0; state.shakeTime = 0; state.previousFastDirection = Vector2.zero; }
+            {
+                // Start a fresh window. Otherwise every following tick forgets the
+                // previous direction, making the first reversal impossible after a pause.
+                state.lastReversal = techniqueTime;
+                state.reversals = 0; state.shakeTime = 0; state.previousFastDirection = Vector2.zero;
+            }
             Vector2 direction = (vessel.Position - vessel.PreviousPosition).normalized;
             if (state.previousFastDirection.sqrMagnitude > .5f && Vector2.Dot(state.previousFastDirection, direction) <= 0)
             { state.reversals++; state.lastReversal = techniqueTime; }

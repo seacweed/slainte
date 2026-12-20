@@ -7,6 +7,14 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private ComputeShader splashBoundShader;
         private int applyBreakSplashKernel;
 
+        internal void PrepareBreakSplash()
+        {
+            if (!IsOperational || splashBoundShader == simulationShader) return;
+            applyBreakSplashKernel = RequireKernel("ApplyBreakSplash");
+            BindCommonBuffers(applyBreakSplashKernel);
+            splashBoundShader = simulationShader;
+        }
+
         /// <summary>
         /// Adds a single bounded impact to this vessel's existing liquid and queued births,
         /// then releases ownership. Calling again for the old owner cannot replay the impact.
@@ -18,12 +26,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             if (profile == null || !FluidExperimentSplashProfile.Finite(center) || !FluidExperimentSplashProfile.Finite(point))
             { ReleaseOwner(owner); return; }
 
-            if (splashBoundShader != simulationShader)
-            {
-                applyBreakSplashKernel = RequireKernel("ApplyBreakSplash");
-                BindCommonBuffers(applyBreakSplashKernel);
-                splashBoundShader = simulationShader;
-            }
+            PrepareBreakSplash();
             if (profile.centerOnLiquid) center = CompletedSplashCenter(owner, center);
             var parameters = profile.BuildParameters(center, point, normal, impactSpeed, impulsePerMass, explosive);
             simulationShader.SetInt("_TransformTargetVessel", unchecked((int)owner));

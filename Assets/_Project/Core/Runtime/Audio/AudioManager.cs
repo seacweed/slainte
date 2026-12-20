@@ -67,6 +67,19 @@ public class AudioManager : MonoSingleton<AudioManager>
         sfxSource.PlayOneShot(clip, volume);
     }
 
+#if UNITY_EDITOR
+    internal AudioSource CreatePourPreviewSource(GameObject emitter)
+    {
+        var source = emitter.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.loop = true;
+        source.outputAudioMixerGroup = sfxSource.outputAudioMixerGroup;
+        source.pitch = sfxSource.pitch;
+        source.volume = sfxSource.volume;
+        return source;
+    }
+#endif
+
     public void PlayBgm(string clipName, float fadeDuration = -1f)
     {
         if (string.IsNullOrWhiteSpace(clipName)) return;

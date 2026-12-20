@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Slainte.Bartending
 {
     // 총재고는 GameProgress, 꺼낸 객체는 이 세션이 소유한다. 생성/반납은 예약만 바꾸고 소비만 총량에서 뺀다.
-    public sealed class CraftingSupplyService
+    public sealed partial class CraftingSupplyService
     {
         private sealed class Supply
         {
@@ -21,6 +21,8 @@ namespace Slainte.Bartending
         {
             public FluidExperimentBody prefab;
             public FluidExperimentBody instance;
+            public FluidExperimentBreakableGlass glass;
+            public bool Available => instance == null || instance.IsStored || (glass != null && glass.IsBroken);
         }
 
         private readonly FluidExperimentRuntimeRig rig;
@@ -33,12 +35,15 @@ namespace Slainte.Bartending
         internal event Action<FluidExperimentBody> ReturnStarted;
         internal event Action<FluidExperimentBody, bool> ReturnFinished;
         public int DeployedCount => supplies.Count;
+        public float DefaultScale => Mathf.Clamp(settings.deployedScale, 1f, 1.5f);
+        public float DeployedScale { get; private set; }
 
         public CraftingSupplyService(FluidExperimentRuntimeRig runtime, GpuCraftingSettings configuration,
             Func<string, Vector2> getShelfWorldSize = null)
         {
             rig = runtime;
             settings = configuration;
+            DeployedScale = DefaultScale;
             shelfWorldSize = getShelfWorldSize;
         }
 
@@ -107,10 +112,14 @@ namespace Slainte.Bartending
             return true;
         }
 
-        // Shelf height is authoritative. Uniform scale keeps the authored collision,
-        // mouth and spoon geometry aligned without changing inventory ml.
+        // Size the complete instance once. Restoring a stored tool must not scale it again.
         private FluidExperimentBody SpawnSized(FluidExperimentBody prefab, string id, Vector2 position)
-            => rig.Spawn(prefab, position, scale: GetShelfScale(prefab, id));
+        {
+            var body = rig.Spawn(prefab, position, scale: GetShelfScale(prefab, id));
+            if (body.kind == LabItemKind.Bottle && body.pickCollider is BoxCollider2D grip)
+                body.rotationPivotLocal.y = Mathf.Lerp(grip.offset.y, body.rotationPivotLocal.y, .5f);
+            return body;
+        }
 
         internal float GetShelfScale(FluidExperimentBody prefab, string id)
         {
@@ -118,7 +127,8 @@ namespace Slainte.Bartending
             var renderer = BartendingNativeSpriteSizer.FindReferenceRenderer(prefab.gameObject);
             float height = renderer != null
                 ? renderer.transform.TransformVector(Vector3.up * renderer.sprite.bounds.size.y).magnitude : 0;
-            return target.y > 0 && height > .0001f ? target.y / height : 1;
+            float baseScale = target.y > 0 && height > .0001f ? target.y / height : 1;
+            return baseScale * DeployedScale;
         }
 
         private FluidExperimentBody FindIngredientPrefab(LiquorBottleDef definition)
@@ -163,13 +173,15 @@ namespace Slainte.Bartending
                     }
             }
             foreach (var entry in cabinet)
-                ToolAvailabilityChanged?.Invoke(entry.Key, entry.Value.instance == null || entry.Value.instance.IsStored);
+                ToolAvailabilityChanged?.Invoke(entry.Key, entry.Value.Available);
         }
 
         private void AddCabinet(string id, FluidExperimentBody prefab)
         {
             if (prefab == null) { Debug.LogError("[GpuCrafting] Missing cabinet mapping: " + id); return; }
             cabinet.Add(id, new CabinetEntry { prefab = prefab });
+            if (prefab.TryGetComponent(out FluidExperimentBreakableGlass glass) && glass.profile != null)
+                rig.World.PrepareFallingShards(glass.profile);
         }
 
         public FluidExperimentBody FindBody(LabItemKind kind, string glassId = null)
@@ -189,11 +201,25 @@ namespace Slainte.Bartending
             if (HasHeldItem()) { failure = "Put down the item already held before taking a tool."; return false; }
             if (!cabinet.TryGetValue(id, out var entry)) { failure = "No GPU cabinet mapping is ready for " + id; return false; }
             // 복원 시 액체도 같은 위치로 옮기므로, 집기 전에 안전한 높이를 정한다.
+            bool refill = entry.glass != null && entry.glass.IsBroken;
             var tool = entry.instance != null ? entry.instance : entry.prefab;
             Vector2 pickupPosition = tool.IsVessel && rig.World.HeldVesselFloor != null
-                ? rig.World.ConstrainHeldPosition(tool, position, tool.Angle)
+                ? rig.World.ConstrainHeldPosition(tool, position, refill ? 0 : tool.Angle)
                 : position;
-            if (entry.instance == null) entry.instance = SpawnSized(entry.prefab, id, pickupPosition);
+            if (entry.instance == null)
+            {
+                entry.instance = SpawnSized(entry.prefab, id, pickupPosition);
+                if (entry.instance.TryGetComponent(out entry.glass))
+                    entry.glass.Broken += HandleGlassBroken;
+            }
+            else if (refill)
+            {
+                // OnDisable released the old vessel's contents. Enabling the empty
+                // shell registers a fresh world ID, unlike restoring a stored drink.
+                entry.instance.Teleport(pickupPosition, 0);
+                entry.instance.transform.SetPositionAndRotation(pickupPosition, Quaternion.identity);
+                entry.glass.RestoreIntact();
+            }
             else if (!entry.instance.IsStored || !entry.instance.TryRestore(pickupPosition))
             { failure = "This tool is already deployed or its contents are still updating."; return false; }
             if (!rig.Interactor.Pick(entry.instance, position)) { failure = "The GPU tool could not be picked up."; return false; }
@@ -202,6 +228,16 @@ namespace Slainte.Bartending
         }
 
         public bool IsHeldTool() => FindHeldToolId() != null;
+
+        private void HandleGlassBroken(FluidExperimentBreakableGlass glass)
+        {
+            foreach (var pair in cabinet)
+            {
+                if (pair.Value.glass != glass) continue;
+                ToolAvailabilityChanged?.Invoke(pair.Key, true);
+                return;
+            }
+        }
 
         private string FindHeldToolId()
         {
@@ -307,7 +343,12 @@ namespace Slainte.Bartending
                 }
             }
             supplies.Clear();
-            foreach (var entry in cabinet.Values) entry.instance = null;
+            foreach (var entry in cabinet.Values)
+            {
+                if (entry.glass != null) entry.glass.Broken -= HandleGlassBroken;
+                entry.glass = null;
+                entry.instance = null;
+            }
             foreach (string id in ids) StockChanged?.Invoke(id);
         }
     }

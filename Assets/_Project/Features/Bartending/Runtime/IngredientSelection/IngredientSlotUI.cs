@@ -43,8 +43,8 @@ namespace Slainte.Bartending
 
         protected override void PlayHoverSound()
         {
-            if (Definition != null)
-                SlainteSfx.PlayVariant(Definition is GarnishDef ? CraftingSfx.GarnishHover : CraftingSfx.BottleHover);
+            if (Definition is GarnishDef) CraftingSfx.PlayGarnishHover();
+            else if (Definition != null) SlainteSfx.PlayVariant(CraftingSfx.BottleHover);
         }
 
         protected override void OnInitialize()
