@@ -72,6 +72,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
 
         public void Initialize(FluidExperimentWorld owner)
         {
+            using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.LiquidInitialize);
             if (IsOperational) return;
             world = owner;
             if (!SystemInfo.supportsComputeShaders || settings == null || settings.gpuLiquidComputeShader == null || drawShader == null)
@@ -194,9 +195,9 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 UploadGeometry(step / (float)steps, (step + 1f) / steps, subDt);
                 DispatchForCount(integrateKernel, particleCapacity);
                 DispatchForCount(sweepKernel, particleCapacity);
+                // The last density pass leaves the final grid in place. Projection
+                // adjusts positions only, so its incoming velocity snapshot is still valid.
                 StepCohesiveFluid();
-                RebuildGrid();
-                DispatchForCount(snapshotVelocityKernel, particleCapacity);
                 BindCurrentComposition(velocityKernel);
                 DispatchForCount(velocityKernel, particleCapacity);
                 DispatchForCount(mergeStreamContactsKernel, particleCapacity);
@@ -326,6 +327,12 @@ namespace Slainte.Bartending.FluidGpuExperiment
                         HalfExtents = new Vector2(rect.width * bodyScale.x, rect.height * bodyScale.y) * .5f,
                         VesselId = item.Id, Priority = (int)item.Id, Active = 1,
                         Flags = flags | (item.sealedVessel ? 1u : 0u) | (item.collisionProfile != null ? 32u : 0u)
+                            | (item.kind == LabItemKind.Shaker ? 1024u : 0u)
+                            | (item.IsHeld && !item.sealedVessel && item.kind == LabItemKind.Glass ? 4096u : 0u)
+                            | (item.IsHeld && !item.sealedVessel && item.kind == LabItemKind.Jigger ? 8192u : 0u)
+                            | (item.kind == LabItemKind.Glass && !item.sealedVessel
+                                && (item.servingGlassId == "rock" || item.servingGlassId == "martini"
+                                    || item.servingGlassId == "hurricane") ? 2048u : 0u)
                     };
                 }
             }
@@ -422,6 +429,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         }
         public void ReadbackNow()
         {
+            using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.Readback);
             if (!IsOperational) return;
             // A synchronous read supersedes any older async request, including its staging callbacks.
             snapshotRequestToken++; readbackInFlight = false;
@@ -434,6 +442,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         }
         public void ResetSimulation()
         {
+            using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.LiquidReset);
             if (!IsOperational) return;
             generation++; readbackInFlight = false;
             DispatchReset();

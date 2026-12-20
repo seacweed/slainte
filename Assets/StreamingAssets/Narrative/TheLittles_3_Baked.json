@@ -1,0 +1,220 @@
+{
+  "Nodes": [
+    {
+      "NodeId": "b5b4d6f5-2b4d-4302-b2a1-c05e6c957cc2",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "0",
+      "NextNodeIds": ["bc0e719b-f91f-49b3-8771-21075979cd8f", "f5bddff0-1874-480d-9a7c-6c053160940e", "ee570755-1552-4b82-9afe-79b49eaa838f", "34bc5c43-da33-4175-bfca-8e4ca0ac28b1", "157b987c-123b-4914-beb0-ce95a7451df6", "f5bddff0-1874-480d-9a7c-6c053160940e"]
+    },
+    {
+      "NodeId": "bc0e719b-f91f-49b3-8771-21075979cd8f",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "18_1_1",
+      "NextNodeIds": ["bc4b865f-26a7-4415-b0b8-47de66403ccd"]
+    },
+    {
+      "NodeId": "f5bddff0-1874-480d-9a7c-6c053160940e",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "18_2_1",
+      "NextNodeIds": ["bc4b865f-26a7-4415-b0b8-47de66403ccd"]
+    },
+    {
+      "NodeId": "ee570755-1552-4b82-9afe-79b49eaa838f",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "18_3_1",
+      "NextNodeIds": ["bc4b865f-26a7-4415-b0b8-47de66403ccd"]
+    },
+    {
+      "NodeId": "34bc5c43-da33-4175-bfca-8e4ca0ac28b1",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "18_4_1",
+      "NextNodeIds": ["bc4b865f-26a7-4415-b0b8-47de66403ccd"]
+    },
+    {
+      "NodeId": "157b987c-123b-4914-beb0-ce95a7451df6",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "18_5_1",
+      "NextNodeIds": ["bc4b865f-26a7-4415-b0b8-47de66403ccd"]
+    },
+    {
+      "NodeId": "bc4b865f-26a7-4415-b0b8-47de66403ccd",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "19",
+      "NextNodeIds": ["b08c1d2a-8b74-4445-9f15-d03f97fd5e86", "9005b4a0-6e57-4b5c-b03a-19b4713c59f4"]
+    },
+    {
+      "NodeId": "b08c1d2a-8b74-4445-9f15-d03f97fd5e86",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "23_1_1",
+      "NextNodeIds": ["3da876e4-debd-4111-a301-396425126902"]
+    },
+    {
+      "NodeId": "9005b4a0-6e57-4b5c-b03a-19b4713c59f4",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "23_2_1",
+      "NextNodeIds": ["3da876e4-debd-4111-a301-396425126902"]
+    },
+    {
+      "NodeId": "3da876e4-debd-4111-a301-396425126902",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "24",
+      "NextNodeIds": ["a52bbdc5-b12d-4568-bb54-81f4690f47a3", "ee714f2d-e32f-465c-a730-9aa4ef50b306"]
+    },
+    {
+      "NodeId": "a52bbdc5-b12d-4568-bb54-81f4690f47a3",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "35_1_1",
+      "NextNodeIds": ["6d3708a8-a6ad-4982-af1b-c27e91cc7ebc"]
+    },
+    {
+      "NodeId": "ee714f2d-e32f-465c-a730-9aa4ef50b306",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "35_2_1",
+      "NextNodeIds": ["6d3708a8-a6ad-4982-af1b-c27e91cc7ebc"]
+    },
+    {
+      "NodeId": "6d3708a8-a6ad-4982-af1b-c27e91cc7ebc",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "36",
+      "NextNodeIds": ["857f3c39-1643-4c53-98b3-e75c7f13ab23", "0a23afc8-7f60-4aff-8083-6d7af6f26263", "857f3c39-1643-4c53-98b3-e75c7f13ab23", "857f3c39-1643-4c53-98b3-e75c7f13ab23", "857f3c39-1643-4c53-98b3-e75c7f13ab23", "0a23afc8-7f60-4aff-8083-6d7af6f26263"]
+    },
+    {
+      "NodeId": "857f3c39-1643-4c53-98b3-e75c7f13ab23",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "42_1_1",
+      "NextNodeIds": ["5edd2e31-57a9-4d7b-a7af-7e40f26b8fb6"]
+    },
+    {
+      "NodeId": "0a23afc8-7f60-4aff-8083-6d7af6f26263",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "42_2_1",
+      "NextNodeIds": ["5edd2e31-57a9-4d7b-a7af-7e40f26b8fb6"]
+    },
+    {
+      "NodeId": "5edd2e31-57a9-4d7b-a7af-7e40f26b8fb6",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "43",
+      "NextNodeIds": ["871bbcd7-57cd-4a09-b103-f4d8878a15d5", "10b4638b-f4fc-4fd5-aa1b-31486f7972c2"]
+    },
+    {
+      "NodeId": "871bbcd7-57cd-4a09-b103-f4d8878a15d5",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_1_1",
+      "NextNodeIds": ["05a296f6-a71c-410b-9452-f68779c2b8ce", "1044d3fa-7bbc-4902-a6da-cdc6c3a104d3"]
+    },
+    {
+      "NodeId": "10b4638b-f4fc-4fd5-aa1b-31486f7972c2",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_2_1",
+      "NextNodeIds": ["485c0e78-dab1-4503-b963-61c11b5eea1b", "d1037213-c63c-4900-a71f-15ad06a9e57b"]
+    },
+    {
+      "NodeId": "05a296f6-a71c-410b-9452-f68779c2b8ce",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_1_2_1_1",
+      "NextNodeIds": ["a5ebd1d1-74c2-4927-a9e8-06f5374b59af"]
+    },
+    {
+      "NodeId": "1044d3fa-7bbc-4902-a6da-cdc6c3a104d3",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_1_2_2_1",
+      "NextNodeIds": ["a5ebd1d1-74c2-4927-a9e8-06f5374b59af"]
+    },
+    {
+      "NodeId": "a5ebd1d1-74c2-4927-a9e8-06f5374b59af",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_1_3",
+      "NextNodeIds": ["53f293b9-065e-4e44-ab75-e04ee660bfd9", "b1c43c4d-0a29-48d1-ba03-3c45e875b311", "93239e9a-90ac-4f8c-b4d5-8a1e0b5e4976", "93239e9a-90ac-4f8c-b4d5-8a1e0b5e4976", "fa8bf888-4bdd-427b-a895-486f62666b6c", "b1c43c4d-0a29-48d1-ba03-3c45e875b311"]
+    },
+    {
+      "NodeId": "53f293b9-065e-4e44-ab75-e04ee660bfd9",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_1_4_1_1",
+      "NextNodeIds": ["66d6f145-f858-4c39-8351-2878ae4639bf"]
+    },
+    {
+      "NodeId": "b1c43c4d-0a29-48d1-ba03-3c45e875b311",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_1_4_2_1",
+      "NextNodeIds": ["66d6f145-f858-4c39-8351-2878ae4639bf"]
+    },
+    {
+      "NodeId": "93239e9a-90ac-4f8c-b4d5-8a1e0b5e4976",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_1_4_3_1",
+      "NextNodeIds": ["66d6f145-f858-4c39-8351-2878ae4639bf"]
+    },
+    {
+      "NodeId": "fa8bf888-4bdd-427b-a895-486f62666b6c",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_1_4_5_1",
+      "NextNodeIds": ["66d6f145-f858-4c39-8351-2878ae4639bf"]
+    },
+    {
+      "NodeId": "66d6f145-f858-4c39-8351-2878ae4639bf",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_1_5",
+      "NextNodeIds": []
+    },
+    {
+      "NodeId": "485c0e78-dab1-4503-b963-61c11b5eea1b",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_2_47_1_1",
+      "NextNodeIds": ["275a0f05-ff8f-4dee-becc-4819bf637df9"]
+    },
+    {
+      "NodeId": "d1037213-c63c-4900-a71f-15ad06a9e57b",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_2_47_2_1",
+      "NextNodeIds": ["275a0f05-ff8f-4dee-becc-4819bf637df9"]
+    },
+    {
+      "NodeId": "275a0f05-ff8f-4dee-becc-4819bf637df9",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_2_48",
+      "NextNodeIds": ["99beca28-806d-4e44-b948-bff10be9787e", "4fbc407f-da6e-4505-abdd-a29c919c4ec5", "5032f713-cad0-4895-806c-0ced17c83451", "91452fcc-755e-4ccb-aeb2-7fe74d29788f", "e0ecc280-4899-423a-b97d-b2b64d81e601", "4fbc407f-da6e-4505-abdd-a29c919c4ec5"]
+    },
+    {
+      "NodeId": "99beca28-806d-4e44-b948-bff10be9787e",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_2_51_1_1",
+      "NextNodeIds": ["1060f672-cff6-4db2-a17e-c720a4fcd523"]
+    },
+    {
+      "NodeId": "4fbc407f-da6e-4505-abdd-a29c919c4ec5",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_2_51_2_1",
+      "NextNodeIds": ["1060f672-cff6-4db2-a17e-c720a4fcd523"]
+    },
+    {
+      "NodeId": "5032f713-cad0-4895-806c-0ced17c83451",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_2_51_3_1",
+      "NextNodeIds": ["1060f672-cff6-4db2-a17e-c720a4fcd523"]
+    },
+    {
+      "NodeId": "91452fcc-755e-4ccb-aeb2-7fe74d29788f",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_2_51_4_1",
+      "NextNodeIds": ["1060f672-cff6-4db2-a17e-c720a4fcd523"]
+    },
+    {
+      "NodeId": "e0ecc280-4899-423a-b97d-b2b64d81e601",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_2_51_5_1",
+      "NextNodeIds": ["1060f672-cff6-4db2-a17e-c720a4fcd523"]
+    },
+    {
+      "NodeId": "1060f672-cff6-4db2-a17e-c720a4fcd523",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "48_2_52",
+      "NextNodeIds": []
+    },
+    {
+      "NodeId": "b9061966-40fd-4584-b290-e018176d6fbf",
+      "NodeType": "EpisodeNodeSO",
+      "Title": "x1",
+      "NextNodeIds": ["66d6f145-f858-4c39-8351-2878ae4639bf"]
+    }
+  ]
+}

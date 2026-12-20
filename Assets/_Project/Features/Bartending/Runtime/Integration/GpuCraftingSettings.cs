@@ -17,6 +17,8 @@ namespace Slainte.Bartending
 
         public FluidExperimentRuntimeRig runtimePrefab;
         public GarnishBinding[] garnishes = Array.Empty<GarnishBinding>();
+        [Tooltip("Height multiplier when taking a bottle, glass or tool off the shelf. Inventory volumes stay unchanged.")]
+        [Range(1f, 1.5f)] public float deployedScale = 1.25f;
         public float tableThickness = .25f;
         public Vector2 dispenserViewportPosition = new Vector2(.88f, .64f);
         [Tooltip("Seconds used to fade the whole crafting view in and out. Zero switches instantly.")]

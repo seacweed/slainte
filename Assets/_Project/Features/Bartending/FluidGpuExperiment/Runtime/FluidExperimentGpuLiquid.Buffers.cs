@@ -58,10 +58,13 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 GraphicsBuffer.Target.Structured,
                 particleCapacity,
                 sizeof(float));
-            gridHeadBuffer = new GraphicsBuffer(
-                GraphicsBuffer.Target.Structured,
-                gridCellCount,
-                sizeof(int));
+            int gridCapacity = gridCellCount;
+#if UNITY_EDITOR
+            // The smallest preview size needs the most cells. Reserve once, without recreating live liquid.
+            if (PreviewGridReserve > 1)
+                gridCapacity = Mathf.CeilToInt(gridWidth * PreviewGridReserve) * Mathf.CeilToInt(gridHeight * PreviewGridReserve);
+#endif
+            gridHeadBuffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, gridCapacity, sizeof(int));
             gridNextBuffer = new GraphicsBuffer(
                 GraphicsBuffer.Target.Structured,
                 particleCapacity,
@@ -227,6 +230,9 @@ namespace Slainte.Bartending.FluidGpuExperiment
 
         private void DispatchMix()
         {
+            // Single-ingredient ratios are identically one. Keep the current
+            // buffer until a second ingredient can actually exchange mass.
+            if (ingredients.Count < 2) return;
             DispatchForCount(conservativeMixWeightsKernel, particleCapacity);
             GraphicsBuffer read = compositionAIsCurrent ? compositionA : compositionB;
             GraphicsBuffer write = compositionAIsCurrent ? compositionB : compositionA;

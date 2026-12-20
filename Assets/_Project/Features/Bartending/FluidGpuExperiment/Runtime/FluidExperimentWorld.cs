@@ -14,6 +14,11 @@ namespace Slainte.Bartending.FluidGpuExperiment
         public bool showControls = true;
         public bool seedLiquids = true;
         public bool SimulationSuspended;
+        internal bool GameplaySfxEnabled { get; set; }
+#if UNITY_EDITOR
+        [Tooltip("Play Mode A/B test. None uses the original paced sounds. Assign a loop before pouring to preview continuous playback.")]
+        public AudioClip pourLoopPreview;
+#endif
         [System.NonSerialized] public float SpawnedIceScale = 1;
         public FluidExperimentGpuLiquid Liquid => liquid;
         public IReadOnlyList<FluidExperimentBody> Items => items;
@@ -239,6 +244,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         }
         public void ResetSession()
         {
+            using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.WorldReset);
             if (interactor != null) interactor.ReleaseWithVelocity(Vector2.zero);
             ResetGlassBreakage();
             for(int i=items.Count-1;i>=0;i--)

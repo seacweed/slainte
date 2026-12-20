@@ -29,6 +29,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         [Header("Liquid environment")]
         public BoxCollider2D leftBoundary, rightBoundary, topBoundary;
         internal BoxCollider2D HeldVesselFloor { get; set; }
+        internal bool KeepBottlePivotAtTopBoundary { get; set; }
         [Tooltip("Optional table surfaces. Liquid outside these surfaces drains at the simulation bounds.")]
         public BoxCollider2D[] liquidSurfaces = new BoxCollider2D[0];
         private readonly List<FluidExperimentEnvironmentHull> environmentHulls = new List<FluidExperimentEnvironmentHull>(3);
@@ -77,12 +78,17 @@ namespace Slainte.Bartending.FluidGpuExperiment
             ResolveEnvironment();
             if (body == null || environmentHulls.Count == 0) return position;
             Vector2 min = Vector2.zero, max = Vector2.zero;
+            bool hasTopBoundary = topBoundary != null && topBoundary.isActiveAndEnabled;
+            bool keepBottlePivot = hasTopBoundary && KeepBottlePivotAtTopBoundary && body.kind == LabItemKind.Bottle;
+            float uprightTop = float.NegativeInfinity;
+            float scaleY = keepBottlePivot ? body.transform.lossyScale.y : 0f;
             bool found = false;
             void Include(Vector2 local)
             {
                 Vector2 p = body.PointAt(local, Vector2.zero, angle);
                 if (!found) { min = max = p; found = true; }
                 else { min = Vector2.Min(min, p); max = Vector2.Max(max, p); }
+                if (keepBottlePivot) uprightTop = Mathf.Max(uprightTop, local.y * scaleY);
             }
             if (body.collisionProfile != null)
             {
@@ -95,8 +101,18 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 position.x = Mathf.Max(position.x, leftBoundary.bounds.max.x - min.x + margin);
             if (rightBoundary != null && rightBoundary.isActiveAndEnabled)
                 position.x = Mathf.Min(position.x, rightBoundary.bounds.min.x - max.x - margin);
-            if (topBoundary != null && topBoundary.isActiveAndEnabled)
-                position.y = Mathf.Min(position.y, topBoundary.bounds.min.y - max.y - margin);
+            if (hasTopBoundary)
+            {
+                float topOffset = max.y;
+                if (keepBottlePivot && found)
+                {
+                    // Keep the same ceiling for the pivot at every angle. A rotating
+                    // bottle can extend past the view without pushing the grip down.
+                    Vector2 pivot = body.rotationPivotLocal;
+                    topOffset = uprightTop - pivot.y * scaleY + body.PointAt(pivot, Vector2.zero, angle).y;
+                }
+                position.y = Mathf.Min(position.y, topBoundary.bounds.min.y - topOffset - margin);
+            }
             // Native contact is suspended during pickup. Keep the vessel above the worktop
             // so its contents cannot cross the table's GPU collision and surface mask.
             if (found && body.IsVessel && HeldVesselFloor != null && HeldVesselFloor.isActiveAndEnabled)

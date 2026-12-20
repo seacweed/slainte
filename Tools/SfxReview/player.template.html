@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Slainte · SFX 청취실</title>
+<style>/* styles */</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#f6bf70"/><path d="M8 16v4m5-9v14m5-19v24m5-17v10m5-8v6" stroke="#231b15" stroke-linecap="round" stroke-width="2.5"/></svg>Slainte <span>SFX 청취실</span></div>
+  <div class="actions"><span id="save" role="status"></span><button id="export">결과 저장 ↓</button></div>
+</header>
+<main>
+  <aside>
+    <div class="row"><strong>검토 목록</strong><span id="count"></span></div>
+    <progress id="progress" max="13" value="0" aria-label="검토 진행률"></progress>
+    <nav id="list" aria-label="청취 항목"></nav>
+  </aside>
+  <article>
+    <div class="row"><span id="section"></span><span class="small">2026.12.17 녹음 · 48 kHz</span></div>
+    <h1 id="title">Unity에서 Slainte → 품질 검증 → SFX 청취 비교를 열어 주세요.</h1>
+    <p id="hint"></p>
+    <div id="clips" class="choices"></div>
+    <div class="wave">
+      <div class="row"><span id="filename"></span><span id="time"></span></div>
+      <canvas id="graph" aria-label="재생 파형"></canvas>
+    </div>
+    <div class="transport">
+      <button id="seq" class="primary">▶ 순서대로 듣기</button>
+      <button id="play">▶ 다시 듣기</button>
+      <button id="stop" aria-label="정지">■ 정지</button>
+      <label><input id="loop" type="checkbox"> 반복</label>
+      <label id="endLabel"><input id="end" type="checkbox"> 끝 0.3초</label>
+    </div>
+    <div class="row levels"><span>녹음 레벨 유지</span><label>청취 음량 <input type="range" min="0" max="100" value="80" id="vol"><output id="pct">80%</output></label></div>
+    <div id="error" role="alert"></div>
+    <section>
+      <div class="row"><strong>청취 판정</strong><button id="clear">판정 해제</button></div>
+      <div id="verdicts" class="choices"></div>
+      <textarea id="memo" rows="2" aria-label="항목별 메모" placeholder="어느 소리가 어떻게 들렸나요?"></textarea>
+      <div class="row bottom"><button id="prev">← 이전</button><span class="small">1–3 개별 재생　Space 재생·정지　← → 이동</span><button id="next">다음 →</button></div>
+    </section>
+    <footer>저장한 판정은 이 브라우저에만 남습니다. 공유하거나 보관할 때는 결과를 파일로 저장하세요.</footer>
+  </article>
+</main>
+<script>const recordings = [/* audio */];</script>
+<noscript>이 도구의 재생에는 JavaScript가 필요합니다.</noscript><script>/* player */</script>
+</body>
+</html>

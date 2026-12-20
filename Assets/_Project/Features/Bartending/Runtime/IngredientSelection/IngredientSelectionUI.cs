@@ -183,6 +183,8 @@ namespace Slainte.Bartending
                 return;
             }
 
+            if (ingredient.IsCheckedOut) return;
+
             if (!bartending.TryTakeFromShelf(ingredient.Definition, screenPosition, out failure)
                 && !string.IsNullOrWhiteSpace(failure))
             {
@@ -421,6 +423,7 @@ namespace Slainte.Bartending
             slidingInRow = incoming;
             incoming.Rect.gameObject.SetActive(true);
             categoryRoutine = StartCoroutine(SlideRows(outgoing, incoming, direction));
+            SlainteSfx.Play("sfx_swap");
         }
 
         private IEnumerator SlideRows(CategoryRow outgoing, CategoryRow incoming, int direction)
@@ -516,8 +519,8 @@ namespace Slainte.Bartending
             }
 
             bool depleted = shelfAmount <= 0.01f;
-            bool deployed = bartending != null && bartending.IsBottleDeployed(definition);
-            slot.SetStock(shelfAmount, delivery.GetOffer(definition, depleted), deployed);
+            bool checkedOut = bartending != null && bartending.IsBottleCheckedOut(definition);
+            slot.SetStock(shelfAmount, delivery.GetOffer(definition, depleted), checkedOut);
         }
 
         private void ClearHovers()

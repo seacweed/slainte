@@ -22,7 +22,8 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private Vector2 rotationAnchor;
         private Vector2 lastPointer;
         private float angle;
-        private Vector2 returnPosition;
+        private Vector2 returnPivotPosition;
+        private Vector2 returnPivotLocal;
         private Vector2 returnStartPointer;
         private float returnStartAngle;
         private float returnElapsed;
@@ -179,11 +180,26 @@ namespace Slainte.Bartending.FluidGpuExperiment
             item.SetHeld(true);
             angle = 0;
             sampledUserAngle = 0;
-            item.RestorePickupPose(PickupOrigin, angle);
+            // A tilted bottle released and picked up at the same point must not
+            // advance by the arc between its pivot and the transform origin.
+            Vector2 uprightPosition = PickupOrigin;
+            if (UsesBottlePivot)
+                uprightPosition = item.LocalToWorld(item.rotationPivotLocal)
+                    - item.PointAt(item.rotationPivotLocal, Vector2.zero, 0);
+            item.RestorePickupPose(uprightPosition, angle);
             grabLocal = item.WorldToLocal(point);
             lastPointer = point;
             samples.Clear();
             Sample(Time.unscaledTime);
+            if (world.GameplaySfxEnabled && !world.SimulationSuspended)
+            {
+                switch (item.kind)
+                {
+                    case LabItemKind.Bottle: SlainteSfx.PlayVariant(CraftingSfx.BottlePickup); break;
+                    case LabItemKind.Glass: SlainteSfx.Play("sfx_selected"); break;
+                    case LabItemKind.Garnish: SlainteSfx.PlayVariant(CraftingSfx.GarnishPickup); break;
+                }
+            }
             return true;
         }
         public void MoveHeld(Vector2 pointer)
@@ -194,7 +210,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             if (Held == null || Rotating) return;
             if (Returning)
             {
-                Held.SetHeldPose(returnPosition + pointer - returnStartPointer, angle);
+                Held.SetHeldPose(ReturnBodyPosition(pointer), angle);
                 return;
             }
             Vector2 offset = Held.PointAt(grabLocal, Vector2.zero, angle);
@@ -222,17 +238,21 @@ namespace Slainte.Bartending.FluidGpuExperiment
             Held.SetHeldPose(rotationAnchor - offset, angle);
             sampledUserAngle += deltaDegrees;
         }
+        private bool UsesBottlePivot => world != null && world.KeepBottlePivotAtTopBoundary
+            && Held != null && Held.kind == LabItemKind.Bottle;
+
         public void EndRotation(Vector2 pointer)
         {
             if (Held == null || !Rotating) return;
             Held.ApplyHeldPose();
             Rotating = false;
             BeginPointerHandoff(pointer);
-            returnPosition = Held.Position;
             returnStartPointer = pointer;
             returnStartAngle = Mathf.DeltaAngle(0, Held.HeldAngle);
             angle = returnStartAngle;
-            Held.RestoreHeldPose(returnPosition, angle);
+            returnPivotLocal = UsesBottlePivot ? Held.rotationPivotLocal : Vector2.zero;
+            returnPivotPosition = Held.PointAt(returnPivotLocal, Held.Position, angle);
+            Held.RestoreHeldPose(Held.Position, angle);
             ReturnGrabPoint = Held.LocalToWorld(grabLocal);
             returnElapsed = 0;
             Returning = true;
@@ -246,6 +266,9 @@ namespace Slainte.Bartending.FluidGpuExperiment
 
         public void AdvanceUprightReturn(float dt) => AdvanceUprightReturn(dt, lastPointer);
 
+        private Vector2 ReturnBodyPosition(Vector2 pointer)
+            => returnPivotPosition + pointer - returnStartPointer - Held.PointAt(returnPivotLocal, Vector2.zero, angle);
+
         public void AdvanceUprightReturn(float dt, Vector2 pointer)
         {
             if (Held == null || !Returning) return;
@@ -253,7 +276,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             returnElapsed += Mathf.Max(0, dt);
             float t = Mathf.Clamp01(returnElapsed / Mathf.Max(.01f, uprightReturnDuration));
             angle = Mathf.Lerp(returnStartAngle, 0, Mathf.SmoothStep(0, 1, t));
-            Held.RestoreHeldPose(returnPosition + pointer - returnStartPointer, angle);
+            Held.RestoreHeldPose(ReturnBodyPosition(pointer), angle);
             ReturnGrabPoint = Held.LocalToWorld(grabLocal);
             if (t < 1) return;
             Returning = false;
@@ -265,9 +288,13 @@ namespace Slainte.Bartending.FluidGpuExperiment
         {
             if (Held == null && HeldPart == null) return;
             // Sample input targets, so release velocity does not depend on render/fixed-step phasing.
-            samples.Add(new MotionSample { time = time,
-                position = Held != null ? Held.TargetPosition : HeldPart.Position,
-                angle = sampledUserAngle });
+            Vector2 position = Held != null ? Held.TargetPosition : HeldPart.Position;
+            // During auto-return the origin moves in an arc around the grip.
+            // Measure the equivalent upright pose so that arc cannot become a throw.
+            if (Returning && Held != null)
+                position += Held.PointAt(returnPivotLocal, Vector2.zero, Held.TargetAngle)
+                    - Held.PointAt(returnPivotLocal, Vector2.zero, 0);
+            samples.Add(new MotionSample { time = time, position = position, angle = sampledUserAngle });
             while (samples.Count > 2 && samples[1].time < time - velocityWindow) samples.RemoveAt(0);
         }
         public void EstimateRelease(out Vector2 velocity, out float angularVelocity)
@@ -300,12 +327,16 @@ namespace Slainte.Bartending.FluidGpuExperiment
             FluidExperimentBody target = Held.kind == LabItemKind.Garnish ? null : world.FindSwapTarget(Held, pointer);
             // Every drop retains the sampled motion. A target only adds the next pickup.
             if (!world.TryResolveRelease(Held, target)) return false;
+            bool releasedGlass = Held.kind == LabItemKind.Glass;
             FinishDrop(velocity, spin);
+            if (releasedGlass && world.GameplaySfxEnabled && !world.SimulationSuspended)
+                SlainteSfx.Play("sfx_drop");
             return target == null || Pick(target, pointer);
         }
         public void ReleaseWithVelocity(Vector2 velocity, float angularVelocity = 0)
         {
-            ReleasePointer();
+            // Shelf returns also pass through FinishDrop. Keep the current capture
+            // until that method hands the cursor back at the on-screen pivot.
             RetractHeldDispenser();
             if (Held != null) FinishDrop(velocity, angularVelocity);
             if (HeldPart != null)

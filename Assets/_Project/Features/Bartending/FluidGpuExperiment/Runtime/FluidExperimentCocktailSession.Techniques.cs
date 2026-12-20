@@ -43,8 +43,31 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private readonly Dictionary<FluidExperimentBody, TechniqueObservation> observations =
             new Dictionary<FluidExperimentBody, TechniqueObservation>();
         private float techniqueTime;
+        private FluidExperimentBody soundingShaker;
+        private Vector2 previousShakeDirection;
+        private float lastShakeMotionTime, nextShakeSound;
 
-        private void ResetTechniqueTracking() { observations.Clear(); techniqueTime = 0; }
+        // The overlay reads the same observation used to mark the recipe. Never issue a
+        // synchronous GPU readback, or show completion for a newly refilled shaker.
+        internal int ShakePercent(FluidExperimentBody vessel)
+        {
+            if (!Available || vessel == null || !vessel.HasCap || !vessel.IsHeld
+                || !observations.TryGetValue(vessel, out var state) || state.ice != HasIce(vessel))
+                return 0;
+            if (state.revision != Gpu.SnapshotRevision && !state.signature.Same(CaptureSignature(vessel)))
+                return 0;
+            if (state.shaken) return 100;
+            float elapsed = state.shakeTime / Mathf.Max(.2f, shakeCompletionDuration);
+            float turns = (float)state.reversals / Mathf.Max(1, shakeMinimumReversals);
+            return Mathf.Min(99, Mathf.FloorToInt(100f * Mathf.Min(elapsed, turns)));
+        }
+
+        private void ResetTechniqueTracking()
+        {
+            observations.Clear();
+            techniqueTime = 0;
+            soundingShaker = null;
+        }
 
         private ContentSignature CaptureSignature(FluidExperimentBody vessel)
         {
@@ -81,12 +104,18 @@ namespace Slainte.Bartending.FluidGpuExperiment
             SynchronizeGeneration();
             if (!Available || dt <= 0 || !float.IsFinite(dt)) { observations.Clear(); return; }
             techniqueTime += dt;
+            // Rotation and the upright-return animation move the body around its pivot without shaking it.
+            bool observeShakeSound = world.GameplaySfxEnabled && world.interactor != null
+                && !world.interactor.Rotating && !world.interactor.Returning;
+            if (soundingShaker != null && (!observeShakeSound || !soundingShaker.IsHeld || !soundingShaker.HasCap))
+                soundingShaker = null;
             foreach (var vessel in world.Items)
             {
                 if (vessel == null || !vessel.IsVessel || !vessel.isActiveAndEnabled) continue;
                 bool stirring = IsStirring(vessel, dt);
                 bool shaking = vessel.kind == LabItemKind.Shaker && vessel.HasCap && vessel.IsHeld
                     && (vessel.Position - vessel.PreviousPosition).magnitude / dt >= shakeMinimumSpeed;
+                if (shaking && observeShakeSound) PlayShakeSound(vessel);
                 if (!stirring && !shaking)
                 {
                     if (observations.TryGetValue(vessel, out var idle))
@@ -109,6 +138,18 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 if (stirring) ObserveStir(vessel, state, dt);
                 if (shaking) ObserveShake(vessel, state, dt);
             }
+        }
+
+        private void PlayShakeSound(FluidExperimentBody vessel)
+        {
+            float now = Time.unscaledTime;
+            Vector2 direction = (vessel.Position - vessel.PreviousPosition).normalized;
+            if (soundingShaker == vessel && now - lastShakeMotionTime < .45f
+                && Vector2.Dot(previousShakeDirection, direction) <= 0)
+                CraftingSfx.PlayPaced(CraftingSfx.Shake, CraftingSfx.ShakeInterval, ref nextShakeSound);
+            soundingShaker = vessel;
+            previousShakeDirection = direction;
+            lastShakeMotionTime = now;
         }
 
         private bool RefreshUnchanged(FluidExperimentBody vessel, TechniqueObservation state)
@@ -144,7 +185,12 @@ namespace Slainte.Bartending.FluidGpuExperiment
         {
             if (state.shaken) return;
             if (techniqueTime - state.lastReversal > shakeMaximumReversalInterval)
-            { state.reversals = 0; state.shakeTime = 0; state.previousFastDirection = Vector2.zero; }
+            {
+                // Start a fresh window. Otherwise every following tick forgets the
+                // previous direction, making the first reversal impossible after a pause.
+                state.lastReversal = techniqueTime;
+                state.reversals = 0; state.shakeTime = 0; state.previousFastDirection = Vector2.zero;
+            }
             Vector2 direction = (vessel.Position - vessel.PreviousPosition).normalized;
             if (state.previousFastDirection.sqrMagnitude > .5f && Vector2.Dot(state.previousFastDirection, direction) <= 0)
             { state.reversals++; state.lastReversal = techniqueTime; }

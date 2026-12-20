@@ -11,18 +11,23 @@ namespace Slainte.Bartending
 {
     // Canvas 출력은 기존 뷰포트를 사용하고 제조는 GPU 원본 런타임에 위임한다.
     // 주문/보상을 소유하지 않으며 유효한 잔의 조성만 한 번 제출한다.
-    public sealed class GpuCraftingSession : MonoBehaviour
+    public sealed partial class GpuCraftingSession : MonoBehaviour
     {
         public FluidExperimentRuntimeRig Rig { get; private set; }
         public BartendingViewport Viewport { get; private set; }
         public CraftingSupplyService Supply { get; private set; }
-        public bool Ready => activeForCrafting && modulesReady && Rig != null && Rig.Ready && !closing && !suspended;
+        public bool Ready => activeForCrafting && modulesReady && Rig != null && Rig.Ready
+            && !closing && !suspended && CanShowDispenser;
         public bool IsPrepared => modulesReady && Rig != null && Rig.Ready && !closing;
         public string FailureReason { get; private set; }
         public event Action ReadyChanged;
         public event Action<CocktailComposition> Submitted;
         public event Action<string> SubmissionRejected;
         private BartendingInteractionOverlay overlay;
+        private CraftingDispenserPresentation dispenserPresentation;
+        private CraftingReturnPreview returnPreview;
+        private Func<bool> shouldShowDispenser;
+        private bool CanShowDispenser => shouldShowDispenser?.Invoke() ?? true;
         private RectTransform tableAnchor;
         private Transform sceneBackdropRoot;
         private Camera worldCamera, sourceCamera;
@@ -32,7 +37,9 @@ namespace Slainte.Bartending
         private readonly List<Collider2D> pointerHits = new List<Collider2D>();
         // 페이드 첫 프레임의 제조 진입 끊김이 연출 시간을 한 번에 소모하지 않게 한다.
         private const float MaxFadeDeltaSeconds = .05f;
-        private CanvasGroup viewportFade, overlayFade;
+        private RawImage viewportOutput;
+        private CanvasGroup overlayFade;
+        private RectTransform outputLayer, gameAreaRect;
         private Coroutine outputFadeRoutine;
         private float outputFadeDuration;
         private bool teardownPending;
@@ -44,15 +51,20 @@ namespace Slainte.Bartending
 
         public void Initialize(BusinessBartendingSettings settings, RectTransform counter,
             RectTransform viewportParent, RectTransform floorAnchor, CharacterStage characters,
-            Func<string, Vector2> shelfWorldSize = null, RectTransform backdropZoomRoot = null)
+            Func<string, Vector2> shelfWorldSize = null, RectTransform backdropZoomRoot = null,
+            BartendingLayoutBindings layout = null, Func<bool> shouldShowDispenser = null)
         {
+            using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.Initialize);
             zoomRoot = backdropZoomRoot;
             if (settings.gpuCrafting == null || settings.gpuCrafting.runtimePrefab == null)
                 throw new InvalidOperationException("GPU crafting settings and runtime prefab must be assigned.");
+            this.shouldShowDispenser = shouldShowDispenser;
             // 설정을 먼저 주입한다. 활성 프리팹의 Awake가 카메라 없는 상태로 실행되지 않게 한다.
             var root = FluidExperimentObjectFactory.CreateInactive(settings.gpuCrafting.runtimePrefab.gameObject, transform, "GpuCraftingRuntime");
             Rig = root.GetComponent<FluidExperimentRuntimeRig>();
             Rig.world.itemLayer = Mathf.Clamp(settings.renderLayer, 8, 31);
+            Rig.world.DispenserIceOnly = true;
+            Rig.world.KeepBottlePivotAtTopBoundary = true;
             worldCamera = BartendingSessionBuilder.CreateWorldCamera(transform, settings, Rig.world.itemLayer);
             Rig.inputCamera = worldCamera;
             Rig.seedLiquids = false;
@@ -61,12 +73,20 @@ namespace Slainte.Bartending
             envObject.transform.SetParent(root.transform, false);
             Rig.environment = envObject.AddComponent<FluidExperimentEnvironmentBinding>();
             Rig.environment.tableHoldsLiquid = false;
-            // Keep manufacturing in the complete game area, outside the dialogue camera's
-            // zoom/pan transform. Place it above the backdrop and below the existing HUD.
             var gameArea = GameAspect.FindGameAreaRect(counter);
+            // 주문서와 도감은 배경 카메라의 자식이다. 제조 출력과 라벨만 제작 공간 바로 위에 둔다.
+            if (gameArea != null && zoomRoot != null && viewportParent != null && viewportParent.parent == zoomRoot)
+            {
+                gameAreaRect = gameArea;
+                outputLayer = (RectTransform)new GameObject("CraftingOutputLayer", typeof(RectTransform)).transform;
+                outputLayer.SetParent(zoomRoot, false);
+                outputLayer.SetSiblingIndex(viewportParent.GetSiblingIndex() + 1);
+                SyncOutputLayer();
+                Canvas.preWillRenderCanvases += SyncOutputLayer;
+            }
             Viewport = BartendingSessionBuilder.CreateViewport(counter, worldCamera, settings, true, null,
-                gameArea != null ? gameArea : viewportParent);
-            if (gameArea != null)
+                outputLayer != null ? outputLayer : gameArea != null ? gameArea : viewportParent);
+            if (gameArea != null && outputLayer == null)
             {
                 Transform backdrop = counter;
                 while (backdrop.parent != null && backdrop.parent != gameArea) backdrop = backdrop.parent;
@@ -77,7 +97,11 @@ namespace Slainte.Bartending
             sceneBackdropRoot = counter.parent;
             tableAnchor = floorAnchor != null ? floorAnchor : counter;
             BuildEnvironment(settings.gpuCrafting.tableThickness, viewportParent != null ? viewportParent : counter.parent as RectTransform);
+            // Production ice displaces liquid as well as sampling its buoyancy and drag.
+            Rig.iceLiquidMode = FluidExperimentIceLiquidMode.Colliding;
             Rig.ApplyConfiguration();
+            Rig.Liquid.CalmGlassSurfaceExperiment = Array.IndexOf(Environment.GetCommandLineArgs(), "-slainte-calm-glass-surface") >= 0;
+            Rig.World.GameplaySfxEnabled = true;
             Rig.world.Cocktails.showControls = false;
             Rig.world.Cocktails.panelOpen = false;
             Rig.interactor.ScreenToWorldOverride = screen =>
@@ -85,23 +109,25 @@ namespace Slainte.Bartending
                     ? (Vector2)point : Rig.interactor.LastWorldPointer;
             Rig.interactor.WorldToScreenOverride = point => BartendingViewport.GetPointerScreenPosition(worldCamera, point);
             Rig.interactor.IsScreenPointValid = screen =>
-                Viewport != null && Viewport.TryMapPointerToWorldWhileSuspended(screen, out _);
+                CanShowDispenser && Viewport != null && Viewport.TryMapPointerToWorldWhileSuspended(screen, out _);
             Rig.interactor.ConsumePrimaryClick = ConsumePrimaryClick;
             Rig.interactor.IgnoreUiHit = IsNonBlockingSceneGraphic;
             Supply = new CraftingSupplyService(Rig, settings.gpuCrafting, shelfWorldSize);
+            returnPreview = new CraftingReturnPreview(transform, Rig.World);
+            Supply.ReturnStarted += returnPreview.CaptureReturn;
+            Supply.ReturnFinished += OnItemReturnFinished;
             // The cabinet glasses share one authored sprite frame. Scale the runtime
             // fluid lengths with that frame so a smaller display still holds the same ml.
-            float liquidScale = Supply.GetShelfScale(Supply.FindBody(LabItemKind.Glass, "rock"), "glass_rock");
-            Rig.Liquid.settings.gpuLiquidParticleRadius = Rig.liquidSettings.gpuLiquidParticleRadius * liquidScale;
-            Rig.Liquid.settings.referenceSmoothingRadius = Rig.liquidSettings.referenceSmoothingRadius * liquidScale;
-            Rig.Liquid.settings.improvedAreaPerMl = Rig.liquidSettings.improvedAreaPerMl * liquidScale * liquidScale;
-            Rig.World.SpawnedIceScale = liquidScale;
+            ApplyLiquidScale(Supply.GetShelfScale(Supply.FindBody(LabItemKind.Glass, "rock"), "glass_rock"));
+#if UNITY_EDITOR
+            Rig.Liquid.PreviewGridReserve = Supply.DeployedScale;
+#endif
             overlay = BartendingInteractionOverlay.Create(Viewport, worldCamera, null, null, settings);
             overlay.BindGpuWorld(Rig.World);
             overlay.ConfigureServingTarget(characters, counter, false);
             overlay.gameObject.SetActive(false);
             outputFadeDuration = Mathf.Max(0f, settings.gpuCrafting.craftingFadeDuration);
-            viewportFade = Viewport.gameObject.AddComponent<CanvasGroup>();
+            viewportOutput = Viewport.GetComponent<RawImage>();
             overlayFade = overlay.gameObject.AddComponent<CanvasGroup>();
             viewportRect = (RectTransform)Viewport.transform;
             overlayRect = (RectTransform)overlay.transform;
@@ -114,11 +140,34 @@ namespace Slainte.Bartending
             }
             root.SetActive(true);
             Rig.Interactor.InputSuspended = true;
-            StartCoroutine(WaitForReady(settings.gpuCrafting));
+            StartCoroutine(WaitForReady(settings.gpuCrafting, gameArea, layout));
+        }
+
+        // 리그의 확대와 이동을 상쇄해 입력 좌표와 출력 해상도는 16:9 게임 영역에 고정한다.
+        // 퇴장 페이드는 기존처럼 이 레이어 안의 뷰포트와 라벨에 한 번만 적용한다.
+        private void SyncOutputLayer()
+        {
+            if (outputLayer == null || gameAreaRect == null || zoomRoot == null) return;
+            var scale = zoomRoot.lossyScale;
+            if (Mathf.Approximately(scale.x, 0f) || Mathf.Approximately(scale.y, 0f)) return;
+            var targetScale = gameAreaRect.lossyScale;
+            var area = gameAreaRect.rect;
+            outputLayer.sizeDelta = area.size;
+            outputLayer.localScale = new Vector3(targetScale.x / scale.x, targetScale.y / scale.y, 1f);
+            outputLayer.position = gameAreaRect.TransformPoint(area.center);
+        }
+
+        private void ApplyLiquidScale(float scale)
+        {
+            Rig.Liquid.settings.gpuLiquidParticleRadius = Rig.liquidSettings.gpuLiquidParticleRadius * scale;
+            Rig.Liquid.settings.referenceSmoothingRadius = Rig.liquidSettings.referenceSmoothingRadius * scale;
+            Rig.Liquid.settings.improvedAreaPerMl = Rig.liquidSettings.improvedAreaPerMl * scale * scale;
+            Rig.World.SpawnedIceScale = scale;
         }
 
         private void BuildEnvironment(float thickness, RectTransform layout)
         {
+            using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.Environment);
             Canvas.ForceUpdateCanvases();
             if (!Viewport.TryGetWorldRect(out var worldRect) || layout == null
                 || layout.rect.width <= 0 || layout.rect.height <= 0)
@@ -154,7 +203,7 @@ namespace Slainte.Bartending
             env.solidFloors = new Collider2D[] { env.table };
         }
 
-        private IEnumerator WaitForReady(GpuCraftingSettings settings)
+        private IEnumerator WaitForReady(GpuCraftingSettings settings, RectTransform gameArea, BartendingLayoutBindings layout)
         {
             yield return null; // World.Start가 실제 GPU 초기화를 수행한 다음 알린다.
             if (Rig == null || !Rig.Ready)
@@ -167,19 +216,29 @@ namespace Slainte.Bartending
             var dispenser = Rig.World.Dispenser;
             if (dispenser != null && Viewport.TryGetWorldRect(out var rect))
             {
-                var normalized = settings.dispenserViewportPosition;
-                var requested = new Vector2(Mathf.Lerp(rect.xMin, rect.xMax, Mathf.Clamp01(normalized.x)),
-                    Mathf.Lerp(rect.yMin, rect.yMax, Mathf.Clamp01(normalized.y)));
+                var dock = layout != null
+                    ? layout.GetDockPosition(gameArea, settings.dispenserViewportPosition) : settings.dispenserViewportPosition;
+                var top = new Vector2(Mathf.Clamp01(dock.x), 1f - .04f / rect.height);
+                var anchor = layout != null ? layout.GetHoseAnchor(gameArea, top) : top;
+                var requested = Rect.NormalizedToPoint(rect, new Vector2(Mathf.Clamp01(anchor.x), Mathf.Clamp01(dock.y)));
                 dispenser.dockPosition = Rig.World.ConstrainHeldPosition(dispenser.Body, requested, 0, .04f);
-                dispenser.hoseAnchor = new Vector2(dispenser.dockPosition.x, rect.yMax - .04f);
+                dispenser.hoseAnchor = new Vector2(dispenser.dockPosition.x, Mathf.Lerp(rect.yMin, rect.yMax, anchor.y));
                 dispenser.ResetDispenser();
+                if (dispenser.bodyRenderer != null && dispenser.Hose != null)
+                    dispenserPresentation = new CraftingDispenserPresentation(dispenser, worldCamera, (RectTransform)Viewport.transform);
             }
             // 첫 compute/surface 할당도 손님 주문 단계에서 끝낸다. 제조 진입 시 GPU 자원을 다시 만들지 않는다.
+            Rig.Liquid.PrepareBreakSplash();
             for (int i = 0; i < 3 && !closing; i++) yield return new WaitForFixedUpdate();
             yield return null;
             if (closing) yield break;
             modulesReady = true;
-            if (activeForCrafting) ReadyChanged?.Invoke();
+            if (activeForCrafting)
+            {
+                dispenserPresentation?.Update(CanShowDispenser, true, 0);
+                Viewport.SetOutputVisible(true);
+                ReadyChanged?.Invoke();
+            }
             else
             {
                 SetSuspended(true);
@@ -190,6 +249,7 @@ namespace Slainte.Bartending
 
         public void BeginCrafting()
         {
+            using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.Begin);
             if (closing || activeForCrafting) return;
             // 페이드 아웃 중 재진입해도 이전 주문의 물체가 새 주문에 남으면 안 된다.
             CompletePendingTeardown();
@@ -197,7 +257,8 @@ namespace Slainte.Bartending
             submitted = false;
             worldCamera.enabled = true;
             Viewport.SetInputRegistration(true);
-            Viewport.SetOutputVisible(true);
+            dispenserPresentation?.Update(CanShowDispenser, true, 0);
+            Viewport.SetOutputVisible(modulesReady);
             overlay.gameObject.SetActive(true);
             SetSuspended(false);
             Rig.Interactor.enabled = true;
@@ -211,7 +272,10 @@ namespace Slainte.Bartending
         // GPU 버퍼/카메라 출력은 같은 BusinessScene 안에서 재사용한다.
         public void EndCrafting()
         {
+            using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.End);
             if (!activeForCrafting || closing) return;
+            dispenserPresentation?.CaptureClosingPose();
+            returnPreview.Clear();
             activeForCrafting = false;
             Supply?.Finish();
             Rig.Interactor.ReleaseWithVelocity(Vector2.zero);
@@ -244,6 +308,7 @@ namespace Slainte.Bartending
         private void ApplyBackdropFollow()
         {
             if (!followingBackdrop) return;
+            SyncOutputLayer();
             // 배경 원점 기준 상대 위치를 같은 비율로 늘리면 계층이 달라도 배경의 같은 지점에 머문다.
             float scale = zoomRoot.localScale.x / zoomStartScale;
             FollowBackdrop(viewportRect, viewportStartPosition, scale);
@@ -286,6 +351,7 @@ namespace Slainte.Bartending
             SetSuspended(true);
             worldCamera.enabled = false;
             Viewport.SetOutputVisible(false);
+            dispenserPresentation?.Update(CanShowDispenser, false, 0);
             overlay.gameObject.SetActive(false);
             SetOutputAlpha(0f);
         }
@@ -312,7 +378,7 @@ namespace Slainte.Bartending
         // 뷰포트와 라벨 오버레이를 같은 알파로 움직인다. 현재 알파에서 출발해 중간에 방향이 바뀌어도 튀지 않는다.
         private IEnumerator FadeOutput(float target, bool teardownWhenDone)
         {
-            float alpha = viewportFade.alpha;
+            float alpha = viewportOutput.color.a;
             while (!Mathf.Approximately(alpha, target))
             {
                 alpha = Mathf.MoveTowards(alpha, target,
@@ -327,13 +393,21 @@ namespace Slainte.Bartending
 
         private void SetOutputAlpha(float alpha)
         {
-            viewportFade.alpha = alpha;
+            // 대기 호스는 자식 이미지이므로 카메라 출력만 페이드한다.
+            Color color = viewportOutput.color;
+            color.a = alpha;
+            viewportOutput.color = color;
             overlayFade.alpha = alpha;
         }
 
         private void LateUpdate()
         {
-            if (Rig == null || closing || !activeForCrafting) return;
+            if (Rig == null || closing) return;
+            bool canShow = CanShowDispenser;
+            dispenserPresentation?.Update(canShow, (activeForCrafting || teardownPending) && modulesReady, Time.unscaledDeltaTime);
+            if (!activeForCrafting) return;
+            if (!canShow && Rig.Interactor.HeldDispenser != null)
+                Rig.Interactor.ReleaseWithVelocity(Vector2.zero);
             CleanupFallenIce();
             if (suspended)
                 foreach (var body in Rig.GetComponentsInChildren<Rigidbody2D>())
@@ -341,6 +415,7 @@ namespace Slainte.Bartending
                     { simulatedBodies.Add(body, body.simulated); body.simulated = false; }
             Supply?.SynchronizeConsumption();
             var held = Rig.Interactor.Held;
+            UpdateReturnPreview(Rig.Interactor.DisplayedPointerScreen, Time.unscaledDeltaTime);
             overlay?.SetExternalServingHeld(Ready && held != null && held.kind == LabItemKind.Glass);
         }
 
@@ -359,11 +434,30 @@ namespace Slainte.Bartending
             }
         }
 
+        private bool IsShelfClickBlocked(Vector2 screen)
+            => Rig.Interactor.IsPointerBlocked(screen, hit => hit.GetComponentInParent<SelectionSlotUI>() != null);
+
+        internal void UpdateReturnPreview(Vector2 screen, float deltaTime)
+        {
+            var held = Rig.Interactor.Held;
+            bool canReturn = Ready && !submitted && held != null
+                && ((BottleReturnZones.Contains(screen) && Supply.CanReturnHeldIngredient())
+                    || (ToolReturnZones.Contains(screen) && Supply.CanReturnHeldTool()))
+                && !IsShelfClickBlocked(screen);
+            returnPreview.Update(held, canReturn, deltaTime);
+        }
+
+        private void OnItemReturnFinished(FluidExperimentBody body, bool succeeded)
+        {
+            returnPreview.FinishReturn(body, succeeded);
+            if (succeeded) SlainteSfx.Play("sfx_return");
+        }
+
         private bool ConsumePrimaryClick(Vector2 screen)
         {
             if (!Ready || submitted) return true;
             // 반납 영역만 선택 UI를 통과시킨다. 도감/주문서/다른 팝업 클릭은 제출로 새면 안 된다.
-            if (Rig.Interactor.IsPointerBlocked(screen, hit => hit.GetComponentInParent<SelectionSlotUI>() != null)) return false;
+            if (IsShelfClickBlocked(screen)) return false;
             if (BottleReturnZones.TryReturnHeldBottle(screen)) return true;
             if (Supply.IsHeldTool() && ToolReturnZones.TryReturnHeldItem(screen, () =>
                 {
@@ -394,6 +488,7 @@ namespace Slainte.Bartending
 
         public bool TrySubmit(FluidExperimentBody glass, out string failure)
         {
+            using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.Submit);
             failure = string.Empty;
             if (!Ready || submitted || glass == null || glass.World != Rig.World || glass != Rig.Interactor.Held || glass.kind != LabItemKind.Glass
                 || !glass.isActiveAndEnabled || string.IsNullOrEmpty(glass.servingGlassId)
@@ -417,13 +512,15 @@ namespace Slainte.Bartending
             for (int i = 0; i < count; i++)
             {
                 var body = pointerHits[i] != null ? pointerHits[i].GetComponentInParent<FluidExperimentBody>() : null;
-                if (body != null && body.World == Rig.World) return true;
+                if (body != null && body.World == Rig.World
+                    && (body.kind != LabItemKind.Bottle || body.Contains(position))) return true;
             }
             return false;
         }
 
         public void SetSuspended(bool value)
         {
+            using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.Suspend);
             if (Rig == null || suspended == value) return;
             suspended = value;
             Rig.World.SimulationSuspended = value;
@@ -447,11 +544,14 @@ namespace Slainte.Bartending
         {
             if (closing) return;
             closing = true;
+            Canvas.preWillRenderCanvases -= SyncOutputLayer;
             StopOutputFade(); // 곧 파괴될 뷰포트를 페이드가 다시 건드리지 않게 한다.
+            returnPreview?.Clear();
             Supply?.Finish(); // 컨트롤러 비활성화 전에 사용량을 확정한다.
             if (Rig != null && Rig.Interactor != null) Rig.Interactor.ReleaseWithVelocity(Vector2.zero);
             if (Viewport != null) { Viewport.gameObject.SetActive(false); Destroy(Viewport.gameObject); }
             if (overlay != null) { overlay.gameObject.SetActive(false); Destroy(overlay.gameObject); }
+            if (outputLayer != null) Destroy(outputLayer.gameObject);
             if (sourceCamera != null) sourceCamera.cullingMask = sourceCameraMask;
             if (Rig != null) Rig.gameObject.SetActive(false);
         }

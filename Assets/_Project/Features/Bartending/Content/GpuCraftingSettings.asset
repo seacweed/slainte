@@ -18,5 +18,6 @@ MonoBehaviour:
     prefab: {fileID: 6744717055380784035, guid: 3504ee367207c674ba2014180fe8a5e8, type: 3}
   - inventoryId: garni_1002
     prefab: {fileID: 8182778467711127831, guid: fc26370a925680544a2463220c590028, type: 3}
+  deployedScale: 1.25
   tableThickness: 0.25
   dispenserViewportPosition: {x: 0.88, y: 0.64}

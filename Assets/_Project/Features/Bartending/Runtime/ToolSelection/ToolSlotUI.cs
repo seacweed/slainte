@@ -9,7 +9,7 @@ namespace Slainte.Bartending
     // 표시한다. 진열 전용 단일 이미지(_in)가 있으면 술장처럼 한 장으로 그리고 꺼낸 동안 _dis로 바꾼다.
     // 없으면 예전처럼 여러 장으로 겹친 레이어(셰이커 부품, 잔 앞뒤 등)를 그리고 꺼낸 동안 반투명으로 남기며,
     // 보관 중에는 실제 상태(얼음 잔량 등)를 반영한다. 꺼낸 월드 도구는 어느 쪽이든 레이어 구조 그대로다.
-    public sealed class ToolSlotUI : SelectionSlotUI
+    public sealed class ToolSlotUI : SelectionSlotUI, ICanvasRaycastFilter
     {
         [Header("Icon")]
         [Tooltip("Template image cloned once per sprite layer. Assign the SpriteSolidOutline material here.")]
@@ -35,11 +35,23 @@ namespace Slainte.Bartending
         }
 
         public string DefinitionId { get; private set; } = string.Empty;
+        internal bool IsGlass { get; set; }
+
+        protected override void PlayHoverSound()
+        {
+            if (IsGlass) SlainteSfx.PlayVariant(CraftingSfx.GlassHover);
+        }
+
         public bool TryGetShelfWorldSize(out Vector2 size, BartendingViewport viewport = null)
         {
             size = default;
             return layerImages.Count > 0 && BartendingViewport.TryGetImageWorldSize(layerImages[0], out size, viewport);
         }
+
+        // The slot extends behind the countertop. Intersect its fixed hit rect with
+        // the visible shelf, never the moving hover artwork (which would flicker).
+        public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
+            => !(Owner is ToolSelectionUI tools) || tools.ContainsReturnPoint(screenPoint);
 
         protected override void OnInitialize()
         {

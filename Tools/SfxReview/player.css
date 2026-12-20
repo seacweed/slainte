@@ -1,0 +1,77 @@
+* { box-sizing:border-box }
+:root { color-scheme:dark; --base:#151619; --panel:#1e2024; --line:#36393f; --soft:#acb1bb; --gold:#f6bf70; --green:#83d8b9; accent-color:var(--gold) }
+body { margin:0; background:var(--base); color:#f7f4ed; font:15px/1.5 "Segoe UI","Malgun Gothic",sans-serif; word-break:keep-all }
+header,main { width:min(1140px,94%); margin:auto }
+header,.row,.actions,.brand,label,.transport,.choices { display:flex; align-items:center; gap:12px }
+header,.row { justify-content:space-between }
+header { padding:22px 0 }
+.brand { font-size:21px; font-weight:700 }
+.brand span { font-size:16px; color:var(--soft); font-weight:500 }
+main { display:grid; grid-template-columns:260px minmax(0,1fr); gap:20px; align-items:start; padding-bottom:20px }
+aside,article { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px }
+article { padding:clamp(18px,3vw,36px) }
+progress { width:100%; height:6px; display:block; margin:15px 0 20px; border:none; border-radius:6px; overflow:hidden; background:var(--line) }
+progress::-webkit-progress-bar { background:var(--line) }
+progress::-webkit-progress-value { background:var(--green) }
+button,textarea { background:#2a2d32; border:1px solid #41454e; color:inherit; font:inherit; border-radius:9px; padding:9px 14px }
+button,label,input { cursor:pointer }
+button:hover:not(:disabled) { border-color:var(--gold); color:var(--gold) }
+button:focus-visible,input:focus-visible,textarea:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+button:disabled { cursor:default; opacity:.45 }
+button.primary,button.primary:hover:not(:disabled) { background:var(--gold); color:#211c18; border-color:var(--gold); font-weight:700 }
+nav button { width:100%; text-align:left; background:none; border:1px solid transparent; padding:8px; display:flex; align-items:center; gap:12px; font-size:14px }
+nav button span { font:12px monospace; color:var(--soft) }
+nav button.done span { color:var(--green) }
+nav button[aria-current=true],#clips button[aria-pressed=true] { color:var(--gold); background:#392f25; border-color:#77593a }
+nav h2 { font-size:12px; color:var(--soft); margin:16px 0 5px; font-weight:500 }
+#count,#section { color:var(--gold); font:600 14px "Segoe UI",sans-serif; letter-spacing:.5px }
+h1 { margin:10px 0 4px; font-size:clamp(24px,3vw,32px); letter-spacing:-.8px }
+p { color:#c8ccd3; margin:0 0 21px; min-height:3em }
+.choices { gap:8px }
+.choices button { flex:1; padding:12px 4px; font-size:15px; font-weight:600 }
+#clips button.playing { box-shadow:inset 0 -3px var(--gold) }
+#clips small { display:block; font-size:12px; margin-top:3px; font-weight:400; color:#bfc3ca }
+.wave { border-radius:10px; background:#111316; padding:13px 16px; margin:14px 0; color:var(--green); font:13px/1.5 Consolas,monospace }
+canvas { width:100%; display:block; height:100px; margin-top:8px }
+.transport { gap:8px; flex-wrap:wrap; font-size:14px }
+.transport label { margin-left:5px; gap:4px }
+input[type=checkbox] { width:16px; height:16px }
+input[type=range] { max-width:110px }
+output { min-width:36px; text-align:right }
+.levels { margin:14px 0 20px }
+.levels,.small,footer,#time,#save { color:var(--soft); font-size:13px }
+section { border-top:1px solid var(--line); padding-top:18px }
+#clear { background:none; border:0; color:var(--soft); padding:4px; font-size:13px }
+#verdicts { margin:12px 0 }
+#verdicts button[aria-pressed=true] { color:var(--green); border-color:var(--green); background:#233d35 }
+textarea { width:100%; display:block; resize:vertical; background:#17191d; font-size:14px }
+.bottom { margin-top:18px }
+#next { border-color:#a58860; color:var(--gold) }
+footer { margin-top:18px; font-size:12px }
+#error { color:#ffa7a7 }
+[hidden] { display:none!important }
+@media(max-width:900px) {
+ main { grid-template-columns:210px minmax(0,1fr); gap:10px }
+ aside,article { padding:16px }
+ .bottom span { display:none }
+ .transport button { padding:10px }
+}
+@media(max-width:720px) {
+ main { display:flex; flex-direction:column }
+ aside,article { width:100% }
+ header { padding:12px 0 }
+ .brand { gap:6px; font-size:16px }
+ .brand span,#save { font-size:12px }
+ .brand svg { display:none }
+ .actions { flex-direction:column-reverse; gap:2px }
+ nav { display:flex; overflow-x:auto; gap:6px }
+ nav h2 { display:none }
+ nav button { flex:none; width:auto; border-color:var(--line) }
+ progress { margin:10px 0 }
+ .choices button,.levels,.small { font-size:12px }
+ #clips small { font-size:11px }
+ .levels label { gap:4px }
+ p { min-height:0; font-size:14px }
+ .wave { font-size:11px; padding:10px }
+ canvas { height:70px }
+}

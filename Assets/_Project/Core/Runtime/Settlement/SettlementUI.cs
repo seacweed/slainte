@@ -109,6 +109,8 @@ public class SettlementUI : MonoBehaviour
 
     private IEnumerator PlaySequence(SettlementData data)
     {
+        if (shutter != null)
+            SlainteSfx.Play("sfx_shut_1");
         yield return SlideTo(shutter, _shutterOpenPosition, shutterClosedPosition, shutterCloseDuration);
         yield return SlideTo(monitorRect, _monitorHiddenPosition, monitorShownPosition, monitorSlideDuration);
 

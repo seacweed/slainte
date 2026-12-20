@@ -11,6 +11,32 @@ struct CohesiveContact
     uint flags;
 };
 
+// Private to this shader invocation. Passing these arrays through inout and
+// nested value parameters makes FXC copy them at every insertion and projection.
+// Only entries below count are live. Both kernels gather before reading them.
+// FXC allocates one indexable float4 per struct field. Two vectors hold
+// the exact eight components, including integer flags without a float conversion.
+static float4 contactNormalVelocity[COHESIVE_CONTACT_CAPACITY];
+static uint4 contactGeometryFlags[COHESIVE_CONTACT_CAPACITY];
+static float4 cohesivePlanes[COHESIVE_CONTACT_CAPACITY];
+
+CohesiveContact LoadCohesiveContact(int i)
+{
+    CohesiveContact c;
+    c.normal = contactNormalVelocity[i].xy;
+    c.velocity = contactNormalVelocity[i].zw;
+    c.anchor = asfloat(contactGeometryFlags[i].xy);
+    c.penetration = asfloat(contactGeometryFlags[i].z);
+    c.flags = contactGeometryFlags[i].w;
+    return c;
+}
+
+void StoreCohesiveContact(int i, CohesiveContact c)
+{
+    contactNormalVelocity[i] = float4(c.normal, c.velocity);
+    contactGeometryFlags[i] = uint4(asuint(c.anchor), asuint(c.penetration), c.flags);
+}
+
 bool CohesiveContactBefore(CohesiveContact a, CohesiveContact b)
 {
     if (a.penetration != b.penetration) return a.penetration > b.penetration;
@@ -23,42 +49,46 @@ bool CohesiveContactBefore(CohesiveContact a, CohesiveContact b)
     return a.flags < b.flags;
 }
 
-void InsertCohesiveContact(CohesiveContact candidate,
-    inout CohesiveContact contacts[COHESIVE_CONTACT_CAPACITY], inout int count)
+void InsertCohesiveContact(CohesiveContact candidate, inout int count)
 {
+    if (count == 0)
+    {
+        StoreCohesiveContact(0, candidate);
+        count = 1;
+        return;
+    }
     int slot = -1;
     // Coplanar neighboring segments are one constraint; different moving surfaces
     // retain distinct velocity constraints even when their normals coincide.
     [loop] for (int i = 0; i < count; i++)
-        if (dot(candidate.normal, contacts[i].normal) > .99999
-            && dot(candidate.velocity - contacts[i].velocity, candidate.velocity - contacts[i].velocity) < 1e-10)
+    {
+        CohesiveContact existing = LoadCohesiveContact(i);
+        if (dot(candidate.normal, existing.normal) > .99999
+            && dot(candidate.velocity - existing.velocity, candidate.velocity - existing.velocity) < 1e-10)
         {
-            if (!CohesiveContactBefore(candidate, contacts[i])) return;
+            if (!CohesiveContactBefore(candidate, existing)) return;
             slot = i;
             break;
         }
+    }
     if (slot < 0)
     {
         if (count < COHESIVE_CONTACT_CAPACITY) slot = count++;
         else
         {
             slot = count - 1;
-            if (!CohesiveContactBefore(candidate, contacts[slot])) return;
+            if (!CohesiveContactBefore(candidate, LoadCohesiveContact(slot))) return;
         }
     }
-    contacts[slot] = candidate;
-    [loop] for (int insertion = 1; insertion < count; insertion++)
+    // Replacement always outranks the previous occupant. The prefix alone can move.
+    [loop] while (slot > 0)
     {
-        CohesiveContact value = contacts[insertion];
-        int previous = insertion - 1;
-        [loop] while (previous >= 0)
-        {
-            if (!CohesiveContactBefore(value, contacts[previous])) break;
-            contacts[previous + 1] = contacts[previous];
-            previous--;
-        }
-        contacts[previous + 1] = value;
+        CohesiveContact adjacent = LoadCohesiveContact(slot - 1);
+        if (!CohesiveContactBefore(candidate, adjacent)) break;
+        StoreCohesiveContact(slot, adjacent);
+        slot--;
     }
+    StoreCohesiveContact(slot, candidate);
 }
 
 // Ice is a filled closed solid, unlike a two-sided wall or thin glass shard.
@@ -98,13 +128,25 @@ bool InteriorIceContact(uint first, uint end, float2 position, out CohesiveConta
 }
 
 int GatherCohesiveContacts(float2 referencePosition, float2 position, uint vesselId, bool preserveSide,
-    out CohesiveContact contacts[COHESIVE_CONTACT_CAPACITY], out bool hasIce)
+    out bool hasIce)
 {
     int count = 0;
     hasIce = false;
-    [loop] for (int clear = 0; clear < COHESIVE_CONTACT_CAPACITY; clear++) contacts[clear] = (CohesiveContact)0;
     float contactDistance = _ParticleRadius * 1.1;
     float searchRadius = contactDistance + (preserveSide ? length(position - referencePosition) : 0.0);
+#if !defined(PHYSICSLAB_LINEAR_BOUNDARIES)
+    // Only a loose solid or shard can activate this solver. Skip gathering
+    // the vessel walls when none of those groups intersects the search box.
+    bool nearby = false;
+    [loop] for (int g = 0; g < _BoundaryGroupCount; g++)
+    {
+        BoundaryGroup bounds = _BoundaryGroups[g];
+        if (bounds.first >= bounds.end || any(position - searchRadius > bounds.maxPosition)
+            || any(position + searchRadius < bounds.minPosition)) continue;
+        if ((_Boundaries[bounds.first].flags & 4u) != 0u) { nearby = true; break; }
+    }
+    if (!nearby) return 0;
+#endif
     [loop] for (int group = 0; group < _BoundaryGroupCount; group++)
     {
         uint first, end;
@@ -121,7 +163,7 @@ int GatherCohesiveContacts(float2 referencePosition, float2 position, uint vesse
             if (InteriorIceContact(first, end, position, interior))
             {
                 hasIce = true;
-                InsertCohesiveContact(interior, contacts, count);
+                InsertCohesiveContact(interior, count);
                 continue;
             }
         }
@@ -148,86 +190,95 @@ int GatherCohesiveContacts(float2 referencePosition, float2 position, uint vesse
             candidate.velocity = lerp(boundary.velocityA, boundary.velocityB, edgeT);
             candidate.flags = boundary.flags;
             hasIce = hasIce || (boundary.flags & 4u) != 0u;
-            InsertCohesiveContact(candidate, contacts, count);
+            InsertCohesiveContact(candidate, count);
         }
     }
     return count;
 }
 
-bool CohesiveFeasible(float2 candidate, float4 planes[COHESIVE_CONTACT_CAPACITY], int count, float slack)
+
+// Use the exponent bits to reject NaN and infinity even with fast math.
+static const uint CONTACT_EXPONENT = 0x7f800000u;
+static const uint PROJECT_ALL = 0u;
+static const uint PROJECT_HARD_ONLY = 1u;
+static const uint RELAX_ALL = 2u;
+
+bool CohesiveFeasible(float2 candidate, int count, float slack, uint mode)
 {
-    if (!all(isfinite(candidate))) return false;
+    if (any((asuint(candidate) & CONTACT_EXPONENT) == CONTACT_EXPONENT)) return false;
     [loop] for (int i = 0; i < count; i++)
-        if (dot(planes[i].xy, candidate) < planes[i].z - slack * planes[i].w - .00001) return false;
+    {
+        if (mode == PROJECT_HARD_ONLY && cohesivePlanes[i].w > 0) continue;
+        if (dot(cohesivePlanes[i].xy, candidate) < cohesivePlanes[i].z - slack * (mode == RELAX_ALL ? 1 : cohesivePlanes[i].w) - .00001) return false;
+    }
     return true;
 }
 
-void ConsiderCohesiveCandidate(float2 candidate, float4 planes[COHESIVE_CONTACT_CAPACITY], int count,
-    float slack, inout bool found, inout float2 best, inout float bestSquare)
+void ConsiderCohesiveCandidate(float2 candidate, int count,
+    float slack, uint mode, inout bool found, inout float2 best, inout float bestSquare)
 {
     float square = dot(candidate, candidate);
-    if (!isfinite(square) || square > bestSquare || !CohesiveFeasible(candidate, planes, count, slack)) return;
+    if ((asuint(square) & CONTACT_EXPONENT) == CONTACT_EXPONENT || square > bestSquare || !CohesiveFeasible(candidate, count, slack, mode)) return;
     if (!found || square < bestSquare || candidate.x < best.x || (candidate.x == best.x && candidate.y < best.y))
     {
         found = true; best = candidate; bestSquare = square;
     }
 }
 
-bool ClosestCohesiveFeasible(float4 planes[COHESIVE_CONTACT_CAPACITY], int count, float slack, out float2 best)
+bool ClosestCohesiveFeasible(int count, float slack, uint mode, out float2 best)
 {
     best = 0;
-    if (CohesiveFeasible(0, planes, count, slack)) return true;
+    if (CohesiveFeasible(0, count, slack, mode)) return true;
     bool found = false;
     float bestSquare = 1e30;
     // In 2D the closest feasible point has zero, one or two active planes.
     [loop] for (int i = 0; i < count; i++)
     {
-        float ri = planes[i].z - slack * planes[i].w;
-        ConsiderCohesiveCandidate(planes[i].xy * ri, planes, count, slack, found, best, bestSquare);
+        if (mode == PROJECT_HARD_ONLY && cohesivePlanes[i].w > 0) continue;
+        float ri = cohesivePlanes[i].z - slack * (mode == RELAX_ALL ? 1 : cohesivePlanes[i].w);
+        ConsiderCohesiveCandidate(cohesivePlanes[i].xy * ri, count, slack, mode, found, best, bestSquare);
         [loop] for (int j = i + 1; j < count; j++)
         {
-            float determinant = Cross2D(planes[i].xy, planes[j].xy);
+            if (mode == PROJECT_HARD_ONLY && cohesivePlanes[j].w > 0) continue;
+            float determinant = Cross2D(cohesivePlanes[i].xy, cohesivePlanes[j].xy);
             if (abs(determinant) <= 1e-6) continue;
-            float rj = planes[j].z - slack * planes[j].w;
-            float2 candidate = float2(ri * planes[j].y - planes[i].y * rj,
-                planes[i].x * rj - ri * planes[j].x) / determinant;
-            ConsiderCohesiveCandidate(candidate, planes, count, slack, found, best, bestSquare);
+            float rj = cohesivePlanes[j].z - slack * (mode == RELAX_ALL ? 1 : cohesivePlanes[j].w);
+            float2 candidate = float2(ri * cohesivePlanes[j].y - cohesivePlanes[i].y * rj,
+                cohesivePlanes[i].x * rj - ri * cohesivePlanes[j].x) / determinant;
+            ConsiderCohesiveCandidate(candidate, count, slack, mode, found, best, bestSquare);
         }
     }
     return found;
 }
 
-float2 ProjectCohesivePlanes(float4 planes[COHESIVE_CONTACT_CAPACITY], int count)
+float2 ProjectCohesivePlanes(int count)
 {
     float2 best;
-    if (ClosestCohesiveFeasible(planes, count, 0, best)) return best;
+    if (ClosestCohesiveFeasible(count, 0, PROJECT_ALL, best)) return best;
     // An impossible ice gap must not relax the containing glass wall too: that
     // pumps liquid through the thin wall. Keep vessel/shard planes hard and allow
     // only ice overlap, without shrinking particles or changing their ml.
     float low = 0, high = 0;
-    float4 hardPlanes[COHESIVE_CONTACT_CAPACITY];
-    int hardCount = 0;
-    [loop] for (int clear = 0; clear < COHESIVE_CONTACT_CAPACITY; clear++) hardPlanes[clear] = 0;
-    [loop] for (int hard = 0; hard < count; hard++)
-        if (planes[hard].w == 0) hardPlanes[hardCount++] = planes[hard];
-    if (ClosestCohesiveFeasible(hardPlanes, hardCount, 0, best))
+    // Preserve plane order and the original softness flags for the friction pass.
+    bool hardFound = ClosestCohesiveFeasible(count, 0, PROJECT_HARD_ONLY, best);
+    if (hardFound)
     {
         [loop] for (int soft = 0; soft < count; soft++)
-            if (planes[soft].w > 0)
-                high = max(high, planes[soft].z - dot(planes[soft].xy, best));
+            if (cohesivePlanes[soft].w > 0)
+                high = max(high, cohesivePlanes[soft].z - dot(cohesivePlanes[soft].xy, best));
     }
     else
     {
         // Preserve the bounded legacy fallback for incompatible non-ice geometry.
         best = 0;
         [loop] for (int fallback = 0; fallback < count; fallback++)
-        { planes[fallback].w = 1; high = max(high, planes[fallback].z); }
+            high = max(high, cohesivePlanes[fallback].z);
     }
     [loop] for (int iteration = 0; iteration < 8; iteration++)
     {
         float middle = .5 * (low + high);
         float2 candidate;
-        if (ClosestCohesiveFeasible(planes, count, middle, candidate)) { high = middle; best = candidate; }
+        if (ClosestCohesiveFeasible(count, middle, hardFound ? PROJECT_ALL : RELAX_ALL, candidate)) { high = middle; best = candidate; }
         else low = middle;
     }
     return best;
@@ -238,18 +289,22 @@ bool TryProjectCohesiveIceContacts(float2 previous, float2 requested, uint vesse
 {
     corrected = requested;
     iceSpeedBudget = -1;
-    CohesiveContact contacts[COHESIVE_CONTACT_CAPACITY];
     bool hasIce;
-    int count = GatherCohesiveContacts(previous, requested, vesselId, true, contacts, hasIce);
+    int count = GatherCohesiveContacts(previous, requested, vesselId, true, hasIce);
     if (!hasIce || count == 0) return false;
-    [loop] for (int contact = 0; contact < count; contact++)
-        if ((contacts[contact].flags & 512u) != 0u)
-            iceSpeedBudget = max(iceSpeedBudget, length(contacts[contact].velocity));
-    float4 planes[COHESIVE_CONTACT_CAPACITY];
-    [loop] for (int i = 0; i < COHESIVE_CONTACT_CAPACITY; i++)
-        planes[i] = i < count ? float4(contacts[i].normal, contacts[i].penetration,
-            iceSpeedBudget < 0 || (contacts[i].flags & 512u) != 0u ? 1 : 0) : 0;
-    float2 correction = ProjectCohesivePlanes(planes, count);
+    [loop] for (int budgetIndex = 0; budgetIndex < count; budgetIndex++)
+    {
+        CohesiveContact contact = LoadCohesiveContact(budgetIndex);
+        if ((contact.flags & 512u) != 0u)
+            iceSpeedBudget = max(iceSpeedBudget, length(contact.velocity));
+    }
+    [loop] for (int i = 0; i < count; i++)
+    {
+        CohesiveContact contact = LoadCohesiveContact(i);
+        cohesivePlanes[i] = float4(contact.normal, contact.penetration,
+            iceSpeedBudget < 0 || (contact.flags & 512u) != 0u ? 1 : 0);
+    }
+    float2 correction = ProjectCohesivePlanes(count);
     float limit = _ParticleRadius * 2.0 + length(requested - previous);
     float correctionLength = length(correction);
     if (correctionLength > limit) correction *= limit / correctionLength;
@@ -257,34 +312,33 @@ bool TryProjectCohesiveIceContacts(float2 previous, float2 requested, uint vesse
     return true;
 }
 
-float2 ResolveCohesiveContactVelocity(float2 incoming, float dt,
-    CohesiveContact contacts[COHESIVE_CONTACT_CAPACITY], int count)
+float2 ResolveCohesiveContactVelocity(float2 incoming, float dt, int count)
 {
-    float4 planes[COHESIVE_CONTACT_CAPACITY];
     bool nativeIce = false;
-    [loop] for (int native = 0; native < count; native++) nativeIce = nativeIce || (contacts[native].flags & 512u) != 0u;
-    [loop] for (int clear = 0; clear < COHESIVE_CONTACT_CAPACITY; clear++) planes[clear] = 0;
+    [loop] for (int native = 0; native < count; native++) nativeIce = nativeIce || (LoadCohesiveContact(native).flags & 512u) != 0u;
     [loop] for (int i = 0; i < count; i++)
     {
-        float approach = dot(incoming - contacts[i].velocity, contacts[i].normal);
-        float restitution = (contacts[i].flags & 512u) != 0u ? 0 : saturate(_WallRestitution);
+        CohesiveContact contact = LoadCohesiveContact(i);
+        bool ice = (contact.flags & 512u) != 0u;
+        float approach = dot(incoming - contact.velocity, contact.normal);
+        float restitution = ice ? 0 : saturate(_WallRestitution);
         float outward = -restitution * min(0.0, approach);
-        planes[i] = float4(contacts[i].normal, outward - approach,
-            !nativeIce || (contacts[i].flags & 512u) != 0u ? 1 : 0);
+        cohesivePlanes[i] = float4(contact.normal, outward - approach, !nativeIce || ice ? 1 : 0);
     }
-    float2 resolved = incoming + ProjectCohesivePlanes(planes, count);
+    float2 resolved = incoming + ProjectCohesivePlanes(count);
     // Apply the existing friction coefficient once, averaged over active contacts.
     // Reproject afterwards because one contact's tangent can enter a second surface.
     float2 tangentSum = 0;
     [loop] for (int friction = 0; friction < count; friction++)
     {
-        float2 relative = resolved - contacts[friction].velocity;
-        tangentSum += relative - contacts[friction].normal * dot(relative, contacts[friction].normal);
+        CohesiveContact contact = LoadCohesiveContact(friction);
+        float2 relative = resolved - contact.velocity;
+        tangentSum += relative - contact.normal * dot(relative, contact.normal);
     }
     float2 frictionVelocity = resolved - tangentSum * (TimeScaledBlend(_WallFriction, dt) / max(1, count));
     [loop] for (int constraint = 0; constraint < count; constraint++)
-        planes[constraint].z += dot(contacts[constraint].normal, incoming - frictionVelocity);
-    return frictionVelocity + ProjectCohesivePlanes(planes, count);
+        cohesivePlanes[constraint].z += dot(LoadCohesiveContact(constraint).normal, incoming - frictionVelocity);
+    return frictionVelocity + ProjectCohesivePlanes(count);
 }
 
 float IcePhysicalSpeedSquare(uint index, LiquidParticle p, float2 predicted, float dt)

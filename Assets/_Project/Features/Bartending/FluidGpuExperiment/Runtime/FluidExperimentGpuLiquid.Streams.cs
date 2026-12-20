@@ -22,6 +22,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 PreviousToken = previousToken, StreamId = stream, SourceId = source,
                 Delay = Mathf.Max(0, birthDelay), BirthTime = simulationTime + Mathf.Max(0, birthDelay),
                 Radius = Mathf.Max(.005f, radius), Pending = 1 };
+            calmGlassStreamUntil = Mathf.Max(calmGlassStreamUntil, simulationTime + Mathf.Max(0, birthDelay) + .12f);
             return true;
         }
         private void AllocateStreamBuffers()

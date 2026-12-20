@@ -7,6 +7,8 @@ Shader "Slainte/FluidExperiment/LiquidSurface"
         _HighlightWidth ("Highlight width in pixels", Range(.5,4)) = 1.5
         _RimStrength ("Upper contour light", Range(0,1)) = 0
         _LowerEdgeShade ("Lower contour shade", Range(0,1)) = 0
+        _ReturnShade ("Return preview shade", Range(0,1)) = 0
+        _ReturnOpacity ("Return fade opacity", Range(0,1)) = 1
     }
     SubShader
     {
@@ -25,15 +27,20 @@ Shader "Slainte/FluidExperiment/LiquidSurface"
             TEXTURE2D(_SurfaceTex); SAMPLER(sampler_SurfaceTex);
             CBUFFER_START(UnityPerMaterial)
                 float4 _SurfaceTex_TexelSize;
+                float4x4 _SurfaceWorldToClip;
+                float _UseSurfaceProjection;
                 float _HighlightStrength, _HighlightWidth;
                 float _RimStrength, _LowerEdgeShade;
+                float _ReturnShade, _ReturnOpacity;
             CBUFFER_END
             struct Attributes { float4 positionOS:POSITION; float2 uv:TEXCOORD0; };
             struct Varyings { float4 positionCS:SV_POSITION; float2 uv:TEXCOORD0; };
             Varyings Vert(Attributes input)
             {
                 Varyings output;
-                output.positionCS=TransformObjectToHClip(input.positionOS.xyz);
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                output.positionCS = _UseSurfaceProjection > .5
+                    ? mul(_SurfaceWorldToClip, float4(positionWS, 1)) : TransformWorldToHClip(positionWS);
                 output.uv=input.uv;
                 return output;
             }
@@ -58,7 +65,8 @@ Shader "Slainte/FluidExperiment/LiquidSurface"
                 float lowerShade = edge * saturate(-normal.y) * _LowerEdgeShade;
                 // Accent the existing contour without enlarging coverage or opacity.
                 surface.rgb = lerp(surface.rgb, surface.a.xxx, upperRim) * (1 - lowerShade);
-                return surface;
+                surface.rgb *= 1 - _ReturnShade;
+                return surface * _ReturnOpacity;
             }
             ENDHLSL
         }

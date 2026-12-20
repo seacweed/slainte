@@ -37,8 +37,15 @@ namespace Slainte.Bartending
 
         public LiquorBottleDef Definition { get; private set; }
         public bool IsDepleted { get; private set; }
+        public bool IsCheckedOut { get; private set; }
         public bool TryGetShelfWorldSize(out Vector2 size, BartendingViewport viewport = null)
             => BartendingViewport.TryGetImageWorldSize(icon, out size, viewport);
+
+        protected override void PlayHoverSound()
+        {
+            if (Definition is GarnishDef) CraftingSfx.PlayGarnishHover();
+            else if (Definition != null) SlainteSfx.PlayVariant(CraftingSfx.BottleHover);
+        }
 
         protected override void OnInitialize()
         {
@@ -77,21 +84,21 @@ namespace Slainte.Bartending
                     : (Color?)null);
         }
 
-        // 재료의 전체 재고와 배송 제안을 반영한다. 재고·배송 상태가 바뀔 때마다 소유자가 호출하므로
-        // 호버 중이어도 라벨이 즉시 갱신된다. 병을 꺼낸 동안에는 잔·도구처럼 _dis 이미지로 표시한다.
-        public void SetStock(float shelfAmount, BottleDeliveryOffer offer, bool deployed = false)
+        // 병을 꺼내도 전체 재고를 표시한다. 꺼내 둔 빈 병도 배송으로 채울 수 있다.
+        public void SetStock(float shelfAmount, BottleDeliveryOffer offer, bool checkedOut = false)
         {
             EnsureInitialized();
             if (Definition == null)
                 return;
 
             IsDepleted = shelfAmount <= 0.01f;
-            ApplyAvailabilityVisual(!IsDepleted && !deployed);
+            IsCheckedOut = checkedOut;
+            ApplyAvailabilityVisual(!IsDepleted && !IsCheckedOut);
             RefreshStockIcons(shelfAmount);
             RefreshDeliveryPrice(offer);
         }
 
-        // 재고 없음은 전용 _dis 이미지로 교체해 표시한다. 전용 이미지가 없는 재료(가니쉬 등)만
+        // 꺼낸 상태와 재고 없음은 전용 _dis 이미지로 표시한다. 전용 이미지가 없는 재료(가니쉬 등)만
         // 기존처럼 반투명으로 대신한다 — _dis 아트 자체가 비활성 표현이라 알파를 겹치면 이중으로 흐려진다.
         private void ApplyAvailabilityVisual(bool available)
         {

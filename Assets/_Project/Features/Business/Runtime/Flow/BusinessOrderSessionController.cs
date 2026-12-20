@@ -163,6 +163,7 @@ namespace Slainte.Business
             OrderSessionRequest request,
             Action<BusinessOrderSessionResult> onCompleted)
         {
+            using var measurement = DialogueDiagnostics.Measure(DialogueDiagnostics.Stage.BusinessOrderSessionController_BeginOrder);
             if (!initialized
                 || request == null
                 || string.IsNullOrWhiteSpace(request.sessionId)
@@ -357,6 +358,7 @@ namespace Slainte.Business
 
         private void BeginCrafting()
         {
+            using var measurement = DialogueDiagnostics.Measure(DialogueDiagnostics.Stage.BusinessOrderSessionController_BeginCrafting);
             if (currentRequest == null)
                 return;
 
@@ -372,6 +374,7 @@ namespace Slainte.Business
                 return;
             }
 
+            SlainteSfx.Play("sfx_order");
             modeManager?.RequestModeChange(GameMode.CraftingMode);
             servingTarget = null;
             submittedComposition = null;
@@ -484,6 +487,16 @@ namespace Slainte.Business
         {
             modeManager?.RequestModeChange(GameMode.OrderMode);
             ticketManager?.ClearTicket();
+
+            if (presentConfiguredFeedback)
+            {
+                SlainteSfx.Play(pendingResult.grade switch
+                {
+                    OrderEvaluationGrade.Good => "sfx_goodjob",
+                    OrderEvaluationGrade.Mid => "sfx_midjob",
+                    _ => "sfx_badjob"
+                });
+            }
 
             if (!presentConfiguredFeedback
                 || currentRequest == null

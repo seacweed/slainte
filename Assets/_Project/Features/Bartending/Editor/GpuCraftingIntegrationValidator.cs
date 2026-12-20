@@ -88,6 +88,23 @@ namespace Slainte.EditorTools
         [MenuItem("Slainte/Bartending/Inspect GPU Crafting In Production %#F9")]
         public static void RunManualInspection() => Begin(false, true);
 
+        [MenuItem("Slainte/Bartending/Toggle Calm Glass Surface Experiment")]
+        public static void ToggleCalmGlassSurfaceExperiment()
+        {
+            var session = UnityEngine.Object.FindFirstObjectByType<BusinessBartendingBootstrap>()?.ActiveSession;
+            if (!EditorApplication.isPlaying || session?.Ready != true)
+            {
+                Debug.Log("[GpuCrafting] Enter crafting in Play Mode before toggling the liquid surface experiment.");
+                return;
+            }
+
+            var liquid = session.Rig.Liquid;
+            liquid.CalmGlassSurfaceExperiment = !liquid.CalmGlassSurfaceExperiment;
+            Debug.Log(liquid.CalmGlassSurfaceExperiment
+                ? "[GpuCrafting] Calm glass surface experiment enabled."
+                : "[GpuCrafting] Existing liquid surface enabled.");
+        }
+
         [MenuItem("Slainte/Bartending/Capture GPU Liquid Frame %#F10")]
         public static void CaptureLiquidFrame()
         {

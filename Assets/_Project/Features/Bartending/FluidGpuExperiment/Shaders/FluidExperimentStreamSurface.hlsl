@@ -42,6 +42,9 @@ void MergeStreamContacts(uint3 dispatchId : SV_DispatchThreadID)
 }
 bool StreamBlocked(float2 a, float2 b, float radius, uint ignoreSource)
 {
+#if defined(PHYSICSLAB_LINEAR_BOUNDARIES)
+    [unroll(1)] // The reference path always scans one flat range.
+#endif
     for (int group = 0; group < BoundarySearchGroupCount(); group++)
     {
         uint first, end;

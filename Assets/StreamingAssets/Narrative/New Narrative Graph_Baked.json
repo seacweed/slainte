@@ -3,7 +3,7 @@
     {
       "NodeId": "eace957f-426b-495b-9a6e-5cf929d7faf0",
       "NodeType": "EpisodeNodeSO",
-      "Title": "이상한 동전",
+      "Title": "2",
       "Description": "s",
       "DiscoveryCondition": "s",
       "ActivationCondition": "s",
@@ -14,7 +14,7 @@
     {
       "NodeId": "9f0d5276-8e7c-46fa-a68f-a138d2b620be",
       "NodeType": "EpisodeNodeSO",
-      "Title": "New Episode",
+      "Title": "(빈 블록)",
       "Description": "",
       "DiscoveryCondition": "",
       "ActivationCondition": "",
@@ -27,13 +27,13 @@
       "NodeType": "EpisodeNodeSO",
       "a": "",
       "NewField": "",
-      "Title": "aas",
+      "Title": "1",
       "NextNodeIds": ["eace957f-426b-495b-9a6e-5cf929d7faf0", "9f0d5276-8e7c-46fa-a68f-a138d2b620be"]
     },
     {
       "NodeId": "cff67a37-1945-4f84-922e-e3876aa883ee",
       "NodeType": "EpisodeNodeSO",
-      "Title": "New Block",
+      "Title": "(빈 블록)",
       "Description": "",
       "NextNodeIds": []
     }

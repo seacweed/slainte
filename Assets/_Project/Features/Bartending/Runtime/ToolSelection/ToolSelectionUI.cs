@@ -97,11 +97,19 @@ namespace Slainte.Bartending
             IsConfigured = slots.Count > 0;
         }
 
+        public void PrewarmSessionVisuals()
+        {
+            // Resolve cabinet prefabs and both icon states before the first visible
+            // entry. Restore the original unbound display within the same frame.
+            NotifySessionReady();
+            NotifySessionDestroyed();
+        }
+
         public void NotifySessionReady()
         {
+            // Preparing publishes the current availability for every mapped slot.
+            // Each callback refreshes its visuals, so a second full refresh is redundant.
             bootstrap?.PrepareCabinetInventory(catalog);
-            foreach (ToolSlotUI slot in slots.Values)
-                slot?.RefreshFromSlot();
         }
 
         public void NotifySessionDestroyed()
@@ -219,7 +227,8 @@ namespace Slainte.Bartending
                     definition.shelfInSprite,
                     definition.shelfDisabledSprite,
                     definition.worldScale,
-                    false);
+                    false,
+                    isGlass: true);
             }
 
             ToolDef[] tools = catalog.tools ?? Array.Empty<ToolDef>();
@@ -256,11 +265,13 @@ namespace Slainte.Bartending
             Sprite shelfIn,
             Sprite shelfDisabled,
             float worldScale,
-            bool flipVertical)
+            bool flipVertical,
+            bool isGlass = false)
         {
             Vector2 measured = shelfIn != null ? shelfIn.rect.size : MeasureSprites(sprites);
             Vector2 iconSize = measured * Mathf.Max(0.05f, worldScale) * iconScale;
             ToolSlotUI slot = Instantiate(slotPrefab, row);
+            slot.IsGlass = isGlass;
             slot.name = "ToolSlot_" + definitionId;
             // 술병처럼 아랫부분을 진열 바닥 아래(제조 테이블 뒤)로 숨긴다. 아이콘마다 키가 달라 고정 픽셀 대신
             // 높이 비율로 내리고, 슬롯 루트(레이아웃·히트 영역)는 보이는 윗부분 높이만 차지하게 한다.

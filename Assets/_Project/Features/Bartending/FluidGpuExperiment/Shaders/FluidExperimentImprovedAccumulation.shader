@@ -22,10 +22,12 @@ Shader "Hidden/Slainte/FluidExperiment/ImprovedAccumulation"
         };
         StructuredBuffer<Ellipse> _ImprovedEllipses;
         StructuredBuffer<float4> _GpuLiquidColors, _SurfaceVessels;
+        StructuredBuffer<float4> _CalmGlassSurface;
         StructuredBuffer<Hull> _ImprovedHulls;
         StructuredBuffer<float2> _ImprovedHullVertices;
         int _ImprovedHullCount, _SurfaceVesselCount;
         int _SurfaceOwnerFilterEnabled, _SurfaceOwnerFilter;
+        int _CalmGlassOwner;
         float _SurfaceInterpolation, _GpuParticleZ;
         float4x4 _SurfaceWorldToClip;
         struct Attributes { uint vertexId:SV_VertexID; uint instanceId:SV_InstanceID; };
@@ -96,7 +98,15 @@ Shader "Hidden/Slainte/FluidExperiment/ImprovedAccumulation"
             float2 center = lerp(e.startPosition, e.endPosition, fraction);
             output.center = center;
             float2 side = float2(-e.direction.y, e.direction.x);
+            float verticalShift = 0;
+            if (_CalmGlassOwner > 0 && e.vesselId == (uint)_CalmGlassOwner
+                && (_SurfaceOwnerFilterEnabled == 0 || _SurfaceOwnerFilter == _CalmGlassOwner))
+            {
+                float4 calm = _CalmGlassSurface[0];
+                verticalShift = clamp(calm.y * (center.x - calm.x), -calm.z, calm.z) * calm.w;
+            }
             output.world = center + e.direction * corner.x * e.radii.x + side * corner.y * e.radii.y;
+            output.world.y -= verticalShift;
             output.positionCS = mul(_SurfaceWorldToClip, float4(output.world, _GpuParticleZ, 1));
             output.local = corner; output.color = saturate(_GpuLiquidColors[input.instanceId]);
             output.color.a = saturate(output.color.a * e.opacityScale);
@@ -108,6 +118,9 @@ Shader "Hidden/Slainte/FluidExperiment/ImprovedAccumulation"
             for (int i = 1; i < _SurfaceVesselCount; ++i)
                 if ((uint)_SurfaceVessels[i].x == e.vesselId) { output.held = (uint)_SurfaceVessels[i].w; break; }
             float2 extent = abs(e.direction) * e.radii.x + abs(side) * e.radii.y;
+            // The hull trace still begins at the physical center. Include the moved
+            // rectangle in this broad phase so a shifted splat cannot skip a wall.
+            extent.y += abs(verticalShift);
             // Conservatively cover interpolation/rounding at the rectangle boundary.
             extent += .00001 * max(1, max(extent.x, extent.y));
             for (uint hullIndex = 0u; hullIndex < (uint)min(_ImprovedHullCount, 128); ++hullIndex)
