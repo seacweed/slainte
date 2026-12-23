@@ -1,0 +1,29 @@
+#META
+episodeId,episodeTitle,firstNodeId,chapterId,day,slot,priority
+Test_AnyFlagTrigger,[테스트] 등장 조건 OR,0,Sector0,99,2,
+
+#TRIGGER
+conditionType,conditionValue
+AnyFlag,"test_flag_a, test_flag_b"
+
+#SETTLEMENT_REWARDS
+requiredFlag,amount,label
+
+#NODES
+nodeId,speakerKey,overrideSpeakerName,text,nextNodeId,requiresCrafting,craftingTicketKey,craftingOrderTarget,bgmCommand,bgmClipName,sfxCommand,sfxClipName,craftingPaymentEnabled,craftingPaymentCurrency,craftingPaymentMultiplier
+0,f72,,<b>등장 조건 테스트</b>야. A나 B 중 하나라도 켜져 있어서 내가 나온 거야.,1,,,,,,,,,,
+1,f72,,앞에서 둘 다 껐는데 내가 나왔다면 잘못된 거야. 테스트는 여기까지야.,,,,,,,,,,,
+
+#NODE_CRAFTING_BRANCHES
+nodeId,result,nextNodeId,flag,varChanges
+
+#NODE_CHARS
+nodeId,characterKey,expressionKey,slotIndex,layer
+0,f72,smile,0,
+1,f72,mid,0,
+
+#CHOICES
+nodeId,choiceIndex,buttonText,nextNodeId,setFlags,clearFlags,varChanges,conditionType,conditionValue
+
+#NODE_BRANCHES
+nodeId,conditionType,conditionValue,nextNodeId

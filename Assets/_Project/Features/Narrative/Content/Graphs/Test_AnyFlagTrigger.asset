@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d79caea9d5f0474f8e1b7b289e47fad, type: 3}
+  m_Name: Test_AnyFlagTrigger
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.NarrativeGraphSO
+  EpisodeId: Test_AnyFlagTrigger
+  EpisodeTitle: "[\uD14C\uC2A4\uD2B8] \uB4F1\uC7A5 \uC870\uAC74 OR"
+  StartNodeGuid: 20a3f5d7-f7c7-4c11-a720-782217889ded
+  ChapterId: Sector0
+  ScheduledDay: 99
+  ScheduledSlot: 2
+  SlotPriority: 0
+  TriggerCondition:
+    minDay: 0
+    minMoney: 0
+    requiredFlags: []
+    blockedFlags: []
+    anyFlagGroups:
+    - flags:
+      - test_flag_a
+      - test_flag_b
+    prerequisiteEpisodeIds: []
+    requiredVars: []
+    requiredCustomerAppearances: []
+  SettlementRewards: []
+  SourceCsvPath: Assets/_Project/Features/Narrative/Content/Source/Episodes/EpisodeData_Test_AnyFlagTrigger.csv
+  LastSyncedCsvHash: 4D107771DD232060164D9E83A0D7F319
+  Nodes:
+  - {fileID: 7763511809290303532}
+  Edges: []
+--- !u!114 &7763511809290303532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: 20a3f5d7-f7c7-4c11-a720-782217889ded
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: 20a3f5d7-f7c7-4c11-a720-782217889ded
+  Position:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 340
+    height: 254
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 0
+  StartEventGuid: 
+  Events:
+  - Guid: ac0e299c-d736-4d73-a2bc-ca45fa900f95
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 0
+    SpeakerKey: f72
+    OverrideSpeakerName: 
+    Text: "<b>\uB4F1\uC7A5 \uC870\uAC74 \uD14C\uC2A4\uD2B8</b>\uC57C. A\uB098 B \uC911
+      \uD558\uB098\uB77C\uB3C4 \uCF1C\uC838 \uC788\uC5B4\uC11C \uB0B4\uAC00 \uB098\uC628
+      \uAC70\uC57C."
+    CharacterAppearances:
+    - CharacterKey: f72
+      ExpressionKey: smile
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  - Guid: 5fbdde07-f10e-4809-a719-d1d665b2f063
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 1
+    SpeakerKey: f72
+    OverrideSpeakerName: 
+    Text: "\uC55E\uC5D0\uC11C \uB458 \uB2E4 \uAED0\uB294\uB370 \uB0B4\uAC00 \uB098\uC654\uB2E4\uBA74
+      \uC798\uBABB\uB41C \uAC70\uC57C. \uD14C\uC2A4\uD2B8\uB294 \uC5EC\uAE30\uAE4C\uC9C0\uC57C."
+    CharacterAppearances:
+    - CharacterKey: f72
+      ExpressionKey: mid
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0

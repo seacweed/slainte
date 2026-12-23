@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ada6baddb75540a4ba25d31b476b855a, type: 3}
+  m_Name: EpisodeData_Test_AnyFlagTrigger
+  m_EditorClassIdentifier: Assembly-CSharp::EpisodeData
+  episodeId: Test_AnyFlagTrigger
+  episodeTitle: "[\uD14C\uC2A4\uD2B8] \uB4F1\uC7A5 \uC870\uAC74 OR"
+  chapterId: Sector0
+  scheduledDay: 99
+  scheduledSlot: 2
+  slotPriority: 0
+  triggerCondition:
+    minDay: 0
+    minMoney: 0
+    requiredFlags: []
+    blockedFlags: []
+    anyFlagGroups:
+    - flags:
+      - test_flag_a
+      - test_flag_b
+    prerequisiteEpisodeIds: []
+    requiredVars: []
+    requiredCustomerAppearances: []
+  firstNodeId: 0
+  nodes:
+  - nodeId: 0
+    speakerKey: f72
+    overrideSpeakerName: 
+    text: "<b>\uB4F1\uC7A5 \uC870\uAC74 \uD14C\uC2A4\uD2B8</b>\uC57C. A\uB098 B \uC911
+      \uD558\uB098\uB77C\uB3C4 \uCF1C\uC838 \uC788\uC5B4\uC11C \uB0B4\uAC00 \uB098\uC628
+      \uAC70\uC57C."
+    nextNodeId: 1
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f72
+      expressionKey: smile
+      slotIndex: 0
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+  - nodeId: 1
+    speakerKey: f72
+    overrideSpeakerName: 
+    text: "\uC55E\uC5D0\uC11C \uB458 \uB2E4 \uAED0\uB294\uB370 \uB0B4\uAC00 \uB098\uC654\uB2E4\uBA74
+      \uC798\uBABB\uB41C \uAC70\uC57C. \uD14C\uC2A4\uD2B8\uB294 \uC5EC\uAE30\uAE4C\uC9C0\uC57C."
+    nextNodeId: 
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f72
+      expressionKey: mid
+      slotIndex: 0
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+  settlementRewards: []

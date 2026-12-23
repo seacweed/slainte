@@ -30,7 +30,7 @@ MainMenu → [Day 1] Business → Settlement → Rest → [Day+1] Business → S
 | `scheduledDay` | `day` | 등장 날짜(1부터). 0/빈칸이면 일정 미배정 → 영업에서 자동 등장하지 않음 |
 | `scheduledSlot` | `slot` | 그 날의 손님 슬롯 번호(1~그날 손님 수) |
 | `slotPriority` | `priority` | 같은 슬롯 후보 간 우선순위(큰 값 먼저, 같으면 episodeId 순) |
-| `triggerCondition` | `#TRIGGER` | 등장 조건(AND). 슬롯 차례에 판정 |
+| `triggerCondition` | `#TRIGGER` | 등장 조건. 행끼리는 AND, `AnyFlag` 행 안의 플래그끼리는 OR. 슬롯 차례에 판정 |
 | `chapterId` | `chapterId` | 소속 챕터. 현재 챕터와 같거나, 둘 중 하나가 비어 있으면 후보가 됨 |
 
 - 같은 슬롯에 분기별 대안 에피소드(예: 앞 에피소드 결과에 따라 갈리는 A/B)를 여러 개 두고, 각자의 `triggerCondition`(flag 등)으로 하나만 등장하게 만듭니다.

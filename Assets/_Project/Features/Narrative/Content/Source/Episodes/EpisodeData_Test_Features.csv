@@ -1,0 +1,91 @@
+#META
+episodeId,episodeTitle,firstNodeId,chapterId,day,slot,priority
+Test_Features,[테스트] 추가 선택지·OR 분기·레이어,0,Sector0,99,1,
+
+#TRIGGER
+conditionType,conditionValue
+
+#SETTLEMENT_REWARDS
+requiredFlag,amount,label
+
+#NODES
+nodeId,speakerKey,overrideSpeakerName,text,nextNodeId,requiresCrafting,craftingTicketKey,craftingOrderTarget,bgmCommand,bgmClipName,sfxCommand,sfxClipName,craftingPaymentEnabled,craftingPaymentCurrency,craftingPaymentMultiplier
+0,f54,,기능 테스트를 시작할게. 정상이라면 어떻게 보여야 하는지 내가 말해 줄 테니 화면과 비교해 봐.,1,,,,,,,,,,
+1,f54,,먼저 켤 플래그를 골라 줘. 고르지 않은 플래그는 꺼져.,,,,,,,,,,,
+2_1_1,f54,,A만 켰어. 다음 선택지는 <b>4개</b>야. 'A가 꺼져 있을 때'만 안 보여야 해.,3,,,,,,,,,,
+2_2_1,f54,,B만 켰어. 다음 선택지는 <b>4개</b>야. 'A가 켜져 있을 때'만 안 보여야 해.,3,,,,,,,,,,
+2_3_1,f54,,A와 B를 둘 다 켰어. 다음 선택지는 <b>4개</b>야. 'A가 꺼져 있을 때'만 안 보여야 해.,3,,,,,,,,,,
+2_4_1,f54,,"둘 다 껐어. 다음 선택지는 <b>3개</b>야. '항상 표시' 2개와 'A가 꺼져 있을 때'만 보여야 해.",3,,,,,,,,,,
+3,f54,,추가 선택지 테스트야. 개수를 확인하고 아무거나 골라 줘.,,,,,,,,,,,
+4_1_1,f54,,'항상 표시 1'을 골랐어.,5,,,,,,,,,,
+4_2_1,f54,,'A가 켜져 있을 때'를 골랐어. A가 켜져 있어야 정상이야.,5,,,,,,,,,,
+4_3_1,f54,,'A 또는 B가 켜져 있을 때'를 골랐어. 하나라도 켜져 있어야 정상이야.,5,,,,,,,,,,
+4_4_1,f54,,'A가 꺼져 있을 때'를 골랐어. A가 꺼져 있어야 정상이야.,5,,,,,,,,,,
+4_5_1,f54,,'항상 표시 2'를 골랐어.,5,,,,,,,,,,
+5,f54,,이번엔 조건 분기야. 처음에 고른 플래그에 맞는 갈래로 가는지 봐 줘.,6_3_1,,,,,,,,,,
+6_1_1,f54,,<b>A와 B 모두</b> 갈래야. 둘 다 켰을 때만 여기로 와야 해.,7,,,,,,,,,,
+6_2_1,f54,,<b>A 또는 B</b> 갈래야. 하나만 켰을 때 여기로 와야 해.,7,,,,,,,,,,
+6_3_1,f54,,<b>기본</b> 갈래야. 둘 다 껐을 때만 여기로 와야 해.,7,,,,,,,,,,
+7,f54,,마지막은 레이어야. 지금은 모두 0이라 앞에서부터 <b>셀리 > F72 > F54</b> 순서야.,8,,,,,,,,,,
+8,f54,,내 레이어만 1이야. <b>F54</b>가 맨 앞이어야 해.,9,,,,,,,,,,
+9,f72,,나는 2고 F54는 1이야. <b>F72 > F54 > 셀리</b> 순서여야 해.,10,,,,,,,,,,
+10,f72,,나만 -1이야. <b>셀리 > F54 > F72</b> 순서여야 해.,11,,,,,,,,,,
+11,sally,,레이어 칸을 다시 비웠어. 처음처럼 <b>셀리 > F72 > F54</b> 순서로 돌아와야 해.,12,,,,,,,,,,
+12,f54,,끝이야. A나 B를 켰으면 다음 손님은 <b>등장 조건 테스트</b>야. 둘 다 껐으면 랜덤 손님이 와야 해.,,,,,,,,,,,
+
+#NODE_CRAFTING_BRANCHES
+nodeId,result,nextNodeId,flag,varChanges
+
+#NODE_CHARS
+nodeId,characterKey,expressionKey,slotIndex,layer
+0,f54,smile,0,
+1,f54,mid,0,
+2_1_1,f54,mid,0,
+2_2_1,f54,mid,0,
+2_3_1,f54,mid,0,
+2_4_1,f54,mid,0,
+3,f54,mid,0,
+4_1_1,f54,smile,0,
+4_2_1,f54,smile,0,
+4_3_1,f54,smile,0,
+4_4_1,f54,smile,0,
+4_5_1,f54,smile,0,
+5,f54,mid,0,
+6_1_1,f54,smile,0,
+6_2_1,f54,smile,0,
+6_3_1,f54,smile,0,
+7,f54,mid,0,
+7,f72,mid,6,
+7,sally,mid,7,
+8,f54,mid,0,1
+8,f72,mid,6,
+8,sally,mid,7,
+9,f54,mid,0,1
+9,f72,mid,6,2
+9,sally,mid,7,
+10,f54,mid,0,
+10,f72,mid,6,-1
+10,sally,mid,7,
+11,f54,mid,0,
+11,f72,mid,6,
+11,sally,mid,7,
+12,f54,smile,0,
+12,f72,mid,6,
+12,sally,mid,7,
+
+#CHOICES
+nodeId,choiceIndex,buttonText,nextNodeId,setFlags,clearFlags,varChanges,conditionType,conditionValue
+1,0,A만 켜기,2_1_1,test_flag_a,test_flag_b,,,
+1,1,B만 켜기,2_2_1,test_flag_b,test_flag_a,,,
+1,2,둘 다 켜기,2_3_1,test_flag_a|test_flag_b,,,,
+1,3,둘 다 끄기,2_4_1,,test_flag_a|test_flag_b,,,
+3,0,항상 표시 1,4_1_1,,,,,
+3,1,A가 켜져 있을 때,4_2_1,,,,RequiredFlag,test_flag_a
+3,2,A 또는 B가 켜져 있을 때,4_3_1,,,,AnyFlag,"test_flag_a, test_flag_b"
+3,3,A가 꺼져 있을 때,4_4_1,,,,BlockedFlag,test_flag_a
+3,4,항상 표시 2,4_5_1,,,,,
+
+#NODE_BRANCHES
+nodeId,conditionType,conditionValue,nextNodeId
+5,RequiredFlag,"test_flag_a, test_flag_b",6_1_1
+5,AnyFlag,"test_flag_a, test_flag_b",6_2_1

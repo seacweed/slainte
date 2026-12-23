@@ -34,6 +34,9 @@ Unity 에디터에서 사용할 수 있는 커스텀 툴 목록입니다.
 
 `Slainte > Playtest Launcher`에서 에피소드 단독 테스트와 특정 Day의 전체 흐름 테스트를 시작한다.
 
+- 45초 제한은 런타임이 준비될 때까지만 적용된다. 그 안에 준비되지 않으면 오류를 남기고 Play Mode를 끝내며, 테스트가 시작된 뒤에는 시간 제한이 없다.
+- 추가 선택지·OR 조건·레이어 순서는 99일차에 배정된 테스트용 에피소드로 확인할 수 있다([기능 테스트용 에피소드](../narrative/episode-csv-guide.md#기능-테스트용-에피소드)).
+
 ### 에피소드 테스트
 
 1. `Episode` 탭에서 제목이나 ID를 검색하고 에피소드를 선택한다(목록은 `Day N S슬롯` 순).
@@ -104,13 +107,13 @@ CSV 작성 방법은 [../narrative/episode-csv-guide.md](../narrative/episode-cs
 | 섹션 | 역할 |
 |---|---|
 | `#META` | 에피소드 ID, 제목, 첫 노드, 챕터, 영업 일정(`day` / `slot` / `priority`) |
-| `#TRIGGER` | 등장 조건 (MinDay, MinMoney, Required/BlockedFlag, PrerequisiteEpisode, RequiredVar, CustomerAppearance) |
+| `#TRIGGER` | 등장 조건 (MinDay, MinMoney, RequiredFlag, BlockedFlag, AnyFlag, PrerequisiteEpisode, RequiredVar, CustomerAppearance) |
 | `#SETTLEMENT_REWARDS` | 정산 커스텀 보상 |
 | `#NODES` | 대화 노드 목록 (기본값과 같은 칸은 비워 둠) |
 | `#NODE_CRAFTING_BRANCHES` | 제조 결과별 이동 노드·플래그·변수 |
-| `#NODE_CHARS` | 노드별 캐릭터 표정 |
-| `#CHOICES` | 플레이어 선택지 |
-| `#NODE_BRANCHES` | 조건 분기 (`conditionType`: RequiredFlag / BlockedFlag / RequiredVar / PrerequisiteEpisode, 줄 순서 = 우선순위) |
+| `#NODE_CHARS` | 노드별 캐릭터 표정, 슬롯, 앞뒤 순서(`layer`) |
+| `#CHOICES` | 플레이어 선택지. `conditionType`을 채우면 조건을 만족할 때만 보이는 추가 선택지 |
+| `#NODE_BRANCHES` | 조건 분기 (`conditionType`: RequiredFlag / BlockedFlag / AnyFlag / RequiredVar / PrerequisiteEpisode, 줄 순서 = 우선순위) |
 
 ---
 

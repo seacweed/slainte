@@ -1,0 +1,1313 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8931466161654597813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: 3917eaa2-4617-495d-b599-b104bf6adb96
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: 3917eaa2-4617-495d-b599-b104bf6adb96
+  Position:
+    serializedVersion: 2
+    x: 2320
+    y: 0
+    width: 340
+    height: 232
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 5
+  StartEventGuid: 
+  Events:
+  - Guid: 8101dcaf-b393-414b-b158-5039e35d1133
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 5
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "\uC774\uBC88\uC5D4 \uC870\uAC74 \uBD84\uAE30\uC57C. \uCC98\uC74C\uC5D0
+      \uACE0\uB978 \uD50C\uB798\uADF8\uC5D0 \uB9DE\uB294 \uAC08\uB798\uB85C \uAC00\uB294\uC9C0
+      \uBD10 \uC918."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: mid
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - test_flag_a&test_flag_b == true
+  - test_flag_a|test_flag_b == true
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &-5647512652187704414
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: 57dce3d7-3906-4ae1-8ac4-621465174ac9
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: 57dce3d7-3906-4ae1-8ac4-621465174ac9
+  Position:
+    serializedVersion: 2
+    x: 1740
+    y: 244
+    width: 340
+    height: 184
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 4_2_1
+  StartEventGuid: 
+  Events:
+  - Guid: 15b962d9-12c4-405b-bce8-002e47d25efc
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 4_2_1
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "'A\uAC00 \uCF1C\uC838 \uC788\uC744 \uB54C'\uB97C \uACE8\uB790\uC5B4. A\uAC00
+      \uCF1C\uC838 \uC788\uC5B4\uC57C \uC815\uC0C1\uC774\uC57C."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: smile
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &-3961659948613338352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: 179aa699-e9e7-4374-9fd8-2588d600db68
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: 179aa699-e9e7-4374-9fd8-2588d600db68
+  Position:
+    serializedVersion: 2
+    x: 580
+    y: 732
+    width: 340
+    height: 184
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 2_4_1
+  StartEventGuid: 
+  Events:
+  - Guid: 2b8f0285-9147-4023-ad82-e859603c9402
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 2_4_1
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "\uB458 \uB2E4 \uAED0\uC5B4. \uB2E4\uC74C \uC120\uD0DD\uC9C0\uB294 <b>3\uAC1C</b>\uC57C.
+      '\uD56D\uC0C1 \uD45C\uC2DC' 2\uAC1C\uC640 'A\uAC00 \uAEBC\uC838 \uC788\uC744
+      \uB54C'\uB9CC \uBCF4\uC5EC\uC57C \uD574."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: mid
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &-3669340021722572673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: 82bb497d-27f9-4bac-a143-fcc46a98f26d
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: 82bb497d-27f9-4bac-a143-fcc46a98f26d
+  Position:
+    serializedVersion: 2
+    x: 1740
+    y: 0
+    width: 340
+    height: 184
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 4_1_1
+  StartEventGuid: 
+  Events:
+  - Guid: 74dc4a97-2080-4751-854f-205ce6f4abce
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 4_1_1
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "'\uD56D\uC0C1 \uD45C\uC2DC 1'\uC744 \uACE8\uB790\uC5B4."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: smile
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &-2725015963870783935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: 3f4aa0a3-27ea-43ec-b382-d5661d1bafb2
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: 3f4aa0a3-27ea-43ec-b382-d5661d1bafb2
+  Position:
+    serializedVersion: 2
+    x: 580
+    y: 0
+    width: 340
+    height: 184
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 2_1_1
+  StartEventGuid: 
+  Events:
+  - Guid: 49b9a360-c861-41a9-ab73-992141a459d3
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 2_1_1
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "A\uB9CC \uCF30\uC5B4. \uB2E4\uC74C \uC120\uD0DD\uC9C0\uB294 <b>4\uAC1C</b>\uC57C.
+      'A\uAC00 \uAEBC\uC838 \uC788\uC744 \uB54C'\uB9CC \uC548 \uBCF4\uC5EC\uC57C
+      \uD574."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: mid
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &-1703534527109354727
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: 20986481-81e1-42d0-8a86-8368928f6a49
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: 20986481-81e1-42d0-8a86-8368928f6a49
+  Position:
+    serializedVersion: 2
+    x: 3480
+    y: 0
+    width: 340
+    height: 394
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 7
+  StartEventGuid: 
+  Events:
+  - Guid: b8086a85-def2-4024-b4e2-35582d35fc01
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 7
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "\uB9C8\uC9C0\uB9C9\uC740 \uB808\uC774\uC5B4\uC57C. \uC9C0\uAE08\uC740
+      \uBAA8\uB450 0\uC774\uB77C \uC55E\uC5D0\uC11C\uBD80\uD130 <b>\uC140\uB9AC >
+      F72 > F54</b> \uC21C\uC11C\uC57C."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: mid
+      SlotIndex: 0
+      Layer: 0
+    - CharacterKey: f72
+      ExpressionKey: mid
+      SlotIndex: 6
+      Layer: 0
+    - CharacterKey: sally
+      ExpressionKey: mid
+      SlotIndex: 7
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  - Guid: a9434e59-9ed2-4548-b2c3-3bb37f406302
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 8
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "\uB0B4 \uB808\uC774\uC5B4\uB9CC 1\uC774\uC57C. <b>F54</b>\uAC00 \uB9E8
+      \uC55E\uC774\uC5B4\uC57C \uD574."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: mid
+      SlotIndex: 0
+      Layer: 1
+    - CharacterKey: f72
+      ExpressionKey: mid
+      SlotIndex: 6
+      Layer: 0
+    - CharacterKey: sally
+      ExpressionKey: mid
+      SlotIndex: 7
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  - Guid: 163a525c-578f-4bfd-9d28-f4750dda49bd
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 9
+    SpeakerKey: f72
+    OverrideSpeakerName: 
+    Text: "\uB098\uB294 2\uACE0 F54\uB294 1\uC774\uC57C. <b>F72 > F54 > \uC140\uB9AC</b>
+      \uC21C\uC11C\uC5EC\uC57C \uD574."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: mid
+      SlotIndex: 0
+      Layer: 1
+    - CharacterKey: f72
+      ExpressionKey: mid
+      SlotIndex: 6
+      Layer: 2
+    - CharacterKey: sally
+      ExpressionKey: mid
+      SlotIndex: 7
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  - Guid: 51a5b7c1-af14-4353-ac56-4570562c2907
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 10
+    SpeakerKey: f72
+    OverrideSpeakerName: 
+    Text: "\uB098\uB9CC -1\uC774\uC57C. <b>\uC140\uB9AC > F54 > F72</b> \uC21C\uC11C\uC5EC\uC57C
+      \uD574."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: mid
+      SlotIndex: 0
+      Layer: 0
+    - CharacterKey: f72
+      ExpressionKey: mid
+      SlotIndex: 6
+      Layer: -1
+    - CharacterKey: sally
+      ExpressionKey: mid
+      SlotIndex: 7
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  - Guid: 5dc7a476-20a8-46fe-847a-3aa518287298
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 11
+    SpeakerKey: sally
+    OverrideSpeakerName: 
+    Text: "\uB808\uC774\uC5B4 \uCE78\uC744 \uB2E4\uC2DC \uBE44\uC6E0\uC5B4. \uCC98\uC74C\uCC98\uB7FC
+      <b>\uC140\uB9AC > F72 > F54</b> \uC21C\uC11C\uB85C \uB3CC\uC544\uC640\uC57C
+      \uD574."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: mid
+      SlotIndex: 0
+      Layer: 0
+    - CharacterKey: f72
+      ExpressionKey: mid
+      SlotIndex: 6
+      Layer: 0
+    - CharacterKey: sally
+      ExpressionKey: mid
+      SlotIndex: 7
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  - Guid: 6021d13f-f82b-4b5f-92ab-d86b211e7eef
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 12
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "\uB05D\uC774\uC57C. A\uB098 B\uB97C \uCF30\uC73C\uBA74 \uB2E4\uC74C \uC190\uB2D8\uC740
+      <b>\uB4F1\uC7A5 \uC870\uAC74 \uD14C\uC2A4\uD2B8</b>\uC57C. \uB458 \uB2E4 \uAED0\uC73C\uBA74
+      \uB79C\uB364 \uC190\uB2D8\uC774 \uC640\uC57C \uD574."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: smile
+      SlotIndex: 0
+      Layer: 0
+    - CharacterKey: f72
+      ExpressionKey: mid
+      SlotIndex: 6
+      Layer: 0
+    - CharacterKey: sally
+      ExpressionKey: mid
+      SlotIndex: 7
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d79caea9d5f0474f8e1b7b289e47fad, type: 3}
+  m_Name: Test_Features
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.NarrativeGraphSO
+  EpisodeId: Test_Features
+  EpisodeTitle: "[\uD14C\uC2A4\uD2B8] \uCD94\uAC00 \uC120\uD0DD\uC9C0\xB7OR \uBD84\uAE30\xB7\uB808\uC774\uC5B4"
+  StartNodeGuid: 4298a297-6462-48d5-998e-c5f04dc9d567
+  ChapterId: Sector0
+  ScheduledDay: 99
+  ScheduledSlot: 1
+  SlotPriority: 0
+  TriggerCondition:
+    minDay: 0
+    minMoney: 0
+    requiredFlags: []
+    blockedFlags: []
+    anyFlagGroups: []
+    prerequisiteEpisodeIds: []
+    requiredVars: []
+    requiredCustomerAppearances: []
+  SettlementRewards: []
+  SourceCsvPath: Assets/_Project/Features/Narrative/Content/Source/Episodes/EpisodeData_Test_Features.csv
+  LastSyncedCsvHash: 3C683D23560CF18A1D384AC6C42B1F62
+  Nodes:
+  - {fileID: 1846172634820032386}
+  - {fileID: -2725015963870783935}
+  - {fileID: 1525123099724430139}
+  - {fileID: 1694191809812515921}
+  - {fileID: -3961659948613338352}
+  - {fileID: 4492003274829054493}
+  - {fileID: -3669340021722572673}
+  - {fileID: -5647512652187704414}
+  - {fileID: 2519059617056421199}
+  - {fileID: 1439780025901403766}
+  - {fileID: 4026469683546099346}
+  - {fileID: -8931466161654597813}
+  - {fileID: 3113175583233584251}
+  - {fileID: 5068146565796596780}
+  - {fileID: 9105657172399860601}
+  - {fileID: -1703534527109354727}
+  Edges:
+  - BaseNodeGuid: 4298a297-6462-48d5-998e-c5f04dc9d567
+    TargetNodeGuid: 3f4aa0a3-27ea-43ec-b382-d5661d1bafb2
+    OutputPortIndex: 0
+  - BaseNodeGuid: 4298a297-6462-48d5-998e-c5f04dc9d567
+    TargetNodeGuid: a3aa72cb-5f15-48e8-b64d-66bfa69f7c09
+    OutputPortIndex: 1
+  - BaseNodeGuid: 4298a297-6462-48d5-998e-c5f04dc9d567
+    TargetNodeGuid: a5e3ae2e-2c16-4d58-be57-6822d020afdc
+    OutputPortIndex: 2
+  - BaseNodeGuid: 4298a297-6462-48d5-998e-c5f04dc9d567
+    TargetNodeGuid: 179aa699-e9e7-4374-9fd8-2588d600db68
+    OutputPortIndex: 3
+  - BaseNodeGuid: 3f4aa0a3-27ea-43ec-b382-d5661d1bafb2
+    TargetNodeGuid: 37a4eac9-9c70-4b7b-aa8d-bcc60c64e7dc
+    OutputPortIndex: 0
+  - BaseNodeGuid: a3aa72cb-5f15-48e8-b64d-66bfa69f7c09
+    TargetNodeGuid: 37a4eac9-9c70-4b7b-aa8d-bcc60c64e7dc
+    OutputPortIndex: 0
+  - BaseNodeGuid: a5e3ae2e-2c16-4d58-be57-6822d020afdc
+    TargetNodeGuid: 37a4eac9-9c70-4b7b-aa8d-bcc60c64e7dc
+    OutputPortIndex: 0
+  - BaseNodeGuid: 179aa699-e9e7-4374-9fd8-2588d600db68
+    TargetNodeGuid: 37a4eac9-9c70-4b7b-aa8d-bcc60c64e7dc
+    OutputPortIndex: 0
+  - BaseNodeGuid: 37a4eac9-9c70-4b7b-aa8d-bcc60c64e7dc
+    TargetNodeGuid: 82bb497d-27f9-4bac-a143-fcc46a98f26d
+    OutputPortIndex: 0
+  - BaseNodeGuid: 37a4eac9-9c70-4b7b-aa8d-bcc60c64e7dc
+    TargetNodeGuid: 57dce3d7-3906-4ae1-8ac4-621465174ac9
+    OutputPortIndex: 1
+  - BaseNodeGuid: 37a4eac9-9c70-4b7b-aa8d-bcc60c64e7dc
+    TargetNodeGuid: 93f93eba-5775-4e85-90c8-491ae28e8688
+    OutputPortIndex: 2
+  - BaseNodeGuid: 37a4eac9-9c70-4b7b-aa8d-bcc60c64e7dc
+    TargetNodeGuid: c622fd70-de94-496d-9c24-690950ccdc43
+    OutputPortIndex: 3
+  - BaseNodeGuid: 37a4eac9-9c70-4b7b-aa8d-bcc60c64e7dc
+    TargetNodeGuid: 31facfe1-2488-4b2a-b1a6-c381a1ed9752
+    OutputPortIndex: 4
+  - BaseNodeGuid: 82bb497d-27f9-4bac-a143-fcc46a98f26d
+    TargetNodeGuid: 3917eaa2-4617-495d-b599-b104bf6adb96
+    OutputPortIndex: 0
+  - BaseNodeGuid: 57dce3d7-3906-4ae1-8ac4-621465174ac9
+    TargetNodeGuid: 3917eaa2-4617-495d-b599-b104bf6adb96
+    OutputPortIndex: 0
+  - BaseNodeGuid: 93f93eba-5775-4e85-90c8-491ae28e8688
+    TargetNodeGuid: 3917eaa2-4617-495d-b599-b104bf6adb96
+    OutputPortIndex: 0
+  - BaseNodeGuid: c622fd70-de94-496d-9c24-690950ccdc43
+    TargetNodeGuid: 3917eaa2-4617-495d-b599-b104bf6adb96
+    OutputPortIndex: 0
+  - BaseNodeGuid: 31facfe1-2488-4b2a-b1a6-c381a1ed9752
+    TargetNodeGuid: 3917eaa2-4617-495d-b599-b104bf6adb96
+    OutputPortIndex: 0
+  - BaseNodeGuid: 3917eaa2-4617-495d-b599-b104bf6adb96
+    TargetNodeGuid: 65d4ed1e-c54a-4619-a8e8-b7471d47b76b
+    OutputPortIndex: 0
+  - BaseNodeGuid: 3917eaa2-4617-495d-b599-b104bf6adb96
+    TargetNodeGuid: 35b35094-ee61-4935-82fe-151fc15d31f2
+    OutputPortIndex: 1
+  - BaseNodeGuid: 3917eaa2-4617-495d-b599-b104bf6adb96
+    TargetNodeGuid: a3e76f22-4b08-41db-b1d6-21b1a02e4105
+    OutputPortIndex: 2
+  - BaseNodeGuid: 65d4ed1e-c54a-4619-a8e8-b7471d47b76b
+    TargetNodeGuid: 20986481-81e1-42d0-8a86-8368928f6a49
+    OutputPortIndex: 0
+  - BaseNodeGuid: 35b35094-ee61-4935-82fe-151fc15d31f2
+    TargetNodeGuid: 20986481-81e1-42d0-8a86-8368928f6a49
+    OutputPortIndex: 0
+  - BaseNodeGuid: a3e76f22-4b08-41db-b1d6-21b1a02e4105
+    TargetNodeGuid: 20986481-81e1-42d0-8a86-8368928f6a49
+    OutputPortIndex: 0
+--- !u!114 &1439780025901403766
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: c622fd70-de94-496d-9c24-690950ccdc43
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: c622fd70-de94-496d-9c24-690950ccdc43
+  Position:
+    serializedVersion: 2
+    x: 1740
+    y: 732
+    width: 340
+    height: 184
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 4_4_1
+  StartEventGuid: 
+  Events:
+  - Guid: a37d10e8-5226-49d8-988a-ad9ad0177858
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 4_4_1
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "'A\uAC00 \uAEBC\uC838 \uC788\uC744 \uB54C'\uB97C \uACE8\uB790\uC5B4. A\uAC00
+      \uAEBC\uC838 \uC788\uC5B4\uC57C \uC815\uC0C1\uC774\uC57C."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: smile
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &1525123099724430139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: a3aa72cb-5f15-48e8-b64d-66bfa69f7c09
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: a3aa72cb-5f15-48e8-b64d-66bfa69f7c09
+  Position:
+    serializedVersion: 2
+    x: 580
+    y: 244
+    width: 340
+    height: 184
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 2_2_1
+  StartEventGuid: 
+  Events:
+  - Guid: 5b0eaf63-a966-4bf2-b1b4-83414bcb7827
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 2_2_1
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "B\uB9CC \uCF30\uC5B4. \uB2E4\uC74C \uC120\uD0DD\uC9C0\uB294 <b>4\uAC1C</b>\uC57C.
+      'A\uAC00 \uCF1C\uC838 \uC788\uC744 \uB54C'\uB9CC \uC548 \uBCF4\uC5EC\uC57C
+      \uD574."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: mid
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &1694191809812515921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: a5e3ae2e-2c16-4d58-be57-6822d020afdc
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: a5e3ae2e-2c16-4d58-be57-6822d020afdc
+  Position:
+    serializedVersion: 2
+    x: 580
+    y: 488
+    width: 340
+    height: 184
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 2_3_1
+  StartEventGuid: 
+  Events:
+  - Guid: 890e9899-032a-402a-b687-bb43c70527d4
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 2_3_1
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "A\uC640 B\uB97C \uB458 \uB2E4 \uCF30\uC5B4. \uB2E4\uC74C \uC120\uD0DD\uC9C0\uB294
+      <b>4\uAC1C</b>\uC57C. 'A\uAC00 \uAEBC\uC838 \uC788\uC744 \uB54C'\uB9CC \uC548
+      \uBCF4\uC5EC\uC57C \uD574."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: mid
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &1846172634820032386
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: 4298a297-6462-48d5-998e-c5f04dc9d567
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: 4298a297-6462-48d5-998e-c5f04dc9d567
+  Position:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 340
+    height: 326
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 0
+  StartEventGuid: 
+  Events:
+  - Guid: 8ab6a603-2637-41aa-815d-e1598b1080e1
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 0
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "\uAE30\uB2A5 \uD14C\uC2A4\uD2B8\uB97C \uC2DC\uC791\uD560\uAC8C. \uC815\uC0C1\uC774\uB77C\uBA74
+      \uC5B4\uB5BB\uAC8C \uBCF4\uC5EC\uC57C \uD558\uB294\uC9C0 \uB0B4\uAC00 \uB9D0\uD574
+      \uC904 \uD14C\uB2C8 \uD654\uBA74\uACFC \uBE44\uAD50\uD574 \uBD10."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: smile
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  - Guid: a210f625-e024-44c0-81e5-a3513831c1ec
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 1
+    RuntimeNodeId: 1
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "\uBA3C\uC800 \uCF24 \uD50C\uB798\uADF8\uB97C \uACE8\uB77C \uC918. \uACE0\uB974\uC9C0
+      \uC54A\uC740 \uD50C\uB798\uADF8\uB294 \uAEBC\uC838."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: mid
+      SlotIndex: 0
+      Layer: 0
+    Choices:
+    - ButtonText: "A\uB9CC \uCF1C\uAE30"
+      TargetNodeId: 
+      SetFlags:
+      - test_flag_a
+      ClearFlags:
+      - test_flag_b
+      VarChanges: []
+      Condition: 
+    - ButtonText: "B\uB9CC \uCF1C\uAE30"
+      TargetNodeId: 
+      SetFlags:
+      - test_flag_b
+      ClearFlags:
+      - test_flag_a
+      VarChanges: []
+      Condition: 
+    - ButtonText: "\uB458 \uB2E4 \uCF1C\uAE30"
+      TargetNodeId: 
+      SetFlags:
+      - test_flag_a
+      - test_flag_b
+      ClearFlags: []
+      VarChanges: []
+      Condition: 
+    - ButtonText: "\uB458 \uB2E4 \uB044\uAE30"
+      TargetNodeId: 
+      SetFlags: []
+      ClearFlags:
+      - test_flag_a
+      - test_flag_b
+      VarChanges: []
+      Condition: 
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - "A\uB9CC \uCF1C\uAE30"
+  - "B\uB9CC \uCF1C\uAE30"
+  - "\uB458 \uB2E4 \uCF1C\uAE30"
+  - "\uB458 \uB2E4 \uB044\uAE30"
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &2519059617056421199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: 93f93eba-5775-4e85-90c8-491ae28e8688
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: 93f93eba-5775-4e85-90c8-491ae28e8688
+  Position:
+    serializedVersion: 2
+    x: 1740
+    y: 488
+    width: 340
+    height: 184
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 4_3_1
+  StartEventGuid: 
+  Events:
+  - Guid: a6ed1597-3b82-4ffd-b245-0c53492553b5
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 4_3_1
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "'A \uB610\uB294 B\uAC00 \uCF1C\uC838 \uC788\uC744 \uB54C'\uB97C \uACE8\uB790\uC5B4.
+      \uD558\uB098\uB77C\uB3C4 \uCF1C\uC838 \uC788\uC5B4\uC57C \uC815\uC0C1\uC774\uC57C."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: smile
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &3113175583233584251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: 65d4ed1e-c54a-4619-a8e8-b7471d47b76b
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: 65d4ed1e-c54a-4619-a8e8-b7471d47b76b
+  Position:
+    serializedVersion: 2
+    x: 2900
+    y: 0
+    width: 340
+    height: 184
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 6_1_1
+  StartEventGuid: 
+  Events:
+  - Guid: 8a28e2f5-1bb6-4085-88f6-b530aee08990
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 6_1_1
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "<b>A\uC640 B \uBAA8\uB450</b> \uAC08\uB798\uC57C. \uB458 \uB2E4 \uCF30\uC744
+      \uB54C\uB9CC \uC5EC\uAE30\uB85C \uC640\uC57C \uD574."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: smile
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &4026469683546099346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: 31facfe1-2488-4b2a-b1a6-c381a1ed9752
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: 31facfe1-2488-4b2a-b1a6-c381a1ed9752
+  Position:
+    serializedVersion: 2
+    x: 1740
+    y: 976
+    width: 340
+    height: 184
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 4_5_1
+  StartEventGuid: 
+  Events:
+  - Guid: ca537a9c-5836-4cb1-a246-e5ef84dd6d52
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 4_5_1
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "'\uD56D\uC0C1 \uD45C\uC2DC 2'\uB97C \uACE8\uB790\uC5B4."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: smile
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &4492003274829054493
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: 37a4eac9-9c70-4b7b-aa8d-bcc60c64e7dc
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: 37a4eac9-9c70-4b7b-aa8d-bcc60c64e7dc
+  Position:
+    serializedVersion: 2
+    x: 1160
+    y: 0
+    width: 340
+    height: 280
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 3
+  StartEventGuid: 
+  Events:
+  - Guid: 0b3bdf6a-98d0-47f8-9574-d6477d47f217
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 1
+    RuntimeNodeId: 3
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "\uCD94\uAC00 \uC120\uD0DD\uC9C0 \uD14C\uC2A4\uD2B8\uC57C. \uAC1C\uC218\uB97C
+      \uD655\uC778\uD558\uACE0 \uC544\uBB34\uAC70\uB098 \uACE8\uB77C \uC918."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: mid
+      SlotIndex: 0
+      Layer: 0
+    Choices:
+    - ButtonText: "\uD56D\uC0C1 \uD45C\uC2DC 1"
+      TargetNodeId: 
+      SetFlags: []
+      ClearFlags: []
+      VarChanges: []
+      Condition: 
+    - ButtonText: "A\uAC00 \uCF1C\uC838 \uC788\uC744 \uB54C"
+      TargetNodeId: 
+      SetFlags: []
+      ClearFlags: []
+      VarChanges: []
+      Condition: test_flag_a == true
+    - ButtonText: "A \uB610\uB294 B\uAC00 \uCF1C\uC838 \uC788\uC744 \uB54C"
+      TargetNodeId: 
+      SetFlags: []
+      ClearFlags: []
+      VarChanges: []
+      Condition: test_flag_a|test_flag_b == true
+    - ButtonText: "A\uAC00 \uAEBC\uC838 \uC788\uC744 \uB54C"
+      TargetNodeId: 
+      SetFlags: []
+      ClearFlags: []
+      VarChanges: []
+      Condition: test_flag_a == false
+    - ButtonText: "\uD56D\uC0C1 \uD45C\uC2DC 2"
+      TargetNodeId: 
+      SetFlags: []
+      ClearFlags: []
+      VarChanges: []
+      Condition: 
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - "\uD56D\uC0C1 \uD45C\uC2DC 1"
+  - "A\uAC00 \uCF1C\uC838 \uC788\uC744 \uB54C"
+  - "A \uB610\uB294 B\uAC00 \uCF1C\uC838 \uC788\uC744 \uB54C"
+  - "A\uAC00 \uAEBC\uC838 \uC788\uC744 \uB54C"
+  - "\uD56D\uC0C1 \uD45C\uC2DC 2"
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &5068146565796596780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: 35b35094-ee61-4935-82fe-151fc15d31f2
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: 35b35094-ee61-4935-82fe-151fc15d31f2
+  Position:
+    serializedVersion: 2
+    x: 2900
+    y: 244
+    width: 340
+    height: 184
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 6_2_1
+  StartEventGuid: 
+  Events:
+  - Guid: f890b7be-1b9b-4305-8922-0ce049b1d788
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 6_2_1
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "<b>A \uB610\uB294 B</b> \uAC08\uB798\uC57C. \uD558\uB098\uB9CC \uCF30\uC744
+      \uB54C \uC5EC\uAE30\uB85C \uC640\uC57C \uD574."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: smile
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
+--- !u!114 &9105657172399860601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4c69d97146a2a43ac9e4cc8846b42c, type: 3}
+  m_Name: a3e76f22-4b08-41db-b1d6-21b1a02e4105
+  m_EditorClassIdentifier: Assembly-CSharp::NarrativeFlow.EpisodeNodeSO
+  Guid: a3e76f22-4b08-41db-b1d6-21b1a02e4105
+  Position:
+    serializedVersion: 2
+    x: 2900
+    y: 488
+    width: 340
+    height: 184
+  CustomFields:
+  - FieldName: Title
+    FieldValue: 6_3_1
+  StartEventGuid: 
+  Events:
+  - Guid: 1094884c-c2e1-47d9-bcf1-9fe30aff6b86
+    Position: {x: 0, y: 0}
+    NextEventGuids: []
+    Type: 0
+    RuntimeNodeId: 6_3_1
+    SpeakerKey: f54
+    OverrideSpeakerName: 
+    Text: "<b>\uAE30\uBCF8</b> \uAC08\uB798\uC57C. \uB458 \uB2E4 \uAED0\uC744 \uB54C\uB9CC
+      \uC5EC\uAE30\uB85C \uC640\uC57C \uD574."
+    CharacterAppearances:
+    - CharacterKey: f54
+      ExpressionKey: smile
+      SlotIndex: 0
+      Layer: 0
+    Choices: []
+    BgmCommand: 0
+    BgmClipName: 
+    SfxCommand: 0
+    SfxClipName: 
+    CraftingOrderTicket: {fileID: 0}
+    CraftingTicketKey: 
+    CraftingOrderType: 6
+    CraftingOrderTarget: 
+    CraftingPaymentEnabled: 1
+    CraftingPaymentCurrency: 0
+    CraftingPaymentMultiplier: 1
+    CraftingOutcomes: []
+    ExitBranchName: 
+  OutgoingBranches:
+  - Next
+  RouterNodeId: 
+  ShowAllEvents: 0
