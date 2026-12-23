@@ -120,10 +120,8 @@ public class GameModeManager : SceneSingleton<GameModeManager>
         // 술 선택 공간은 항상 보이고 제조 중에만 조작을 받는다(도구 공간은 바텐딩 세션 유무로 스스로 판단).
         ingredientSelection?.SetCraftingAvailable(mode == GameMode.CraftingMode);
 
-        if (!isEpisode)
-        {
-            recipeBook?.Open();
-        }
+        // 도감은 플레이어가 필요할 때만 직접 편다. 펴 둔 채 모드가 바뀌면 새 화면을 가리므로 항상 접고 시작한다.
+        recipeBook?.Close();
     }
 
     // 인스펙터 연결이 비어 있어도 동작하도록 씬에서 한 번 찾아 캐시한다.
