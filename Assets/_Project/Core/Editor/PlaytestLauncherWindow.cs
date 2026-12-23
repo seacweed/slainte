@@ -397,6 +397,11 @@ internal static class PlaytestLaunchCoordinator
         if (!SessionState.GetBool(ActiveKey, false) || !EditorApplication.isPlaying)
             return;
 
+        // 제한 시간은 런타임이 준비되지 않을 때의 안전장치다. 요청을 실행한 뒤(stage 2)에도 재면
+        // 정상 진행 중인 플레이테스트가 강제로 종료된다.
+        if (SessionState.GetInt(StageKey, 0) != 0)
+            return;
+
         if (waitStartedAt <= 0d)
             waitStartedAt = EditorApplication.timeSinceStartup;
         if (EditorApplication.timeSinceStartup - waitStartedAt > LaunchTimeoutSeconds)
@@ -411,8 +416,7 @@ internal static class PlaytestLaunchCoordinator
             if (request == null)
                 throw new InvalidOperationException("The queued playtest request is missing.");
 
-            if (SessionState.GetInt(StageKey, 0) == 0)
-                DispatchInitialRequest(request);
+            DispatchInitialRequest(request);
         }
         catch (Exception exception)
         {
