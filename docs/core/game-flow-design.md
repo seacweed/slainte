@@ -9,7 +9,8 @@ MainMenu → [Day 1] Business → Settlement → Rest → [Day+1] Business → S
 
 ## 하루 영업 = 손님 슬롯 N개
 
-- 하루에 손님이 정확히 `BusinessOrderFlowSettings.customersPerDay`(기본 5)명 등장합니다. 제한시간은 없습니다.
+- 하루에 손님이 정확히 `BusinessOrderFlowSettings.GetCustomerCount(day)`명 등장합니다. 기본은 `customersPerDay`(5)이고, `dailyCustomerCounts`(날짜별 손님 수)에 적은 날만 그 값을 씁니다. 날짜는 챕터와 관계없이 게임 전체 일차(`GameProgress.CurrentDay`)입니다. 제한시간은 없습니다.
+- 손님 수를 줄이면 그 수보다 뒤 슬롯에 배정된 에피소드는 등장하지 않습니다. `슬롯 기반 영업 검증`과 그래프의 일정 안내가 이를 알려줍니다.
 - 각 슬롯은 순서대로(1 → N) 처리됩니다. 슬롯 하나 = 랜덤 손님 주문 하나 **또는** 인카운터 에피소드 하나.
 - 슬롯 처리 규칙 (`BusinessShiftController` + `DayScheduleResolver`):
   1. 그 (챕터, day, slot)에 배정된 에피소드 후보를 `slotPriority`가 큰 순서로 확인
@@ -27,7 +28,7 @@ MainMenu → [Day 1] Business → Settlement → Rest → [Day+1] Business → S
 | 필드 (`EpisodeData`) | CSV `#META` 열 | 의미 |
 |---|---|---|
 | `scheduledDay` | `day` | 등장 날짜(1부터). 0/빈칸이면 일정 미배정 → 영업에서 자동 등장하지 않음 |
-| `scheduledSlot` | `slot` | 그 날의 손님 슬롯 번호(1부터) |
+| `scheduledSlot` | `slot` | 그 날의 손님 슬롯 번호(1~그날 손님 수) |
 | `slotPriority` | `priority` | 같은 슬롯 후보 간 우선순위(큰 값 먼저, 같으면 episodeId 순) |
 | `triggerCondition` | `#TRIGGER` | 등장 조건(AND). 슬롯 차례에 판정 |
 | `chapterId` | `chapterId` | 소속 챕터. 현재 챕터와 같거나, 둘 중 하나가 비어 있으면 후보가 됨 |

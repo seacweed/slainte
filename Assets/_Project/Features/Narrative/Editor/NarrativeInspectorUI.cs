@@ -304,10 +304,10 @@ namespace NarrativeFlow.Editor
                 return "일정 미배정 — 영업에 자동으로 등장하지 않습니다.";
 
             var settings = Slainte.Business.BusinessOrderFlowSettings.LoadDefault();
-            int slots = settings != null ? settings.customersPerDay : 5;
+            int slots = settings != null ? settings.GetCustomerCount(graph.ScheduledDay) : 5;
             string info = $"Day {graph.ScheduledDay}의 {graph.ScheduledSlot}번 손님 슬롯";
             if (graph.ScheduledSlot > slots)
-                info += $"\n⚠ 하루 손님 수({slots})를 넘는 슬롯이라 등장하지 않습니다.";
+                info += $"\n⚠ {graph.ScheduledDay}일차 손님 수({slots}명)를 넘는 슬롯이라 등장하지 않습니다.";
 
             var others = Resources.LoadAll<EpisodeData>(Slainte.Content.ProjectResourcePaths.NarrativeEpisodes)
                 .Where(e => e != null

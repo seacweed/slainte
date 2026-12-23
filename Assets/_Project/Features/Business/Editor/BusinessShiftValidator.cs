@@ -277,6 +277,7 @@ namespace Slainte.EditorTools
             Require(settings != null, "영업 설정 에셋이 없습니다.");
             Require(settings.customersPerDay >= 1,
                 $"하루 손님 수가 1 미만입니다: {settings.customersPerDay}");
+            ValidateDailyCustomerCounts(settings);
             Require(settings.customerVisitDatabase != null, "영업 설정에 손님 데이터베이스가 연결되지 않았습니다.");
             Require(settings.customerVisitDatabase.visits != null
                     && settings.customerVisitDatabase.visits.Count > 0,
@@ -299,6 +300,34 @@ namespace Slainte.EditorTools
                 "BusinessScene에 EpisodeRunner가 없습니다.");
             Require(UnityEngine.Object.FindFirstObjectByType<GameModeManager>() != null,
                 "BusinessScene에 GameModeManager가 없습니다.");
+        }
+
+        // 날짜별 손님 수 목록의 입력 실수와, 손님 수를 줄여 등장할 수 없게 된 에피소드를 찾는다.
+        private static void ValidateDailyCustomerCounts(BusinessOrderFlowSettings settings)
+        {
+            HashSet<int> days = new();
+            foreach (DailyCustomerCount entry in settings.dailyCustomerCounts)
+            {
+                Require(entry != null && entry.IsValid,
+                    $"날짜별 손님 수에 일차나 손님 수가 1 미만인 줄이 있습니다: {entry?.day}일차 {entry?.customerCount}명");
+                Require(days.Add(entry.day),
+                    $"날짜별 손님 수에 같은 날이 두 번 있습니다: {entry.day}일차");
+            }
+
+            List<string> unreachable = new();
+            foreach (EpisodeData episode in Resources.LoadAll<EpisodeData>(
+                ProjectResourcePaths.NarrativeEpisodes))
+            {
+                if (episode == null || !episode.IsScheduled)
+                    continue;
+
+                int customerCount = settings.GetCustomerCount(episode.scheduledDay);
+                if (episode.scheduledSlot > customerCount)
+                    unreachable.Add($"{episode.episodeId}({episode.scheduledDay}일차 {episode.scheduledSlot}번 슬롯, 손님 {customerCount}명)");
+            }
+            Require(unreachable.Count == 0,
+                "그날 손님 수보다 뒤 슬롯에 배정돼 등장하지 않는 에피소드가 있습니다: "
+                + string.Join(", ", unreachable));
         }
 
         private static void ValidatePlannerRules()

@@ -5,10 +5,10 @@
 통합 주문 흐름은 `Assets/_Project/Features/Business/Runtime/Flow/`에 구현되어 있습니다.
 
 - `BusinessFlowBootstrap`는 씬 안의 의존성을 연결하고, 진행 중인 에피소드가 없으면 영업을 시작합니다. 영업 컨트롤러에는 일정 소스로 `EpisodeManager`를 주입합니다.
-- `BusinessShiftController`는 하루 손님 슬롯(`customersPerDay`, 기본 5)을 순서대로 처리하고 마지막 슬롯이 끝나면 정산으로 넘어갑니다. 제한시간은 없습니다.
+- `BusinessShiftController`는 그날의 손님 슬롯(기본 `customersPerDay` 5, 날짜별 예외는 `dailyCustomerCounts`)을 순서대로 처리하고 마지막 슬롯이 끝나면 정산으로 넘어갑니다. 제한시간은 없습니다.
 - `BusinessOrderSessionController`는 주문 제시, 자동 제조 진입, 판정, 반응 대사, 보상, 정리, 완료 처리를 담당합니다.
 - `BusinessOrderSessionUI`는 조작 없는 상태·결과 문구만 표시하며 주문 행동 버튼을 만들지 않습니다. 상태 패널은 표시할 문구가 없으면 자동으로 숨겨집니다.
-- `BusinessOrderFlowSettings`에는 하루 손님 수, 손님 풀, Good·Mid·Bad 판정 기준, 보상(돈·명성), 기본 반응 대사가 있습니다.
+- `BusinessOrderFlowSettings`에는 하루 손님 수와 날짜별 손님 수, 손님 풀, Good·Mid·Bad 판정 기준, 보상(돈·명성), 기본 반응 대사가 있습니다.
 - `BusinessBartendingBootstrap`는 도구만 놓인 상태로 시작합니다. `LiquorBottleSlotUI`를 왼쪽 클릭하면 같은 ID의 `ItemDef`를 찾아 가장 오른쪽의 빈 테이블 슬롯부터 술병을 배치합니다.
 - 씬의 `TableSlots`는 숨겨진 배치 틀입니다. 제조 중에만 화면상 테이블 영역에 맞춘 임시 배치와 월드 충돌 슬롯을 만들고, 제조가 끝나면 함께 제거합니다.
 - `GlassController`는 플레이어가 잔을 끌어 전방 기준선을 넘겼을 때만 제출을 요청합니다. 주문 대사가 끝나면 바로 제조로 진입하며 거절, 포기, 버리기, 제출 버튼은 제공하지 않습니다.

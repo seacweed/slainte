@@ -114,6 +114,8 @@ namespace Slainte.Business
             runtimeSettings.hideFlags = HideFlags.DontSave;
             runtimeSettings.autoStart = false;
             runtimeSettings.customersPerDay = Mathf.Max(1, customersPerDay);
+            // 부하 테스트는 이 컴포넌트에 적은 손님 수로만 돌려야 하므로 실제 게임의 날짜별 값을 비운다.
+            runtimeSettings.dailyCustomerCounts = new List<DailyCustomerCount>();
 
             runtimeDatabase = ScriptableObject.CreateInstance<CustomerVisitDatabase>();
             runtimeDatabase.name = "CustomerVisitDatabase_StressRuntime";

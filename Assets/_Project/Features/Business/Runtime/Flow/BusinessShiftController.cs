@@ -14,7 +14,7 @@ namespace Slainte.Business
         Completed
     }
 
-    // 하루 영업(Shift) 한 번의 상태 머신. 손님 슬롯 1..N(설정의 customersPerDay)을 순서대로 하나씩
+    // 하루 영업(Shift) 한 번의 상태 머신. 손님 슬롯 1..N(설정의 그날 손님 수)을 순서대로 하나씩
     // 처리한다. 각 슬롯은 일정(IDayScheduleSource)에 배정된 에피소드 중 등장 조건을 만족하는 하나로,
     // 없으면 가중치 랜덤 손님으로 채운다. 주문·인카운터가 끝나면 다음 프레임의 Update가 다음 슬롯으로
     // 넘어가고, 마지막 슬롯이 끝나면 ShiftCompleted로 정산을 요청한다.
@@ -146,7 +146,7 @@ namespace Slainte.Business
 
             int day = progress != null ? progress.CurrentDay : 0;
             random = new System.Random(unchecked(Environment.TickCount ^ day * 397 ^ GetInstanceID()));
-            slotsPerDay = Mathf.Max(1, settings.customersPerDay);
+            slotsPerDay = settings.GetCustomerCount(day);
             forcedFirstSlotEpisode = EpisodeManager.Instance?.ConsumeQueuedDebugEncounter();
             shiftActive = true;
             SetState(BusinessShiftState.Running);

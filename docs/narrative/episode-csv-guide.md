@@ -84,7 +84,7 @@
 | `firstNodeId` | 대화가 시작될 첫 번째 노드 ID | `0` |
 | `chapterId` | 소속 챕터 ID (`ChapterData.chapterId`와 매칭). 비우면 모든 챕터에서 후보가 됨 | `Sector0` |
 | `day` | 등장하는 날짜(1부터). **비우면 영업에 자동으로 등장하지 않습니다** | `5` |
-| `slot` | 그 날의 손님 슬롯 번호(1~하루 손님 수, 기본 1~5) | `3` |
+| `slot` | 그 날의 손님 슬롯 번호(1~그날 손님 수, 기본 1~5) | `3` |
 | `priority` | 같은 `day`/`slot`에 후보가 여럿일 때 우선순위. **큰 값부터** 등장 조건을 확인. 비우면 0 | `10` |
 
 ```csv
@@ -417,7 +417,7 @@ nodeId,conditionType,conditionValue,nextNodeId
 
 별도 등록 단계는 없습니다. `#META`의 `day`/`slot`을 채워 임포트하면 그 날의 그 슬롯에 자동으로 배정됩니다(`EpisodeManager`가 시작 시 전체 에피소드를 일정표로 색인).
 
-- 하루 손님 수는 `Assets/Resources/Business/BusinessOrderFlowSettings.asset`의 **하루 손님 수**(`customersPerDay`, 기본 5)입니다. `slot`은 이 범위 안이어야 합니다.
+- 하루 손님 수는 `Assets/Resources/Business/BusinessOrderFlowSettings.asset`의 **하루 손님 수**(`customersPerDay`, 기본 5)입니다. 같은 에셋의 **날짜별 손님 수** 목록에 일차와 손님 수를 적으면 그 날만 달라집니다. `slot`은 그날 손님 수 안이어야 하며, 넘으면 그 에피소드는 등장하지 않습니다.
 - 특정 손님을 특정 날 꼭 등장시키고 싶을 때도 짧은 에피소드로 만들어 같은 방식으로 배정합니다.
 - 챕터의 마지막 날은 `ChapterData`의 `lastDay`로 정합니다. 그 날 정산이 끝나면 엔딩 컷씬이 재생됩니다.
 

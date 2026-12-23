@@ -1,8 +1,23 @@
+using System;
+using System.Collections.Generic;
 using Slainte.Content;
 using UnityEngine;
 
 namespace Slainte.Business
 {
+    // 특정 날짜만 하루 손님 수를 다르게 정하는 예외 한 줄.
+    [Serializable]
+    public sealed class DailyCustomerCount
+    {
+        [InspectorName("일차")]
+        [Min(1)] public int day = 1;
+        [InspectorName("손님 수")]
+        [Min(1)] public int customerCount = 5;
+
+        // 인스펙터에서 막 추가해 아직 채우지 않은 줄(0)은 없는 것으로 본다.
+        public bool IsValid => day >= 1 && customerCount >= 1;
+    }
+
     [CreateAssetMenu(menuName = "Slainte/Business/Order Flow Settings", fileName = "BusinessOrderFlowSettings")]
     public sealed class BusinessOrderFlowSettings : ScriptableObject
     {
@@ -13,6 +28,10 @@ namespace Slainte.Business
         [InspectorName("하루 손님 수")]
         [Tooltip("하루 영업의 손님 슬롯 수입니다. 각 슬롯은 배정된 에피소드 또는 랜덤 손님으로 채워집니다.")]
         [Min(1)] public int customersPerDay = 5;
+        [InspectorName("날짜별 손님 수")]
+        [Tooltip("여기에 적은 날만 손님 수가 달라집니다. 적지 않은 날은 위의 하루 손님 수를 씁니다. "
+            + "그날 에피소드가 배정된 슬롯보다 손님 수가 적으면 그 에피소드는 등장하지 않습니다.")]
+        public List<DailyCustomerCount> dailyCustomerCounts = new();
 
         [Header("손님 풀")]
         [InspectorName("손님 방문 데이터베이스")]
@@ -66,6 +85,22 @@ namespace Slainte.Business
         public static BusinessOrderFlowSettings LoadDefault()
         {
             return Resources.Load<BusinessOrderFlowSettings>(ResourcePath);
+        }
+
+        // 그날의 손님 슬롯 수. 영업 진행과 에디터 안내가 모두 이 값을 써야 서로 어긋나지 않는다.
+        public int GetCustomerCount(int day)
+        {
+            if (dailyCustomerCounts != null)
+            {
+                for (int i = 0; i < dailyCustomerCounts.Count; i++)
+                {
+                    DailyCustomerCount entry = dailyCustomerCounts[i];
+                    if (entry != null && entry.IsValid && entry.day == day)
+                        return entry.customerCount;
+                }
+            }
+
+            return Mathf.Max(1, customersPerDay);
         }
 
         public bool IsDeliveryUnlocked(GameProgress progress)

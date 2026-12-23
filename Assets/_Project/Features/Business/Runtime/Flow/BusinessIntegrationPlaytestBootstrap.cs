@@ -215,6 +215,8 @@ namespace Slainte.Business
             runtimeSettings.name = "BusinessOrderFlowSettings_IntegrationPlaytest";
             runtimeSettings.hideFlags = HideFlags.DontSave;
             runtimeSettings.autoStart = false;
+            // 시나리오는 정해진 슬롯 수를 전제하므로 날짜별 값을 비우고, 실제 일정 시나리오에서만 되살린다.
+            runtimeSettings.dailyCustomerCounts = new List<DailyCustomerCount>();
 
             runtimeDatabase = ScriptableObject.CreateInstance<CustomerVisitDatabase>();
             runtimeDatabase.name = "CustomerVisitDatabase_IntegrationPlaytest";
@@ -303,6 +305,7 @@ namespace Slainte.Business
 
             progress.SetCurrentDay(productionDay);
             runtimeSettings.customersPerDay = productionSettings.customersPerDay;
+            runtimeSettings.dailyCustomerCounts = productionSettings.dailyCustomerCounts;
             runtimeSettings.customerVisitDatabase = productionSettings.customerVisitDatabase;
             status = $"Production schedule loaded; current progress copied to Day {productionDay}.";
             return true;
