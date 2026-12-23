@@ -837,10 +837,10 @@ MonoBehaviour:
   Guid: 4298a297-6462-48d5-998e-c5f04dc9d567
   Position:
     serializedVersion: 2
-    x: 0
+    x: 2
     y: 0
     width: 340
-    height: 326
+    height: 408
   CustomFields:
   - FieldName: Title
     FieldValue: 0

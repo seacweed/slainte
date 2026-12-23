@@ -37,6 +37,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 1
     BgmClipName: Ep_main_0
@@ -63,6 +64,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -89,6 +91,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -117,6 +120,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: laugh
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -145,6 +149,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -173,6 +178,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -201,6 +207,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: serious
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -227,6 +234,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -255,6 +263,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices:
     - ButtonText: "\uB0B4\uAC00 \uB9CC\uB4E0 \uC220\uC774 \uC544\uBC84\uC9C0\uC758
         \uB9DB\uACFC \uB2E4\uB974\uBA74 \uC190\uB2D8\uB4E4\uC774 \uC2E4\uB9DD\uD558\uACA0\uC9C0."
@@ -262,6 +271,7 @@ MonoBehaviour:
       SetFlags: []
       ClearFlags: []
       VarChanges: []
+      Condition: 
     - ButtonText: "\uADF8\uB798\uB3C4 \uB3C4\uB9DD\uCE60 \uC218\uB294 \uC5C6\uC5B4.
         \uC774 \uD38D\uC740 \uC544\uBC84\uC9C0\uAC00 \uB0B4\uAC8C \uB0A8\uACA8\uC8FC\uC2E0
         \uC804\uBD80\uB2C8\uAE4C."
@@ -269,6 +279,7 @@ MonoBehaviour:
       SetFlags: []
       ClearFlags: []
       VarChanges: []
+      Condition: 
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
@@ -325,9 +336,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -356,9 +369,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -386,9 +401,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -416,9 +433,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: good
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -474,6 +493,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -501,6 +521,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -528,6 +549,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -554,6 +576,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -608,6 +631,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -635,6 +659,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -661,6 +686,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -687,6 +713,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -742,6 +769,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -771,6 +799,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -825,9 +854,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -887,9 +918,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: good
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -917,9 +950,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -947,9 +982,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: good
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1005,9 +1042,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1036,9 +1075,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1081,6 +1122,7 @@ MonoBehaviour:
     minMoney: 0
     requiredFlags: []
     blockedFlags: []
+    anyFlagGroups: []
     prerequisiteEpisodeIds: []
     requiredVars: []
     requiredCustomerAppearances: []
@@ -1228,6 +1270,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1255,6 +1298,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1281,6 +1325,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1307,6 +1352,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1361,9 +1407,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1391,9 +1439,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1421,9 +1471,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1451,9 +1503,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: good
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1508,6 +1562,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1534,9 +1589,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1564,9 +1621,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1594,9 +1653,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1624,9 +1685,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1654,9 +1717,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1685,9 +1750,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: good
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1716,9 +1783,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: laugh
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: good
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1745,9 +1814,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: good
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1775,9 +1846,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: good
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1805,9 +1878,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1834,9 +1909,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1864,9 +1941,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1884,7 +1963,7 @@ MonoBehaviour:
   OutgoingBranches:
   - Next
   RouterNodeId: 
-  ShowAllEvents: 0
+  ShowAllEvents: 1
 --- !u!114 &3542746201041127926
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1921,9 +2000,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1952,9 +2033,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1982,9 +2065,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2012,9 +2097,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: good
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2069,6 +2156,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2124,6 +2212,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2203,6 +2292,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2231,6 +2321,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2285,9 +2376,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2315,9 +2408,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2344,9 +2439,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2375,9 +2472,11 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: eric
       ExpressionKey: good
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2404,6 +2503,7 @@ MonoBehaviour:
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2431,6 +2531,7 @@ MonoBehaviour:
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2458,6 +2559,7 @@ MonoBehaviour:
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2484,6 +2586,7 @@ MonoBehaviour:
     - CharacterKey: eric
       ExpressionKey: good
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2511,6 +2614,7 @@ MonoBehaviour:
     - CharacterKey: eric
       ExpressionKey: good
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2538,6 +2642,7 @@ MonoBehaviour:
     - CharacterKey: eric
       ExpressionKey: mid
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2555,7 +2660,7 @@ MonoBehaviour:
   OutgoingBranches:
   - Next
   RouterNodeId: 
-  ShowAllEvents: 0
+  ShowAllEvents: 1
 --- !u!114 &6950250752481943942
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2592,6 +2697,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2618,6 +2724,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2644,6 +2751,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2670,6 +2778,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: smile
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2724,6 +2833,7 @@ MonoBehaviour:
     - CharacterKey: F54
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
