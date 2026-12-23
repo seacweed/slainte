@@ -400,6 +400,8 @@ namespace NarrativeFlow.Editor
                     if (kind == BlockTerminalKind.Choice)
                         errors.Add($"선택지 '{labels[i]}'가 연결되지 않았습니다");
                 }
+                if (kind == BlockTerminalKind.Choice)
+                    ValidateChoiceConditions(NarrativeBlockModel.GetTerminalEvent(ep).Choices, errors, knownEpisodeIds);
                 return;
             }
 
@@ -429,6 +431,25 @@ namespace NarrativeFlow.Editor
                     errors.Add($"알 수 없는 에피소드 분기: {parsed.Name}");
                 }
             }
+        }
+
+        private static void ValidateChoiceConditions(
+            List<ChoiceOptionData> choices,
+            List<string> errors,
+            HashSet<string> knownEpisodeIds)
+        {
+            bool allConditional = choices.Count > 0;
+            foreach (ChoiceOptionData choice in choices)
+            {
+                BranchLabel parsed = BranchLabel.Parse(choice.Condition);
+                allConditional &= parsed.Kind != BranchLabelKind.Next;
+                if (parsed.Kind == BranchLabelKind.Invalid)
+                    errors.Add($"선택지 '{choice.ButtonText}': {parsed.Error}");
+                else if (parsed.Kind == BranchLabelKind.Episode && !knownEpisodeIds.Contains(parsed.Name))
+                    errors.Add($"선택지 '{choice.ButtonText}': 알 수 없는 에피소드 {parsed.Name}");
+            }
+            if (allConditional)
+                errors.Add("모든 선택지에 조건이 있습니다 — 아무 조건도 맞지 않으면 에피소드가 끝납니다");
         }
 
         private static void ValidateTrigger(

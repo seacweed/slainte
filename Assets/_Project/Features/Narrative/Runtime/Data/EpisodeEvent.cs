@@ -98,6 +98,7 @@ namespace NarrativeFlow
         public string CharacterKey;
         public string ExpressionKey;
         public int SlotIndex = -1;
+        public int Layer; // CharacterSlotEntry.layer — 클수록 앞
     }
 
     [Serializable]
@@ -108,6 +109,7 @@ namespace NarrativeFlow
         public List<string> SetFlags = new();
         public List<string> ClearFlags = new();
         public List<VarChangeData> VarChanges = new();
+        public string Condition; // 추가 선택지의 표시 조건. 분기 포트 라벨과 같은 문법(BranchLabel), 비우면 항상 표시
     }
 
     [Serializable]

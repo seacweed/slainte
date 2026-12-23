@@ -37,9 +37,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -66,9 +68,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -123,6 +127,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -150,6 +155,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: disappoint
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -178,6 +184,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -205,6 +212,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     Choices:
     - ButtonText: "\uAC71\uC815\uB9C8, \uB54C\uAC00 \uB418\uBA74 \uB108\uB3C4 \uC900\uBE44\uAC00
         \uB420 \uAC70\uC57C."
@@ -212,12 +220,14 @@ MonoBehaviour:
       SetFlags: []
       ClearFlags: []
       VarChanges: []
+      Condition: 
     - ButtonText: "\uAC71\uC815\uB9C8, \uB54C\uAC00 \uB418\uBA74 \uB108\uB3C4 \uB108\uB9CC\uC758
         \uAE38\uC744 \uCC3E\uAC8C \uB420 \uAC70\uC57C."
       TargetNodeId: 
       SetFlags: []
       ClearFlags: []
       VarChanges: []
+      Condition: 
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
@@ -253,10 +263,10 @@ MonoBehaviour:
   Guid: 6d3708a8-a6ad-4982-af1b-c27e91cc7ebc
   Position:
     serializedVersion: 2
-    x: 3480
+    x: 3437
     y: 0
     width: 340
-    height: 514
+    height: 539
   CustomFields:
   - FieldName: Title
     FieldValue: 36
@@ -274,9 +284,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -303,9 +315,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -332,9 +346,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -362,9 +378,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -392,9 +410,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -421,9 +441,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -484,6 +506,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -510,6 +533,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -564,12 +588,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -596,12 +623,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -630,12 +660,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -663,12 +696,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: smile
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -695,12 +731,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: smile
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -727,12 +766,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -759,12 +801,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -792,12 +837,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -824,12 +872,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -856,12 +907,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -890,12 +944,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -924,12 +981,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -957,12 +1017,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -990,12 +1053,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1022,12 +1088,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1055,12 +1124,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1088,12 +1160,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1120,12 +1195,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1181,12 +1259,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1213,12 +1294,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1245,12 +1329,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1311,12 +1398,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: shame
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1343,12 +1433,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: shame
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1375,12 +1468,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: shame
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1408,12 +1504,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: shame
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1440,12 +1539,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: shame
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1473,12 +1575,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: laugh
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1533,6 +1638,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1559,9 +1665,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1588,9 +1696,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1617,9 +1727,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1646,9 +1758,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1675,9 +1789,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1704,9 +1820,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1733,9 +1851,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1762,9 +1882,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1792,9 +1914,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1822,9 +1946,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices:
     - ButtonText: "\uC6B0\uB9AC\uAC00 \uB3C4\uC640\uC904 \uC218 \uC788\uB294\uAC8C
         \uC788\uC744\uAE4C?"
@@ -1832,12 +1958,14 @@ MonoBehaviour:
       SetFlags: []
       ClearFlags: []
       VarChanges: []
+      Condition: 
     - ButtonText: "\uBB34\uC2A8 \uC77C\uC774 \uC788\uC5C8\uB294\uC9C0 \uB9D0\uD574\uC904
         \uC218 \uC788\uACA0\uB2C8?"
       TargetNodeId: 
       SetFlags: []
       ClearFlags: []
       VarChanges: []
+      Condition: 
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
@@ -1856,7 +1984,7 @@ MonoBehaviour:
   - "\uBB34\uC2A8 \uC77C\uC774 \uC788\uC5C8\uB294\uC9C0 \uB9D0\uD574\uC904 \uC218
     \uC788\uACA0\uB2C8?"
   RouterNodeId: 
-  ShowAllEvents: 0
+  ShowAllEvents: 1
 --- !u!114 &-6074769420490498135
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1893,12 +2021,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: shame
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1925,12 +2056,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1957,12 +2091,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -1989,12 +2126,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2021,12 +2161,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: shame
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2054,12 +2197,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2086,12 +2232,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2119,12 +2268,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2152,12 +2304,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: laugh
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2213,12 +2368,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: laugh
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2246,12 +2404,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2278,12 +2439,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2310,12 +2474,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2344,12 +2511,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2377,12 +2547,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2410,12 +2583,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2443,12 +2619,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2477,12 +2656,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2509,12 +2691,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2541,12 +2726,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2575,12 +2763,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2609,12 +2800,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2641,12 +2835,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: frust
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2674,12 +2871,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: frust
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2707,12 +2907,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2739,12 +2942,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2774,12 +2980,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2808,12 +3017,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2842,12 +3054,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2876,12 +3091,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2911,12 +3129,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2944,12 +3165,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -2978,12 +3202,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3013,12 +3240,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3046,12 +3276,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3079,12 +3312,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: angry
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3112,12 +3348,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3145,12 +3384,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3177,12 +3419,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3210,12 +3455,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3245,12 +3493,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3279,12 +3530,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3312,12 +3566,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3346,12 +3603,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3378,12 +3638,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3413,12 +3676,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3446,12 +3712,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3479,12 +3748,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: laugh
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3512,12 +3784,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: laugh
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3546,12 +3821,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3580,12 +3858,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3613,12 +3894,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3646,12 +3930,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3678,12 +3965,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3711,12 +4001,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3773,6 +4066,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3799,6 +4093,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3853,12 +4148,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3914,12 +4212,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -3947,12 +4248,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4008,6 +4312,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4034,6 +4339,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4088,6 +4394,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 1
     BgmClipName: Ep_main_0
@@ -4115,6 +4422,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4141,6 +4449,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4168,6 +4477,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4194,6 +4504,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4220,6 +4531,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4247,6 +4559,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4274,6 +4587,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4300,6 +4614,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4326,6 +4641,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4353,6 +4669,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4379,6 +4696,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: curious
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4406,6 +4724,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4432,6 +4751,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4458,6 +4778,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4485,6 +4806,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4511,6 +4833,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4537,6 +4860,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4598,12 +4922,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4630,12 +4957,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4664,12 +4994,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4697,12 +5030,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4730,12 +5066,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: angry
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4762,12 +5101,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: angry
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4795,12 +5137,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4828,12 +5173,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4861,12 +5209,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4893,12 +5244,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4925,12 +5279,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4958,12 +5315,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -4990,12 +5350,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5023,12 +5386,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5056,12 +5422,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5090,12 +5459,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5123,12 +5495,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5155,12 +5530,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5188,12 +5566,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5221,12 +5602,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5254,12 +5638,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5286,12 +5673,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5318,12 +5708,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5350,12 +5743,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: angry
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5384,12 +5780,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: angry
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5416,12 +5815,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5449,12 +5851,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5482,12 +5887,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5516,12 +5924,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5549,12 +5960,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5581,12 +5995,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5613,12 +6030,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5646,12 +6066,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5678,12 +6101,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: mid_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: smile
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5711,12 +6137,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: smile
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5744,12 +6173,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5778,12 +6210,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5811,12 +6246,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5844,12 +6282,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5877,12 +6318,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5912,12 +6356,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5945,12 +6392,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -5978,12 +6428,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6011,6 +6464,7 @@ MonoBehaviour:
     - CharacterKey: sally
       ExpressionKey: smile
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6065,12 +6519,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6097,12 +6554,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6131,12 +6591,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6164,12 +6627,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: smile
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6196,12 +6662,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: smile
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6228,12 +6697,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6260,12 +6732,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: closed
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6293,12 +6768,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6325,12 +6803,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6357,12 +6838,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6391,12 +6875,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6425,12 +6912,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6458,12 +6948,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6491,12 +6984,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6523,12 +7019,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6556,12 +7055,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6589,12 +7091,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6621,12 +7126,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6681,12 +7189,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6714,12 +7225,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6775,6 +7289,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6801,6 +7316,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: pout
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6855,12 +7371,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6887,12 +7406,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -6948,6 +7470,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7002,12 +7525,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7035,12 +7561,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7095,12 +7624,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7127,12 +7659,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7175,6 +7710,7 @@ MonoBehaviour:
     minMoney: 0
     requiredFlags: []
     blockedFlags: []
+    anyFlagGroups: []
     prerequisiteEpisodeIds:
     - TheLittles_2
     requiredVars: []
@@ -7435,9 +7971,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7466,9 +8004,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7497,9 +8037,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7528,9 +8070,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7558,9 +8102,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7579,7 +8125,7 @@ MonoBehaviour:
   - tl3_sally_true == true
   - Next
   RouterNodeId: 
-  ShowAllEvents: 0
+  ShowAllEvents: 1
 --- !u!114 &920800592085982756
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7617,9 +8163,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7646,9 +8194,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7677,9 +8227,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7734,12 +8286,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7767,12 +8322,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7828,6 +8386,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7882,9 +8441,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7941,12 +8502,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -7973,12 +8537,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8005,12 +8572,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8037,12 +8607,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8069,12 +8642,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: smile_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8103,6 +8679,7 @@ MonoBehaviour:
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8130,6 +8707,7 @@ MonoBehaviour:
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8156,6 +8734,7 @@ MonoBehaviour:
     - CharacterKey: f54
       ExpressionKey: serious
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8211,6 +8790,7 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: mid
       SlotIndex: 0
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8265,12 +8845,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8297,12 +8880,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8358,9 +8944,11 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: angry
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: sad_bruise
       SlotIndex: 1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8415,12 +9003,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: smile
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8475,12 +9066,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8559,12 +9153,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: frust
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: sally
       ExpressionKey: mid
       SlotIndex: 2
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8619,12 +9216,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: frust
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
@@ -8652,12 +9252,15 @@ MonoBehaviour:
     - CharacterKey: eliud
       ExpressionKey: expect
       SlotIndex: 0
+      Layer: 0
     - CharacterKey: cartha
       ExpressionKey: fear_bruise
       SlotIndex: 1
+      Layer: 0
     - CharacterKey: f54
       ExpressionKey: mid
       SlotIndex: 3
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 

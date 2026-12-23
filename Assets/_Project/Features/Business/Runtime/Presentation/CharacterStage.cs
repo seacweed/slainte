@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // 현재 씬에 등장 중인 캐릭터 뷰들을 슬롯(Center/Left/Right...)에 배치·유지·정리하는 무대.
 // ShowCharacters()는 기존에 이미 떠 있는 캐릭터는 스프라이트만 교체하고, 새로 등장한 캐릭터만
 // 빈 슬롯에 스폰해 매번 전체를 다시 그리지 않는다. 이번 목록에 없는 캐릭터는 사라짐
-// 애니메이션 후 파괴된다.
+// 애니메이션 후 파괴된다. 캐릭터끼리의 앞뒤는 CharacterSlotEntry.layer가 정한다(ApplyLayerOrder).
 public class CharacterStage : MonoBehaviour
 {
     [Header("Prefab")]
@@ -22,14 +23,19 @@ public class CharacterStage : MonoBehaviour
 
     private readonly Dictionary<string, CharacterView> _activeViews      = new();
     private readonly Dictionary<string, int>           _activeSlotIndices = new();
+    private readonly Dictionary<string, int>           _activeLayers      = new();
+    private readonly List<string>                      _spawnOrder        = new();
+
+    // 슬롯별 레이어. 캐릭터가 떠난 슬롯도 값을 남겨, 사라지는 연출 도중 앞뒤가 튀지 않게 한다.
+    private int[] _slotLayers = Array.Empty<int>();
+    private bool  _layerOrderApplied;
 
     public void Clear()
     {
         foreach (var view in _activeViews.Values)
             if (view != null) Destroy(view.gameObject);
 
-        _activeViews.Clear();
-        _activeSlotIndices.Clear();
+        ForgetActiveCharacters();
     }
 
     public bool TryGetDialogueIdentity(
@@ -84,6 +90,8 @@ public class CharacterStage : MonoBehaviour
             var view = _activeViews[key];
             _activeViews.Remove(key);
             _activeSlotIndices.Remove(key);
+            _activeLayers.Remove(key);
+            _spawnOrder.Remove(key);
             if (view != null)
             {
                 var captured = view;
@@ -117,6 +125,7 @@ public class CharacterStage : MonoBehaviour
             if (_activeViews.TryGetValue(entry.characterKey, out CharacterView existing))
             {
                 existing.SwapSprite(sprite, overlaySprite, blinkSprite, blinkOverlaySprite);
+                _activeLayers[entry.characterKey] = entry.layer;
             }
             else
             {
@@ -139,6 +148,8 @@ public class CharacterStage : MonoBehaviour
                 CharacterView view = Instantiate(characterPrefab, slots[slotIndex]);
                 _activeViews[entry.characterKey]       = view;
                 _activeSlotIndices[entry.characterKey] = slotIndex;
+                _activeLayers[entry.characterKey]      = entry.layer;
+                _spawnOrder.Add(entry.characterKey);
 
                 view.ApplySlotLayout(slots[slotIndex]);
                 view.Setup(sprite, overlaySprite, blinkSprite, blinkOverlaySprite);
@@ -154,8 +165,49 @@ public class CharacterStage : MonoBehaviour
             }
         }
 
+        ApplyLayerOrder();
+
         if (pending == 0)
             onAllShown?.Invoke();
+    }
+
+    // UI는 형제 순서로 앞뒤가 정해지므로, 본체는 슬롯끼리(같은 슬롯이면 뷰끼리), 오버레이는 공용 컨테이너
+    // 안에서 layer가 작은 것부터 다시 줄 세운다. OrderBy는 안정 정렬이라 layer가 같으면 원래 순서
+    // (슬롯 목록·등장 순서)가 유지된다. 레이어를 한 번도 쓰지 않은 무대는 씬에 배치된 순서를 건드리지 않는다.
+    private void ApplyLayerOrder()
+    {
+        if (!_layerOrderApplied && _activeLayers.Values.All(layer => layer == 0))
+            return;
+
+        _layerOrderApplied = true;
+        if (_slotLayers.Length != slots.Count)
+            Array.Resize(ref _slotLayers, slots.Count);
+
+        List<string> ordered = _spawnOrder.OrderBy(key => _activeLayers[key]).ToList();
+        // 작은 layer부터 덮어쓰므로, 한 슬롯에 여럿이면 가장 앞 캐릭터의 layer가 슬롯에 남는다.
+        foreach (string key in ordered)
+            _slotLayers[_activeSlotIndices[key]] = _activeLayers[key];
+
+        foreach (int index in Enumerable.Range(0, slots.Count).OrderBy(i => _slotLayers[i]))
+            if (slots[index] != null)
+                slots[index].SetAsLastSibling();
+
+        foreach (string key in ordered)
+        {
+            CharacterView view = _activeViews[key];
+            if (view == null) continue;
+            view.transform.SetAsLastSibling();
+            view.BringOverlayToFront();
+        }
+    }
+
+    private void ForgetActiveCharacters()
+    {
+        _activeViews.Clear();
+        _activeSlotIndices.Clear();
+        _activeLayers.Clear();
+        _spawnOrder.Clear();
+        Array.Clear(_slotLayers, 0, _slotLayers.Length);
     }
 
     public void SwapExpression(string characterKey, string expressionKey)
@@ -271,8 +323,7 @@ public class CharacterStage : MonoBehaviour
                     pending--;
                     if (pending <= 0)
                     {
-                        _activeViews.Clear();
-                        _activeSlotIndices.Clear();
+                        ForgetActiveCharacters();
                         onComplete?.Invoke();
                     }
                 });
@@ -282,8 +333,7 @@ public class CharacterStage : MonoBehaviour
                 pending--;
                 if (pending <= 0)
                 {
-                    _activeViews.Clear();
-                    _activeSlotIndices.Clear();
+                    ForgetActiveCharacters();
                     onComplete?.Invoke();
                 }
             }

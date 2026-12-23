@@ -61,6 +61,10 @@ public class EpisodeNode
     public SfxCommand sfxCommand = SfxCommand.None;
     public string sfxClipName;
 
+    // 모든 선택지에 조건이 걸려 있으면 진행 상황에 따라 고를 수 있는 선택지가 하나도 없을 수 있다.
+    public bool HasOnlyConditionalChoices =>
+        choices != null && choices.Count > 0 && choices.TrueForAll(c => c != null && c.IsConditional);
+
     public CraftingOutcome GetCraftingOutcome(CraftingJobResult result) =>
         craftingOutcomes?.Find(o => o.result == result);
 

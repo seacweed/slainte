@@ -94,7 +94,7 @@ Nodes, Edges                                — { BaseNodeGuid, TargetNodeGuid, 
 | `var >= 5` (`>=` `>` `==` `<` `<=`) | `NODE_BRANCHES` `RequiredVar` |
 | 공백 없는 순수 텍스트 (`StrangeCoin_0`) | `NODE_BRANCHES` `PrerequisiteEpisode` (그 에피소드 완료 시) |
 
-`a|b`(하나라도 켜짐)는 지원하지 않는다(해석 오류). 라벨 → `NodeBranch` 변환은 `BranchLabel.ToNodeBranch`, 역변환은 `BranchLabel.Format`. 런타임은 `EpisodeNode.branches`를 목록 순서대로 판정하므로 **포트 순서 = CSV 줄 순서 = 우선순위**다.
+`a|b == true`는 `NODE_BRANCHES` `AnyFlag`(하나라도 켜짐)로 컴파일된다. `|`를 `&`와 섞거나 `== false`에 쓰면 해석 오류다. 플래그 하나짜리 `AnyFlag`는 라벨로 `RequiredFlag`와 구분되지 않으므로 코덱과 라벨 해석 모두 `RequiredFlag`로 통일한다. 선택지 표시 조건(`ChoiceOptionData.Condition`)도 같은 문법을 쓴다. 라벨 → 조건 변환은 `BranchLabel.ToCondition`/`ToNodeBranch`, 역변환은 `BranchLabel.Format`. 런타임은 `EpisodeNode.branches`를 목록 순서대로 판정하므로 **포트 순서 = CSV 줄 순서 = 우선순위**다.
 
 ### Trigger 노드
 
@@ -147,7 +147,7 @@ Nodes, Edges                                — { BaseNodeGuid, TargetNodeGuid, 
 
 ## 검증 (노드 ⚠ 아이콘)
 
-컴파일러와 같은 규칙으로 판정한다: 해석할 수 없는 분기 라벨, 알 수 없는 에피소드 ID 라벨, 실행되지 않는 이벤트, 노드 ID 중복, 연결 안 된 선택지 포트, 레거시 이벤트(분기 탈출 등), Trigger 조건 형식 오류. 같은 슬롯 후보 · 하루 손님 수 초과는 Graph Settings의 일정 안내에 표시된다.
+컴파일러와 같은 규칙으로 판정한다: 해석할 수 없는 분기 라벨, 알 수 없는 에피소드 ID 라벨, 실행되지 않는 이벤트, 노드 ID 중복, 연결 안 된 선택지 포트, 선택지 표시 조건 오류(모든 선택지가 조건부인 경우 포함), 레거시 이벤트(분기 탈출 등), Trigger 조건 형식 오류. 같은 슬롯 후보 · 하루 손님 수 초과는 Graph Settings의 일정 안내에 표시된다.
 
 ## 남은 사항
 

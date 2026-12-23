@@ -116,6 +116,13 @@ public class CharacterView : MonoBehaviour
         _overlayAttached = true;
     }
 
+    // 테이블 위에 그려지는 오버레이는 슬롯 밖 공용 컨테이너에 있어 본체와 따로 순서를 맞춰야 한다.
+    public void BringOverlayToFront()
+    {
+        if (_overlayAttached && _overlayRT != null)
+            _overlayRT.SetAsLastSibling();
+    }
+
     public void ApplySlotLayout(RectTransform slot)
     {
         var rootRT = GetComponent<RectTransform>();

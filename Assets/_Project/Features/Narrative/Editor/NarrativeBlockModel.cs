@@ -156,14 +156,16 @@ namespace NarrativeFlow.Editor
         Next,
         RequiredFlag,
         BlockedFlag,
+        AnyFlag,
         Variable,
         Episode,
         Invalid
     }
 
-    // 분기 포트 라벨 문법. 기존 CSV 값 형식을 그대로 쓴다(새 접두사 없음):
+    // 분기 포트 라벨 문법(선택지 표시 조건도 같은 문법을 쓴다). 기존 CSV 값 형식을 그대로 쓴다(새 접두사 없음):
     //   Next / Default / 빈칸      → 조건 없는 기본 다음 노드
     //   flag == true              → 플래그가 켜져 있으면 (a&b == true: 모두 켜짐)   = RequiredFlag
+    //   a|b == true               → 하나라도 켜져 있으면                          = AnyFlag
     //   flag == false             → 플래그가 꺼져 있으면 (a&b == false: 모두 꺼짐)  = BlockedFlag
     //   var >= 5                  → 수치 변수 분기 (>= > == < <=)                 = RequiredVar
     //   그 외 공백 없는 순수 텍스트 → 그 에피소드 완료 시 분기                       = PrerequisiteEpisode
@@ -242,26 +244,42 @@ namespace NarrativeFlow.Editor
 
         private static BranchLabel ParseFlags(string left, string text, bool required)
         {
-            if (left.Contains('|'))
-                return Invalid($"'하나라도 켜짐(|)' 분기는 지원하지 않습니다. 플래그마다 포트를 따로 만드세요: {text}");
+            bool any = left.Contains('|');
+            if (any && left.Contains('&'))
+                return Invalid($"'&'와 '|'를 한 조건에 섞어 쓸 수 없습니다: {text}");
+            if (any && !required)
+                return Invalid($"'|'(하나라도)는 '== true'에만 쓸 수 있습니다: {text}");
 
             List<string> flags = left
-                .Split('&')
+                .Split(any ? '|' : '&')
                 .Select(f => f.Trim())
                 .Where(f => f.Length > 0)
                 .ToList();
             if (flags.Count == 0 || flags.Any(f => f.Contains(' ')))
                 return Invalid($"플래그 이름이 올바르지 않습니다: {text}");
 
+            // "a|"처럼 하나만 남으면 RequiredFlag와 같은 뜻이므로 CSV 코덱과 같은 표현으로 통일한다.
+            if (any && flags.Count > 1)
+                return new BranchLabel(BranchLabelKind.AnyFlag, flags);
             return new BranchLabel(required ? BranchLabelKind.RequiredFlag : BranchLabelKind.BlockedFlag, flags);
         }
 
-        public bool IsFlag => Kind == BranchLabelKind.RequiredFlag || Kind == BranchLabelKind.BlockedFlag;
+        public bool IsFlag => Kind == BranchLabelKind.RequiredFlag
+            || Kind == BranchLabelKind.BlockedFlag
+            || Kind == BranchLabelKind.AnyFlag;
 
-        // 조건 라벨 → 런타임 분기. Next·Invalid는 분기가 아니므로 null.
         public NodeBranch ToNodeBranch(string target)
         {
-            NodeBranch branch = new() { nextNodeId = target };
+            NodeBranch branch = ToCondition<NodeBranch>();
+            if (branch != null)
+                branch.nextNodeId = target;
+            return branch;
+        }
+
+        // 조건 라벨 → 런타임 조건. Next·Invalid는 조건이 아니므로 null.
+        public T ToCondition<T>() where T : FlowCondition, new()
+        {
+            T branch = new();
             switch (Kind)
             {
                 case BranchLabelKind.RequiredFlag:
@@ -270,6 +288,10 @@ namespace NarrativeFlow.Editor
                     return branch;
                 case BranchLabelKind.BlockedFlag:
                     branch.conditionType = NodeBranchConditionType.BlockedFlag;
+                    branch.flags = Flags.ToList();
+                    return branch;
+                case BranchLabelKind.AnyFlag:
+                    branch.conditionType = NodeBranchConditionType.AnyFlag;
                     branch.flags = Flags.ToList();
                     return branch;
                 case BranchLabelKind.Variable:
@@ -287,11 +309,12 @@ namespace NarrativeFlow.Editor
 
         private static BranchLabel Invalid(string error) => new(BranchLabelKind.Invalid, error: error);
 
-        // 런타임 분기 → 포트 라벨(ToNodeBranch의 역변환).
-        public static string Format(NodeBranch branch) => branch.conditionType switch
+        // 런타임 조건 → 라벨(ToCondition의 역변환).
+        public static string Format(FlowCondition branch) => branch.conditionType switch
         {
             NodeBranchConditionType.RequiredFlag => $"{string.Join("&", branch.flags ?? new List<string>())} == true",
             NodeBranchConditionType.BlockedFlag => $"{string.Join("&", branch.flags ?? new List<string>())} == false",
+            NodeBranchConditionType.AnyFlag => $"{string.Join("|", branch.flags ?? new List<string>())} == true",
             NodeBranchConditionType.RequiredVar =>
                 $"{branch.varCondition.varName} {EpisodeCsvCodec.CompareOpToString(branch.varCondition.op)} {branch.varCondition.threshold}",
             NodeBranchConditionType.PrerequisiteEpisode => branch.episodeId,

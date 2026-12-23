@@ -33,7 +33,8 @@ public static class EpisodeCsvCodec
         BlockedFlag,
         PrerequisiteEpisode,
         RequiredVar,
-        CustomerAppearance
+        CustomerAppearance,
+        AnyFlag
     }
 
     public sealed class ReadResult
@@ -120,6 +121,7 @@ public static class EpisodeCsvCodec
     }
 
     // 행 하나 = 조건 하나(conditionType,conditionValue). 여러 행은 AND로 결합된다.
+    // OR는 AnyFlag 행의 값 안에 플래그를 여러 개 적어 표현하고, AnyFlag 행끼리는 AND다.
     private static EpisodeTriggerCondition ReadTrigger(
         Dictionary<string, Section> sections,
         ReadResult result)
@@ -164,6 +166,11 @@ public static class EpisodeCsvCodec
                 return AddIfPresent(condition.requiredFlags, value);
             case TriggerConditionKind.BlockedFlag:
                 return AddIfPresent(condition.blockedFlags, value);
+            case TriggerConditionKind.AnyFlag:
+                List<string> anyFlags = SplitList(value);
+                if (anyFlags.Count == 0) return false;
+                condition.anyFlagGroups.Add(new AnyFlagGroup { flags = anyFlags });
+                return true;
             case TriggerConditionKind.PrerequisiteEpisode:
                 return AddIfPresent(condition.prerequisiteEpisodeIds, value);
             case TriggerConditionKind.RequiredVar:
@@ -238,7 +245,8 @@ public static class EpisodeCsvCodec
             nextNodeId = s.Get(row, "nextNodeId", 3),
             setFlags = SplitList(s.Get(row, "setFlags", 4)),
             clearFlags = SplitList(s.Get(row, "clearFlags", 5)),
-            varChanges = ParseVarChangeList(s.Get(row, "varChanges", 6))
+            varChanges = ParseVarChangeList(s.Get(row, "varChanges", 6)),
+            condition = ReadChoiceCondition(s, row, result)
         });
         Dictionary<string, List<NodeBranch>> branches = ReadBranches(sections, result);
         var craftingBranches = GroupByNode(sections, "NODE_CRAFTING_BRANCHES", (s, row) =>
@@ -298,9 +306,29 @@ public static class EpisodeCsvCodec
                 choices = Take(choices, nodeId),
                 branches = Take(branches, nodeId)
             });
+
+            if (nodes[nodes.Count - 1].HasOnlyConditionalChoices)
+                result.Warnings.Add($"#CHOICES의 모든 선택지에 조건이 있어, 아무 조건도 맞지 않으면 에피소드가 끝납니다: {nodeId}");
         }
 
         return nodes;
+    }
+
+    // 조건 열이 없거나 비어 있으면 항상 표시되는 일반 선택지다(열이 없던 예전 CSV도 그대로 읽힌다).
+    private static FlowCondition ReadChoiceCondition(Section section, string[] row, ReadResult result)
+    {
+        string typeText = section.Get(row, "conditionType", -1);
+        string value = section.Get(row, "conditionValue", -1);
+        if (string.IsNullOrWhiteSpace(typeText) && string.IsNullOrWhiteSpace(value))
+            return new FlowCondition();
+
+        FlowCondition condition = ParseCondition<FlowCondition>(typeText, value);
+        if (condition != null)
+            return condition;
+
+        result.Warnings.Add("#CHOICES의 해석할 수 없는 조건을 무시해 선택지가 항상 표시됩니다: "
+            + $"{section.Get(row, "nodeId", 0)} {typeText} {value}");
+        return new FlowCondition();
     }
 
     // #NODE_BRANCHES: nodeId,conditionType,conditionValue,nextNodeId — 한 줄이 분기 하나, 줄 순서가 판정 순서.
@@ -329,7 +357,7 @@ public static class EpisodeCsvCodec
                     string nodeId = section.Get(row, "nodeId", 0);
                     string typeText = section.Get(row, "conditionType", 1);
                     string value = section.Get(row, "conditionValue", 2);
-                    NodeBranch branch = ParseBranch(typeText, value);
+                    NodeBranch branch = ParseCondition<NodeBranch>(typeText, value);
                     if (branch == null)
                     {
                         result.Warnings.Add($"#NODE_BRANCHES의 해석할 수 없는 조건을 무시했습니다: {nodeId} {typeText} {value}");
@@ -346,16 +374,15 @@ public static class EpisodeCsvCodec
                 {
                     string nodeId = section.Get(row, "nodeId", 0);
                     List<string> all = SplitList(section.Get(row, "requiredAllFlags", 1));
-                    if (all.Count == 0)
-                    {
-                        if (SplitList(section.Get(row, "requiredAnyFlags", 2)).Count > 0)
-                            result.Warnings.Add($"requiredAnyFlags(하나라도 켜짐) 분기는 더 이상 지원하지 않아 무시했습니다: {nodeId}");
+                    List<string> any = SplitList(section.Get(row, "requiredAnyFlags", 2));
+                    if (all.Count == 0 && any.Count == 0)
                         continue;
-                    }
                     Add(nodeId, new NodeBranch
                     {
-                        conditionType = NodeBranchConditionType.RequiredFlag,
-                        flags = all,
+                        conditionType = all.Count > 0 || any.Count == 1
+                            ? NodeBranchConditionType.RequiredFlag
+                            : NodeBranchConditionType.AnyFlag,
+                        flags = all.Count > 0 ? all : any,
                         nextNodeId = section.Get(row, "nextNodeId", 3)
                     });
                 }
@@ -397,37 +424,43 @@ public static class EpisodeCsvCodec
         return lookup;
     }
 
-    private static NodeBranch ParseBranch(string typeText, string value)
+    // 노드 분기와 선택지 표시 조건이 함께 쓰는 conditionType/conditionValue 해석. 형식이 틀리면 null.
+    private static T ParseCondition<T>(string typeText, string value) where T : FlowCondition, new()
     {
         if (!Enum.TryParse(typeText?.Trim(), true, out NodeBranchConditionType type)
             || !Enum.IsDefined(typeof(NodeBranchConditionType), type))
             return null;
 
-        NodeBranch branch = new() { conditionType = type };
+        T condition = new() { conditionType = type };
         switch (type)
         {
             case NodeBranchConditionType.RequiredFlag:
             case NodeBranchConditionType.BlockedFlag:
-                branch.flags = SplitList(value);
-                return branch.flags.Count > 0 ? branch : null;
+            case NodeBranchConditionType.AnyFlag:
+                condition.flags = SplitList(value);
+                // 플래그가 하나뿐인 AnyFlag는 RequiredFlag와 같은 뜻이고, 그래프 라벨(a == true)로는 둘을
+                // 구분할 수 없다. 읽을 때 하나로 통일해 CSV ⇄ 그래프 왕복에서 값이 바뀌지 않게 한다.
+                if (type == NodeBranchConditionType.AnyFlag && condition.flags.Count == 1)
+                    condition.conditionType = NodeBranchConditionType.RequiredFlag;
+                return condition.flags.Count > 0 ? condition : null;
             case NodeBranchConditionType.RequiredVar:
-                branch.varCondition = TryParseVarCondition(value);
-                return branch.varCondition != null ? branch : null;
+                condition.varCondition = TryParseVarCondition(value);
+                return condition.varCondition != null ? condition : null;
             case NodeBranchConditionType.PrerequisiteEpisode:
-                branch.episodeId = value?.Trim();
-                return string.IsNullOrEmpty(branch.episodeId) ? null : branch;
+                condition.episodeId = value?.Trim();
+                return string.IsNullOrEmpty(condition.episodeId) ? null : condition;
             default:
                 return null;
         }
     }
 
-    public static string FormatBranchValue(NodeBranch branch) => branch.conditionType switch
+    public static string FormatConditionValue(FlowCondition condition) => condition.conditionType switch
     {
-        NodeBranchConditionType.RequiredFlag or NodeBranchConditionType.BlockedFlag =>
-            string.Join(", ", branch.flags ?? new List<string>()),
+        NodeBranchConditionType.RequiredFlag or NodeBranchConditionType.BlockedFlag or NodeBranchConditionType.AnyFlag =>
+            string.Join(", ", condition.flags ?? new List<string>()),
         NodeBranchConditionType.RequiredVar =>
-            $"{branch.varCondition.varName}{CompareOpToString(branch.varCondition.op)}{branch.varCondition.threshold.ToString(CultureInfo.InvariantCulture)}",
-        NodeBranchConditionType.PrerequisiteEpisode => branch.episodeId,
+            $"{condition.varCondition.varName}{CompareOpToString(condition.varCondition.op)}{condition.varCondition.threshold.ToString(CultureInfo.InvariantCulture)}",
+        NodeBranchConditionType.PrerequisiteEpisode => condition.episodeId,
         _ => string.Empty
     };
 
@@ -469,7 +502,8 @@ public static class EpisodeCsvCodec
         {
             characterKey = section.Get(row, "characterKey", offset),
             expressionKey = section.Get(row, "expressionKey", offset + 1),
-            slotIndex = int.TryParse(section.Get(row, "slotIndex", offset + 2), out int slot) ? slot : -1
+            slotIndex = int.TryParse(section.Get(row, "slotIndex", offset + 2), out int slot) ? slot : -1,
+            layer = int.TryParse(section.Get(row, "layer", -1), out int layer) ? layer : 0
         };
     }
 
@@ -509,13 +543,14 @@ public static class EpisodeCsvCodec
             foreach (CraftingOutcome o in n.craftingOutcomes ?? new List<CraftingOutcome>())
                 AppendRow(sb, n.nodeId, o.result.ToString(), o.nextNodeId, o.flag, VarChanges(o.varChanges));
 
-        BeginSection(sb, "NODE_CHARS", "nodeId,characterKey,expressionKey,slotIndex");
+        BeginSection(sb, "NODE_CHARS", "nodeId,characterKey,expressionKey,slotIndex,layer");
         foreach (EpisodeNode n in nodes)
             foreach (CharacterSlotEntry c in n.characters ?? new List<CharacterSlotEntry>())
                 AppendRow(sb, n.nodeId, c.characterKey, c.expressionKey,
-                    c.slotIndex.ToString(CultureInfo.InvariantCulture));
+                    c.slotIndex.ToString(CultureInfo.InvariantCulture), IntOrEmpty(c.layer));
 
-        BeginSection(sb, "CHOICES", "nodeId,choiceIndex,buttonText,nextNodeId,setFlags,clearFlags,varChanges");
+        BeginSection(sb, "CHOICES", "nodeId,choiceIndex,buttonText,nextNodeId,setFlags,clearFlags,varChanges,"
+            + "conditionType,conditionValue");
         foreach (EpisodeNode n in nodes)
         {
             List<EpisodeChoice> nodeChoices = n.choices ?? new List<EpisodeChoice>();
@@ -523,14 +558,16 @@ public static class EpisodeCsvCodec
             {
                 EpisodeChoice c = nodeChoices[i];
                 AppendRow(sb, n.nodeId, i.ToString(CultureInfo.InvariantCulture), c.buttonText, c.nextNodeId,
-                    JoinList(c.setFlags), JoinList(c.clearFlags), VarChanges(c.varChanges));
+                    JoinList(c.setFlags), JoinList(c.clearFlags), VarChanges(c.varChanges),
+                    c.IsConditional ? c.condition.conditionType.ToString() : string.Empty,
+                    c.IsConditional ? FormatConditionValue(c.condition) : string.Empty);
             }
         }
 
         BeginSection(sb, "NODE_BRANCHES", "nodeId,conditionType,conditionValue,nextNodeId");
         foreach (EpisodeNode n in nodes)
             foreach (NodeBranch b in n.branches ?? new List<NodeBranch>())
-                AppendRow(sb, n.nodeId, b.conditionType.ToString(), FormatBranchValue(b), b.nextNodeId);
+                AppendRow(sb, n.nodeId, b.conditionType.ToString(), FormatConditionValue(b), b.nextNodeId);
 
         return sb.ToString();
     }
@@ -571,6 +608,11 @@ public static class EpisodeCsvCodec
             AppendRow(sb, nameof(TriggerConditionKind.RequiredFlag), flag);
         foreach (string flag in condition.blockedFlags)
             AppendRow(sb, nameof(TriggerConditionKind.BlockedFlag), flag);
+        foreach (AnyFlagGroup group in condition.anyFlagGroups)
+        {
+            if (group.flags.Count > 0)
+                AppendRow(sb, nameof(TriggerConditionKind.AnyFlag), string.Join(", ", group.flags));
+        }
         foreach (string episodeId in condition.prerequisiteEpisodeIds)
             AppendRow(sb, nameof(TriggerConditionKind.PrerequisiteEpisode), episodeId);
         foreach (VarCondition v in condition.requiredVars)

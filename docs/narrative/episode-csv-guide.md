@@ -112,6 +112,7 @@ StrangeCoin_0,이상한 동전 - 0,0,Sector0,5,3,
 | `MinMoney` | 숫자 | 소지금 이 값 이상 | `150000` |
 | `RequiredFlag` | 플래그 이름 | 이 플래그가 켜져 있어야 함 | `sc_0_good` |
 | `BlockedFlag` | 플래그 이름 | 이 플래그가 켜져 있으면 등장 안 함 | `sc_0_bad` |
+| `AnyFlag` | 플래그 여러 개(구분 방법은 표 아래) | 적은 플래그 중 **하나라도** 켜져 있어야 함(OR) | `"sc_0_good, sc_0_mid"` |
 | `PrerequisiteEpisode` | 에피소드 ID | 이 에피소드를 완료했어야 함 | `StrangeCoin_0` |
 | `RequiredVar` | `varName연산자값` (연산자: `>=` `>` `==` `<` `<=`) | 수치 변수 조건 | `sally_affinity>=5` |
 | `CustomerAppearance` | `characterKey>=횟수` | 그 손님이 랜덤 손님으로 이 횟수 이상 등장했어야 함 | `f72>=3` |
@@ -122,6 +123,8 @@ conditionType,conditionValue
 PrerequisiteEpisode,StrangeCoin_0
 RequiredFlag,sc_0_good
 ```
+
+> **OR 조건**: 플래그는 `AnyFlag,"a, b"`처럼 쉼표로 나누거나(셀을 따옴표로 감쌈) `AnyFlag,a|b`처럼 `|`로 나눕니다. OR는 `AnyFlag` 행 하나 안에서만 성립하고, 행끼리는 항상 AND입니다. `AnyFlag,"a, b"`와 `AnyFlag,"c, d"` 두 행을 쓰면 "(a 또는 b) 그리고 (c 또는 d)"가 됩니다.
 
 > 예전 `#TRIGGER`의 `text` 열(작전판 툴팁 문구)은 더 이상 쓰지 않습니다. 남아 있어도 무시됩니다.
 >
@@ -222,8 +225,9 @@ nodeId,speakerKey,overrideSpeakerName,text,nextNodeId,requiresCrafting,craftingT
 | `result` | 제조 결과 (`Good`/`MidIce`/`MidGlass`/`MidIceGlass`/`MidWrongMenu`/`Bad`) | `Good` |
 | `nextNodeId` | 해당 결과일 때 이동할 노드 ID | `5-1-1` |
 | `flag` | 해당 결과일 때 설정할 플래그 | `sc0_crafted_good` |
-| `varChanges` | 해당 결과일 때 수치 변수 변경 (`\|` 구분, `+`/`-` 증감) | `sally_affinity+5` |
+| `varChanges` | 해당 결과일 때 수치 변수 변경 (`+`/`-` 증감, 여러 개는 표 아래 참고) | `sally_affinity+5` |
 
+- `varChanges`에 여러 개를 쓸 때는 `|`로 구분합니다. 예: `sally_affinity+5|f72_affinity-2`
 - 특정 결과에 대한 행이 없으면, 그 결과에서는 다음 노드로 넘어가지 않고 에피소드가 종료됩니다(`#NODES`의 `nextNodeId`도 비어있는 경우와 동일).
 - `midjob-ice`/`midjob-glass`/`midjob-ice_glass`/`midjob-wrongmenu`가 무엇을 뜻하는지는 기획 규칙에 따르며(예: 얼음 유무만 다르면 `MidIce`, 잔 종류만 다르면 `MidGlass`, 주문과 다른 레시피를 올바르게 만들면 `MidWrongMenu`), 실제 자동 판정 로직은 아직 없고 `CraftingJudgeUI`의 버튼으로 수동 판정합니다.
 
@@ -248,15 +252,20 @@ nodeId,result,nextNodeId,flag,varChanges
 | `characterKey` | 캐릭터 ID | `f72` |
 | `expressionKey` | 해당 노드에서의 표정 | `smile` |
 | `slotIndex` | 슬롯 위치 (`-1` = 자동, `0~4` = 일반 슬롯, `5~8` = Interaction0~3 통합 스프라이트 전용) | `-1` |
+| `layer` | 캐릭터끼리의 앞뒤 순서(정수). **클수록 앞**에 그려짐. 비우면 `0`, 음수도 가능 | `1` |
 
 ```csv
 #NODE_CHARS
-nodeId,characterKey,expressionKey,slotIndex
-0,f72,frust,-1
-30,f54,mid,-1
-30,f72,laugh,-1
-30,sally,mid,-1
+nodeId,characterKey,expressionKey,slotIndex,layer
+0,f72,frust,-1,
+30,f54,mid,-1,
+30,f72,laugh,-1,1
+30,sally,mid,-1,
 ```
+
+- `layer`가 같은 캐릭터끼리는 슬롯 번호가 큰 쪽이 앞입니다(가운데 슬롯이 맨 뒤).
+- `layer`는 **노드마다** 적용됩니다. 다음 노드에서 비워 두면 `0`으로 돌아가므로, 순서를 유지하려면 그 노드에도 적어 주세요.
+- 테이블 위에 그려지는 부분(손 등)도 같은 순서를 따릅니다. 다만 몸과 손 사이에 테이블이 있어서, 한 캐릭터의 몸이 다른 캐릭터의 손보다 앞에 올 수는 없습니다.
 
 ---
 
@@ -268,19 +277,28 @@ nodeId,characterKey,expressionKey,slotIndex
 | 열 | 설명 | 예시 |
 |---|---|---|
 | `nodeId` | 선택지가 속한 노드 ID | `10` |
-| `choiceIndex` | 선택지 순서 (0부터 시작) | `0` |
+| `choiceIndex` | 선택지 번호 (0부터 시작). 화면 순서는 이 번호가 아니라 **CSV 줄 순서**를 따르므로 둘을 맞춰 쓸 것 | `0` |
 | `buttonText` | 버튼에 표시될 텍스트 | `그래 말해봐` |
 | `nextNodeId` | 선택 시 이동할 노드 ID | `11a` |
-| `setFlags` | 선택 시 **켤** 플래그 (`\|` 구분) | `flag_agreed` |
-| `clearFlags` | 선택 시 **끌** 플래그 (`\|` 구분) | `flag_open` |
-| `varChanges` | 선택 시 **수치 변수 변경** (`\|` 구분, `+`/`-`로 증감) | `sally_affinity+5` |
+| `setFlags` | 선택 시 **켤** 플래그 (여러 개는 표 아래 참고) | `flag_agreed` |
+| `clearFlags` | 선택 시 **끌** 플래그 (여러 개는 표 아래 참고) | `flag_open` |
+| `varChanges` | 선택 시 **수치 변수 변경** (`+`/`-`로 증감, 여러 개는 표 아래 참고) | `sally_affinity+5` |
+| `conditionType` | **추가 선택지**의 표시 조건 종류. [NODE_BRANCHES](#node_branches)와 같은 값. 비우면 항상 표시 | `RequiredFlag` |
+| `conditionValue` | 표시 조건 값. 형식도 `#NODE_BRANCHES`와 같음 | `sc0_true` |
+
+`setFlags`, `clearFlags`, `varChanges`에 여러 개를 쓸 때는 `|`로 구분합니다. 예: `flag_agreed|flag_met`, `sally_affinity+5|f72_affinity-2`
 
 ```csv
 #CHOICES
-nodeId,choiceIndex,buttonText,nextNodeId,setFlags,clearFlags,varChanges
-10,0,잘 지내?,11a,flag_talked,,sally_affinity+5
-10,1,볼 일 없어,11b,,,sally_affinity-2
+nodeId,choiceIndex,buttonText,nextNodeId,setFlags,clearFlags,varChanges,conditionType,conditionValue
+10,0,잘 지내?,11_1_1,flag_talked,,sally_affinity+5,,
+10,1,볼 일 없어,11_2_1,,,sally_affinity-2,,
+10,2,그 동전 얘기인데,11_3_1,,,,RequiredFlag,sc0_true
 ```
+
+> **추가 선택지**: 위 예시는 평소에 선택지가 2개이고, `sc0_true`가 켜져 있으면 3개가 됩니다. 조건은 선택지가 뜨는 순간에 판정하며, 추가 선택지는 CSV 줄 순서의 자리에 나타납니다. 선택지 하나에 조건은 하나만 쓸 수 있습니다.
+>
+> 한 노드의 **모든** 선택지에 조건을 걸면 고를 선택지가 하나도 없을 수 있고, 그 경우 에피소드가 그 자리에서 끝납니다. 조건 없는 선택지를 하나 이상 두세요(모두 조건부면 임포트·컴파일 때 경고가 뜹니다).
 
 ---
 
@@ -298,27 +316,31 @@ nodeId,choiceIndex,buttonText,nextNodeId,setFlags,clearFlags,varChanges
 
 | conditionType | conditionValue | 분기 조건 |
 |---|---|---|
-| `RequiredFlag` | 플래그 하나 또는 여러 개(`,` 또는 `\|`로 구분 — 쉼표를 쓰면 셀을 따옴표로 감쌈) | 모두 켜져 있으면 |
+| `RequiredFlag` | 플래그 하나 또는 여러 개(구분 방법은 표 아래) | 모두 켜져 있으면 |
 | `BlockedFlag` | 위와 같음 | 모두 꺼져 있으면 |
+| `AnyFlag` | 위와 같음 | 하나라도 켜져 있으면(OR) |
 | `RequiredVar` | `변수이름` + 연산자(`>=` `>` `==` `<` `<=`) + 정수, 예: `sally_affinity>=10` | 비교가 참이면 |
 | `PrerequisiteEpisode` | 에피소드 ID | 그 에피소드를 완료했으면 |
 
 - **한 줄 = 분기 하나**. 한 노드의 줄들을 **위에서 아래 순서로** 확인하고, 처음 맞는 줄의 `nextNodeId`로 이동합니다(조건 종류와 관계없이 줄 순서가 우선순위).
 - 어떤 조건도 맞지 않으면 `#NODES`의 `nextNodeId`로 이동합니다.
-- "하나라도 켜져 있으면(OR)" 조건은 없습니다. 플래그마다 줄을 따로 쓰면 같은 효과입니다.
+- 플래그를 여러 개 쓸 때는 `"a, b"`처럼 쉼표로 나누거나(셀을 따옴표로 감쌈) `a|b`처럼 `|`로 나눕니다. 구분 기호는 뜻에 영향을 주지 않습니다 — 모두인지 하나라도인지는 `conditionType`이 정합니다.
+- 종류가 다른 조건을 OR로 묶으려면(예: 플래그 또는 호감도) 같은 `nextNodeId`로 줄을 나눠 씁니다.
+- 플래그 하나짜리 `AnyFlag`는 `RequiredFlag`와 같은 뜻이라, 그래프를 거치면 `RequiredFlag`로 적힙니다.
 
 ```csv
 #NODE_BRANCHES
 nodeId,conditionType,conditionValue,nextNodeId
 5,RequiredFlag,"sc0_true, sc4_1_1_true",6_1_1
+5,AnyFlag,"sc1_1_true, sc1_2_true",6_5_1
 5,BlockedFlag,sc0_true,6_2_1
 5,RequiredVar,sally_affinity>=10,6_3_1
 5,PrerequisiteEpisode,StrangeCoin_0,6_4_1
 ```
 
-> 위 예시는 두 플래그가 모두 켜져 있으면 `6_1_1`, 아니고 `sc0_true`가 꺼져 있으면 `6_2_1`, 아니고 `sally_affinity`가 10 이상이면 `6_3_1`, 아니고 StrangeCoin_0을 완료했으면 `6_4_1`, 모두 아니면 `#NODES`의 기본 `nextNodeId`로 이동합니다.
+> 위 예시는 두 플래그가 모두 켜져 있으면 `6_1_1`, 아니고 `sc1_1_true`나 `sc1_2_true` 중 하나라도 켜져 있으면 `6_5_1`, 아니고 `sc0_true`가 꺼져 있으면 `6_2_1`, 아니고 `sally_affinity`가 10 이상이면 `6_3_1`, 아니고 StrangeCoin_0을 완료했으면 `6_4_1`, 모두 아니면 `#NODES`의 기본 `nextNodeId`로 이동합니다.
 
-> 그래프 에디터에서는 이 조건을 블록의 포트 라벨(`a&b == true`, `a == false`, `var >= 10`, `StrangeCoin_0`)로 표현하며, 포트 순서가 곧 줄 순서입니다. 자세한 내용은 [narrative-graph-guide.md](narrative-graph-guide.md) 참고.
+> 그래프 에디터에서는 이 조건을 블록의 포트 라벨(`a&b == true`, `a|b == true`, `a == false`, `var >= 10`, `StrangeCoin_0`)로 표현하며, 포트 순서가 곧 줄 순서입니다. 자세한 내용은 [narrative-graph-guide.md](narrative-graph-guide.md) 참고.
 
 ---
 
@@ -372,18 +394,18 @@ nodeId,speakerKey,overrideSpeakerName,text,nextNodeId,requiresCrafting,craftingT
 4,f72,,또 오게.,,,,,stop,bgm_bar,,,,,
 
 #NODE_CHARS
-nodeId,characterKey,expressionKey,slotIndex
-0,f72,neutral,-1
-1,f72,neutral,-1
-2,f72,smile,-1
-3_1_1,f72,smile,-1
-3_2_1,f72,neutral,-1
-4,f72,neutral,-1
+nodeId,characterKey,expressionKey,slotIndex,layer
+0,f72,neutral,-1,
+1,f72,neutral,-1,
+2,f72,smile,-1,
+3_1_1,f72,smile,-1,
+3_2_1,f72,neutral,-1,
+4,f72,neutral,-1,
 
 #CHOICES
-nodeId,choiceIndex,buttonText,nextNodeId,setFlags,clearFlags,varChanges
-2,0,맥주,3_1_1,flag_chose_beer,,sally_affinity+5
-2,1,위스키,3_2_1,flag_chose_whiskey,,
+nodeId,choiceIndex,buttonText,nextNodeId,setFlags,clearFlags,varChanges,conditionType,conditionValue
+2,0,맥주,3_1_1,flag_chose_beer,,sally_affinity+5,,
+2,1,위스키,3_2_1,flag_chose_whiskey,,,,
 
 #NODE_BRANCHES
 nodeId,conditionType,conditionValue,nextNodeId

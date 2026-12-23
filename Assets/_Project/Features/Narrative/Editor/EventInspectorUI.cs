@@ -219,6 +219,17 @@ namespace NarrativeFlow.Editor
                     changed();
                 })));
             fields.Add(slotRow);
+
+            var layerRow = NarrativeUIHelper.CreateRow();
+            layerRow.Add(NarrativeUIHelper.CreateLabel("레이어", "field-label").With(l => l.style.width = 40));
+            layerRow.Add(new IntegerField { value = entry.Layer, tooltip = "캐릭터끼리의 앞뒤. 클수록 앞에 그려지고, 같으면 슬롯 순서를 따름 (기본 0)" }
+                .SetFlex(1).With(x => x.RegisterValueChangedCallback(e =>
+                {
+                    Undo.RecordObject(block, "Set Layer");
+                    entry.Layer = e.newValue;
+                    changed();
+                })));
+            fields.Add(layerRow);
             return box;
         }
 
@@ -298,6 +309,7 @@ namespace NarrativeFlow.Editor
                         Refresh();
                     }));
                     box.Add(head);
+                    DrawChoiceCondition(box, choice, block, changed);
                     DrawStringList(box, "켤 플래그 (+)", choice.SetFlags, block, changed);
                     DrawStringList(box, "끌 플래그 (-)", choice.ClearFlags, block, changed);
                     DrawVarChanges(box, "변수 변화", choice.VarChanges, block, changed);
@@ -312,6 +324,33 @@ namespace NarrativeFlow.Editor
                 }).SetMargin(2, 4));
             }
             Refresh();
+        }
+
+        // 비우면 항상 표시, 적으면 만족할 때만 나타나는 추가 선택지. 문법은 분기 포트 라벨과 같다.
+        private static void DrawChoiceCondition(VisualElement box, ChoiceOptionData choice, EpisodeNodeSO block, Action changed)
+        {
+            var row = NarrativeUIHelper.CreateRow();
+            row.Add(NarrativeUIHelper.CreateLabel("표시 조건", "field-label"));
+            var error = new HelpBox(string.Empty, HelpBoxMessageType.Error);
+            void UpdateError()
+            {
+                error.text = BranchLabel.Parse(choice.Condition).Error ?? string.Empty;
+                error.style.display = error.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            row.Add(new TextField
+            {
+                value = choice.Condition,
+                tooltip = "비우면 항상 표시. 예: flag == true / a&b == true / a|b == true / flag == false / sally_affinity >= 5 / StrangeCoin_0"
+            }.SetFlex(1).With(x => x.RegisterValueChangedCallback(e =>
+            {
+                Undo.RecordObject(block, "Set Choice Condition");
+                choice.Condition = e.newValue;
+                UpdateError();
+                changed();
+            })));
+            box.Add(row);
+            box.Add(error);
+            UpdateError();
         }
 
         // 선택지 순서를 바꾸면 포트 인덱스도 바뀌므로, 호출자가 portsChanged로 연결을 다시 맞춘다.

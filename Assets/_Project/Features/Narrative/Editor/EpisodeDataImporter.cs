@@ -254,7 +254,7 @@ namespace NarrativeFlow.Editor
                 OverrideSpeakerName = node.overrideSpeakerName,
                 Text = node.text,
                 CharacterAppearances = node.characters.Select(c => new CharacterSlotEntryData
-                    { CharacterKey = c.characterKey, ExpressionKey = c.expressionKey, SlotIndex = c.slotIndex }).ToList(),
+                    { CharacterKey = c.characterKey, ExpressionKey = c.expressionKey, SlotIndex = c.slotIndex, Layer = c.layer }).ToList(),
                 BgmCommand = node.bgmCommand,
                 BgmClipName = node.bgmClipName,
                 SfxCommand = node.sfxCommand,
@@ -291,7 +291,8 @@ namespace NarrativeFlow.Editor
                     ButtonText = c.buttonText,
                     SetFlags = new List<string>(c.setFlags),
                     ClearFlags = new List<string>(c.clearFlags),
-                    VarChanges = c.varChanges.Select(v => new VarChangeData { VarName = v.varName, Delta = v.delta }).ToList()
+                    VarChanges = c.varChanges.Select(v => new VarChangeData { VarName = v.varName, Delta = v.delta }).ToList(),
+                    Condition = c.IsConditional ? BranchLabel.Format(c.condition) : string.Empty
                 }).ToList();
                 if (!string.IsNullOrEmpty(node.nextNodeId)
                     || node.branches.Count > 0)

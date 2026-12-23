@@ -16,7 +16,7 @@
   - `TryGetSlotCenterX(index, space)` — 슬롯 사각형 중심 X를 지정한 공간(카메라 리그의 FrontWorld)의 로컬 좌표로 반환. 리그의 확대·이동과 무관한 값이라 캐시해 쓴다.
   - `CustomerSpawner`(영업 씬 손님)와 `EpisodeRunner`(에피소드) 모두 `CharacterStage` 하나를 공유합니다.
   - **슬롯 크기**: 화면은 QHD(2560×1440) 밖으로 나가지 않는다. 1인 슬롯 5개는 510×1440(중심 X 0, ±510, ±1020), 2인 슬롯 4개는 인접한 두 칸의 합 1020×1440(중심 X ±255, ±765).
-- `CharacterSlotEntry` — `{ characterKey, expressionKey, slotIndex }` 세 필드. `slotIndex`가 0 이상이면 해당 인덱스 슬롯에 직접 배치, `-1`(기본값)이면 빈 슬롯에 자동 배정. 슬롯 인덱스: 0=Center, 1=Left, 2=Right, 3=Left2, 4=Right2, 5~8=Interaction0~3(통합 스프라이트 전용).
+- `CharacterSlotEntry` — `{ characterKey, expressionKey, slotIndex, layer }`. `slotIndex`가 0 이상이면 해당 인덱스 슬롯에 직접 배치, `-1`(기본값)이면 빈 슬롯에 자동 배정. 슬롯 인덱스: 0=Center, 1=Left, 2=Right, 3=Left2, 4=Right2, 5~8=Interaction0~3(통합 스프라이트 전용). `layer`(기본 0)는 캐릭터끼리의 앞뒤로, 클수록 앞이다. `CharacterStage.ApplyLayerOrder`가 슬롯과 테이블 앞 오버레이의 형제 순서를 layer 순으로 다시 세우고, 같으면 슬롯 목록·등장 순서를 유지한다. 레이어를 한 번도 쓰지 않은 무대는 씬에 배치된 순서를 그대로 둔다.
 - `CharacterData` — 캐릭터 1명 = 파일 1개. `defaultSprite` + `defaultOverlaySprite` + `List<ExpressionEntry>` (`{ key, sprite, overlaySprite, blinkSprite, blinkOverlaySprite }`)로 모든 표정을 하나의 에셋에 보관.
   - `nameColor` — 대화창 이름 텍스트 색상. Inspector에서 캐릭터별로 지정. `overrideSpeakerName`이 있어도 항상 `speakerKey` 기준 색상이 적용됨.
   - `GetSprite(expressionKey)` — 표정 키로 스프라이트 조회(없으면 defaultSprite 반환).

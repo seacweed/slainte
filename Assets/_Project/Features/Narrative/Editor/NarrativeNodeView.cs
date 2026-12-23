@@ -256,8 +256,9 @@ namespace NarrativeFlow.Editor
                             foreach (var f in c.SetFlags) parts.Add($"+{f}");
                             foreach (var f in c.ClearFlags) parts.Add($"-{f}");
                             foreach (var v in c.VarChanges) parts.Add($"{v.VarName}{(v.Delta >= 0 ? "+" : "")}{v.Delta}");
+                            string condition = string.IsNullOrWhiteSpace(c.Condition) ? "" : $"[{c.Condition}] ";
                             string suffix = parts.Count > 0 ? "   " + string.Join(" ", parts) : "";
-                            card.Add(NarrativeUIHelper.CreateLabel($"▸ {(string.IsNullOrEmpty(c.ButtonText) ? "(빈 버튼)" : c.ButtonText)}{suffix}", "info-label")
+                            card.Add(NarrativeUIHelper.CreateLabel($"▸ {condition}{(string.IsNullOrEmpty(c.ButtonText) ? "(빈 버튼)" : c.ButtonText)}{suffix}", "info-label")
                                 .With(l => { l.style.color = Color.white; l.style.whiteSpace = WhiteSpace.Normal; }));
                         }
                     }

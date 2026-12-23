@@ -314,6 +314,11 @@ public sealed class PlaytestLauncherWindow : EditorWindow
             parts.Add("episodes: " + string.Join(", ", trigger.prerequisiteEpisodeIds));
         if (trigger.requiredFlags != null && trigger.requiredFlags.Count > 0)
             parts.Add("flags: " + string.Join(", ", trigger.requiredFlags));
+        if (trigger.anyFlagGroups != null)
+        {
+            foreach (AnyFlagGroup group in trigger.anyFlagGroups)
+                parts.Add("any flag: " + string.Join(" or ", group.flags));
+        }
         if (trigger.minMoney > 0)
             parts.Add("money: " + trigger.minMoney);
         return string.Join(" | ", parts);

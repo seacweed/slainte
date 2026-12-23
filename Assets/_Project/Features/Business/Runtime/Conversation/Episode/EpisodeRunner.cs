@@ -238,9 +238,18 @@ public class EpisodeRunner : MonoBehaviour, IDialogueAdvanceHandler
 
         if (_currentNode.choices != null && _currentNode.choices.Count > 0)
         {
+            List<EpisodeChoice> available = CollectAvailableChoices(_currentNode.choices);
+            if (available.Count == 0)
+            {
+                // 고를 것이 없는 채로 기다리면 영업이 영영 멈추므로 데이터 오류로 보고 에피소드를 끝낸다.
+                Debug.LogError($"[EpisodeRunner] 조건을 만족하는 선택지가 없어 에피소드를 종료합니다: {_currentNode.nodeId}");
+                EndEncounter();
+                yield break;
+            }
+
             _waitingForChoice = true;
             dialogue?.SetNextHintVisible(false);
-            ShowChoices(_currentNode.choices);
+            ShowChoices(available);
         }
         else
         {
@@ -376,6 +385,19 @@ public class EpisodeRunner : MonoBehaviour, IDialogueAdvanceHandler
         }
 
         return node.nextNodeId;
+    }
+
+    // 추가 선택지의 조건은 선택지가 뜨는 순간의 진행 상황으로 판정한다. 목록 순서는 그대로 유지한다.
+    private List<EpisodeChoice> CollectAvailableChoices(List<EpisodeChoice> choices)
+    {
+        List<EpisodeChoice> available = new(choices.Count);
+        GameProgress progress = Progress;
+        for (int i = 0; i < choices.Count; i++)
+        {
+            if (choices[i] != null && choices[i].IsAvailable(progress))
+                available.Add(choices[i]);
+        }
+        return available;
     }
 
     private void ShowChoices(List<EpisodeChoice> choices)

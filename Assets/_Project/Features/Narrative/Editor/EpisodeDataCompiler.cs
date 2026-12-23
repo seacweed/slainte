@@ -235,7 +235,7 @@ namespace NarrativeFlow.Editor
                     overrideSpeakerName = ev.OverrideSpeakerName,
                     text = ev.Text,
                     characters = ev.CharacterAppearances.Select(c => new CharacterSlotEntry
-                        { characterKey = c.CharacterKey, expressionKey = c.ExpressionKey, slotIndex = c.SlotIndex }).ToList(),
+                        { characterKey = c.CharacterKey, expressionKey = c.ExpressionKey, slotIndex = c.SlotIndex, layer = c.Layer }).ToList(),
                     bgmCommand = ev.BgmCommand,
                     bgmClipName = ev.BgmClipName,
                     sfxCommand = ev.SfxCommand,
@@ -251,8 +251,11 @@ namespace NarrativeFlow.Editor
                         buttonText = c.ButtonText,
                         setFlags = new List<string>(c.SetFlags),
                         clearFlags = new List<string>(c.ClearFlags),
-                        varChanges = c.VarChanges.Select(v => new VarChange { varName = v.VarName, delta = v.Delta }).ToList()
+                        varChanges = c.VarChanges.Select(v => new VarChange { varName = v.VarName, delta = v.Delta }).ToList(),
+                        condition = BuildChoiceCondition(c, n.nodeId)
                     }).ToList();
+                    if (n.HasOnlyConditionalChoices)
+                        report.Warnings.Add($"노드 {n.nodeId}의 모든 선택지에 조건이 있어, 아무 조건도 맞지 않으면 에피소드가 끝납니다.");
                 }
                 else if (ev.Type == EpisodeEventType.BusinessStart)
                 {
@@ -275,6 +278,14 @@ namespace NarrativeFlow.Editor
                 }
 
                 return n;
+            }
+
+            private FlowCondition BuildChoiceCondition(ChoiceOptionData choice, string nodeId)
+            {
+                BranchLabel parsed = BranchLabel.Parse(choice.Condition);
+                if (parsed.Kind == BranchLabelKind.Invalid)
+                    report.Errors.Add($"노드 {nodeId} 선택지 '{choice.ButtonText}': {parsed.Error}");
+                return parsed.ToCondition<FlowCondition>() ?? new FlowCondition();
             }
 
             private OrderTicketData ResolveOrderTicket(string ticketKey)

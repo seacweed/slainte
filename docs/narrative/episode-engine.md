@@ -18,6 +18,8 @@
 
 카메라 포커스: 러너는 카메라를 직접 다루지 않는다. 대사를 `ShowSingleLine(DialogueLine)`으로 `speakerKey`와 함께 넘기면 `DialogueFocusPresenter`가 화자 슬롯으로 확대·이동한다. 에피소드가 끝나도 확대는 유지된다. 제조 노드는 `RequestModeChange(CraftingMode)`가 말풍선 페이드 아웃과 카메라 축소를 기다린 뒤 제조를 시작한다([character-presentation.md](../gameplay/character-presentation.md#카메라-확대-포커스-frontcamerarig)).
 
+추가 선택지: `EpisodeChoice.condition`(`FlowCondition`, 분기와 같은 판정)이 비어 있지 않으면 선택지가 뜨는 순간 만족할 때만 표시한다(`CollectAvailableChoices`). 표시할 선택지가 하나도 없으면 오류 로그를 남기고 에피소드를 끝낸다.
+
 선택지 표시 흐름: 말풍선 슬라이드 업 완료 후 버튼 생성. 버튼 크기 1500×80, 간격 20px. 선택 시 나머지 버튼은 즉시 투명 처리 후, 선택 버튼만 페이드 아웃(0.35s) → 슬라이드 백 → 다음 노드 진행.
 
 에피소드 시작 시 무대는 비워지고(`ShowCharacters(null)`), 등장 캐릭터는 첫 노드의 `characters`가 정한다(오프닝 캐릭터 섹션은 폐지).
@@ -29,7 +31,7 @@
 - `craftingOutcomes: List<CraftingOutcome>` — 제조 결과(`CraftingJobResult`: `Good` / `MidIce` / `MidGlass` / `MidIceGlass` / `MidWrongMenu` / `Bad`)별 분기 노드/플래그/변수 변경(결과가 있는 것만 항목으로 존재, sparse). `EpisodeNode.GetNextNodeId(result)` / `GetCraftingFlag(result)` / `GetCraftingVarChanges(result)` 접근자로 조회(비어 있으면 `nextNodeId` 사용)
 
 `EpisodeNode` 분기 필드:
-- `branches: List<NodeBranch>` — 조건 분기. `{ conditionType(RequiredFlag / BlockedFlag / RequiredVar / PrerequisiteEpisode), flags, varCondition, episodeId, nextNodeId }`. `EpisodeRunner.ResolveNextNodeId`가 목록을 **순서대로** `NodeBranch.IsSatisfied(GameProgress)`로 확인해 처음 맞는 노드로 이동(목록 순서 = CSV 줄 순서 = 그래프 포트 순서)
+- `branches: List<NodeBranch>` — 조건 분기. `{ conditionType(RequiredFlag / BlockedFlag / RequiredVar / PrerequisiteEpisode / AnyFlag), flags, varCondition, episodeId, nextNodeId }`. `EpisodeRunner.ResolveNextNodeId`가 목록을 **순서대로** `IsSatisfied(GameProgress)`(공용 부모 `FlowCondition`)로 확인해 처음 맞는 노드로 이동(목록 순서 = CSV 줄 순서 = 그래프 포트 순서)
 - 하나도 맞지 않으면 `nextNodeId`(기본 흐름) 사용
 
 `EpisodeChoice` 필드:

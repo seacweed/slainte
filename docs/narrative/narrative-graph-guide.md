@@ -65,9 +65,11 @@ Unity 메뉴 → **Narrative > Open Graph**. 상단 **Graph Asset**에서 그래
 
 | 이벤트 | 편집 항목 |
 |---|---|
-| Dialogue | 화자, 이름 표시, 대사, 캐릭터 표정·슬롯, BGM, SFX |
-| Choice | (선택지 앞) 화자·대사·캐릭터·BGM·SFX, 선택지 버튼 텍스트와 각 버튼의 Set/Clear 플래그·변수 변화 |
+| Dialogue | 화자, 이름 표시, 대사, 캐릭터 표정·슬롯·레이어(클수록 앞, 같으면 슬롯 순서), BGM, SFX |
+| Choice | (선택지 앞) 화자·대사·캐릭터·BGM·SFX, 선택지 버튼 텍스트와 각 버튼의 표시 조건·Set/Clear 플래그·변수 변화 |
 | BusinessStart (제조) | 주문표, 주문 유형/대상, 결제, 결과 6종별 플래그·변수, 진입 시 캐릭터 표정·BGM·SFX |
+
+**추가 선택지**: 선택지의 **표시 조건** 칸에 조건을 적으면 그 조건을 만족할 때만 버튼이 나타난다(비우면 항상 표시). 문법은 아래 분기 라벨과 같다(`flag == true`, `a|b == true`, `sally_affinity >= 5`, `StrangeCoin_0` …). 조건이 있어도 출력 포트는 항상 있으므로 평소처럼 연결하고, 카드에는 `▸ [조건] 버튼 텍스트`로 보인다. 모든 선택지에 조건을 걸면 ⚠가 뜬다 — 아무 조건도 맞지 않으면 에피소드가 그 자리에서 끝난다.
 
 ## 노드 ID 규칙 (자동)
 
@@ -104,11 +106,13 @@ Unity 메뉴 → **Narrative > Open Graph**. 상단 **Graph Asset**에서 그래
 | `sally_affinity >= 5` | 변수 비교 (`>=` `>` `==` `<` `<=`) |
 | `StrangeCoin_0` | 그 에피소드를 완료했으면 |
 
-확인 순서는 **포트 위에서부터 차례로**이고, 맞는 게 없으면 Next다(CSV `#NODE_BRANCHES`의 줄 순서와 같음). "하나라도 켜져 있으면"(`a|b`)은 쓸 수 없다 — 플래그마다 포트를 따로 만든다. 대화가 앞으로 되돌아가는 연결(다시 묻기 등)도 그대로 만들 수 있다.
+**하나라도 켜져 있으면(OR)**: 플래그를 `|`로 이어 `a|b == true`로 쓴다. `&`와 섞어 쓰거나 `== false`에는 쓸 수 없다.
+
+확인 순서는 **포트 위에서부터 차례로**이고, 맞는 게 없으면 Next다(CSV `#NODE_BRANCHES`의 줄 순서와 같음). 대화가 앞으로 되돌아가는 연결(다시 묻기 등)도 그대로 만들 수 있다.
 
 ## Trigger 노드
 
-인스펙터에서 조건 추가: **Type**(Flag / Variable / Episode), **Key**, Flag·Variable은 **연산자 / 값**까지 적는다(Flag는 `== true` 또는 `== false`, 여러 플래그는 Key에 `a&b`). 포트 순서는 조건0, 조건1, …, Else.
+인스펙터에서 조건 추가: **Type**(Flag / Variable / Episode), **Key**, Flag·Variable은 **연산자 / 값**까지 적는다(Flag는 `== true` 또는 `== false`, 여러 플래그는 Key에 모두면 `a&b`, 하나라도면 `a|b`). 포트 순서는 조건0, 조건1, …, Else.
 
 ## 그래프 설정 (아무 노드도 선택하지 않았을 때)
 
@@ -117,7 +121,7 @@ Unity 메뉴 → **Narrative > Open Graph**. 상단 **Graph Asset**에서 그래
 | Episode ID / Title / Chapter ID | CSV `#META`와 같음 |
 | Start Node | 시작 블록 |
 | Day / Slot / Priority | 영업 일정 배정. 아래에 같은 슬롯의 다른 후보와 하루 손님 수 초과 여부가 표시된다 |
-| 등장 조건 | CSV `#TRIGGER` (minDay, minMoney, 필수/차단 플래그, 선행 에피소드, 변수, 손님 등장 횟수) |
+| 등장 조건 | CSV `#TRIGGER` (minDay, minMoney, 필수/차단 플래그, 하나라도 켜지면 되는 플래그 묶음(Any Flag Groups — 묶음 안은 OR, 묶음끼리는 AND), 선행 에피소드, 변수, 손님 등장 횟수) |
 | 정산 보상 | CSV `#SETTLEMENT_REWARDS` |
 | CSV 동기화 | 원본 CSV 경로와 동기화 상태, **컴파일**, **CSV에서 그래프 다시 만들기**, **원본 CSV 파일 지정...** |
 
