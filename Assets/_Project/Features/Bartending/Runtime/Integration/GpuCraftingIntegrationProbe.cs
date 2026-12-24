@@ -224,6 +224,7 @@ namespace Slainte.Bartending
                 Require(failures.Count == 0, string.Join("\n", failures));
                 yield break;
             }
+            CheckLiquidScreenEdges(session, tropicalJuice.item);
             var breaks = CheckCabinetBreakage(session);
             while (breaks.MoveNext()) yield return breaks.Current;
             CheckSizePreview(session, tropicalJuice, worldRect);
@@ -497,6 +498,75 @@ namespace Slainte.Bartending
             System.IO.Directory.CreateDirectory(folder);
             System.IO.File.WriteAllLines(folder + "shelf-sizes.txt", details);
             Checks.Add($"scale {session.Supply.DeployedScale:P0} for {bottles} bottles and {cabinetItems} tools/glasses; glass and strainer opacity, restore scale stable; liquid/ice cross table and retire below bounds");
+        }
+
+        private void CheckLiquidScreenEdges(GpuCraftingSession session, ItemDef ingredient)
+        {
+            var rig = session.Rig;
+            var liquid = rig.Liquid;
+            var env = rig.environment;
+            float left = env.leftBoundary.bounds.max.x;
+            float right = env.rightBoundary.bounds.min.x;
+            float top = env.topBoundary.bounds.min.y;
+            float midX = env.topBoundary.bounds.center.x;
+            float midY = env.leftBoundary.bounds.center.y;
+            float ml = liquid.ParticleVolumeMl;
+            liquid.ResetSimulation();
+            try
+            {
+                Require(liquid.TryEmit(new Vector2(left + .25f, midY), Vector2.left * 8f, ingredient, ml, 0)
+                    && liquid.TryEmit(new Vector2(right - .25f, midY), Vector2.right * 8f, ingredient, ml, 0)
+                    && liquid.TryEmit(new Vector2(midX, top - .25f), Vector2.up * 8f, ingredient, ml, 0),
+                    "Could not emit screen-edge test liquid.");
+                for (int i = 0; i < 6; i++) rig.World.TickLiquid(.02f);
+                liquid.ReadbackNow();
+                var free = liquid.Snapshot.Where(p => p.Active != 0 && p.VesselId == 0).ToArray();
+                Require(free.Length == 3 && Mathf.Abs(liquid.SnapshotTotalMl - 3 * ml) < .001f,
+                    "Screen edges removed liquid before it could leave the viewport.");
+                float beyondLeft = left - free.Min(p => p.Position.x);
+                float beyondRight = free.Max(p => p.Position.x) - right;
+                float beyondTop = free.Max(p => p.Position.y) - top;
+                string distances = $"outside viewport: left={beyondLeft:F3}, right={beyondRight:F3}, top={beyondTop:F3}";
+                Require(beyondLeft > .1f && beyondRight > .1f && beyondTop > .1f, "Liquid hit screen bounds. " + distances);
+                for (int i = 0; i < 194; i++) rig.World.TickLiquid(.02f);
+                liquid.ReadbackNow();
+                var ledger = liquid.Ledger.Total;
+                Require(liquid.SnapshotTotalMl < .001f && Math.Abs(ledger.RetiredMl - 3 * ml) < .001
+                    && Math.Abs(ledger.ConservationErrorMl) < .001, "Offscreen liquid was not fully retired.");
+                Checks.Add($"free liquid {distances}, retired={ledger.RetiredMl:F2} ml");
+            }
+            finally { liquid.ResetSimulation(); }
+
+            // 화면 벽을 액체에서 제외해도, 들고 있는 잔은 모서리에 멈추고 내용물을 유지해야 한다.
+            var prefab = session.Supply.FindBody(LabItemKind.Glass, "rock");
+            var glass = rig.Spawn(prefab, new Vector2(midX, midY),
+                scale: session.Supply.GetShelfScale(prefab, "glass_rock"));
+            try
+            {
+                glass.SetHeld(true);
+                foreach (float x in new[] { left - 1f, right + 1f })
+                {
+                    glass.SetHeldPose(new Vector2(x, top + 1f), 0);
+                    glass.ApplyHeldPose();
+                    Physics2D.SyncTransforms();
+                    var bounds = glass.SolidBounds;
+                    float gap = x < left ? bounds.min.x - left : right - bounds.max.x;
+                    Require(Mathf.Abs(gap) < .03f && Mathf.Abs(bounds.max.y - top) < .03f,
+                        $"Held glass missed the screen boundary: side={gap:F3}, top={top - bounds.max.y:F3}");
+                }
+                glass.SynchronizeHistory();
+                Require(Mathf.Abs(liquid.Fill(glass, ingredient, 10f) - 10f) < .01f, "Edge glass fill failed.");
+                for (int i = 0; i < 40; i++) rig.World.TickLiquid(.02f);
+                liquid.ReadbackNow();
+                Require(Mathf.Abs(liquid.VolumeIn(glass.Id) - 10f) < .01f, "Glass lost liquid at the screen edge.");
+                Checks.Add("held glass constrained at both top corners, 10 ml retained at the edge");
+            }
+            finally
+            {
+                glass.gameObject.SetActive(false);
+                Destroy(glass.gameObject);
+                liquid.ResetSimulation();
+            }
         }
 
         private void CheckIceOnlyDispenser(GpuCraftingSession session, Rect worldRect)

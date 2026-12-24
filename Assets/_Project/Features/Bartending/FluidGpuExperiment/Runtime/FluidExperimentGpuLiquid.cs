@@ -340,7 +340,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             // They have no content trigger and an explicit environment bit, not a vessel owner.
             foreach (var hull in world.EnvironmentHulls)
             {
-                if (hull.Collider == null || !hull.Collider.isActiveAndEnabled) continue;
+                if (!world.IsLiquidObstacle(hull.Collider)) continue;
                 int first = boundaryCount;
                 for (int i = 0; i < hull.Points.Length; i++)
                 {

@@ -30,10 +30,17 @@ namespace Slainte.Bartending.FluidGpuExperiment
         public BoxCollider2D leftBoundary, rightBoundary, topBoundary;
         internal BoxCollider2D HeldVesselFloor { get; set; }
         internal bool KeepBottlePivotAtTopBoundary { get; set; }
+        internal bool LiquidPassesThroughScreenEdges { get; set; }
         [Tooltip("Optional table surfaces. Liquid outside these surfaces drains at the simulation bounds.")]
         public BoxCollider2D[] liquidSurfaces = new BoxCollider2D[0];
         private readonly List<FluidExperimentEnvironmentHull> environmentHulls = new List<FluidExperimentEnvironmentHull>(3);
         private bool environmentResolved;
+
+        // 화면 경계는 고체와 집기에는 계속 필요하다. 액체 충돌과 표면 마스크에만 같은 필터를 쓴다.
+        internal bool IsLiquidObstacle(BoxCollider2D collider) =>
+            collider != null && collider.isActiveAndEnabled
+            && (!LiquidPassesThroughScreenEdges
+                || (collider != leftBoundary && collider != rightBoundary && collider != topBoundary));
 
         // Explicit assembly references can change when a rig is moved to another scene.
         // Rebuild on rebinding; hull transforms themselves are refreshed without allocation.

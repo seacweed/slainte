@@ -317,7 +317,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 }
             }
             foreach (var hull in world.EnvironmentHulls)
-                if (hull.Collider != null && hull.Collider.isActiveAndEnabled)
+                if (world.IsLiquidObstacle(hull.Collider))
                     AddImprovedSurfaceHull(null, hull.Points, null, Vector2.zero);
             bool hullsChanged = improvedUploadedHullCount != improvedSurfaceHulls.Count;
             for (int i = 0; i < improvedSurfaceHulls.Count; i++)

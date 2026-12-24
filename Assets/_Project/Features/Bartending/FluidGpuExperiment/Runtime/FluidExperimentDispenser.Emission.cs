@@ -132,7 +132,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             // Runtime rigs can author more environment walls than the comparison scene.
             // Count their actual geometry rather than assuming the fixed reserve covers it.
             foreach (var hull in world.EnvironmentHulls)
-                if (hull.Collider != null && hull.Collider.isActiveAndEnabled) count += hull.Points.Length;
+                if (world.IsLiquidObstacle(hull.Collider)) count += hull.Points.Length;
             if (world.shardLiquidCollision && CohesivePhysicsActive)
             {
                 // Mirror the complete-proxy selection used by UploadShardGeometry. Admitting
