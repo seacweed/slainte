@@ -248,6 +248,8 @@ namespace Slainte.Bartending
             }
         }
 
+        internal void SetRecipeTechniques(CocktailTechnique required) => overlay.RequiredTechniques = required;
+
         public void BeginCrafting()
         {
             using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.Begin);
@@ -260,6 +262,7 @@ namespace Slainte.Bartending
             Viewport.SetInputRegistration(true);
             dispenserPresentation?.Update(CanShowDispenser, true, 0);
             Viewport.SetOutputVisible(modulesReady);
+            overlay.RequiredTechniques = CocktailTechnique.None;
             overlay.gameObject.SetActive(true);
             SetSuspended(false);
             Rig.Interactor.enabled = true;

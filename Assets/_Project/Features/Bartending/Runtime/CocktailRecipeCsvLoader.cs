@@ -61,7 +61,7 @@ namespace Slainte.Bartending
                     shakeIceRequirement = ParseEnum(
                         row.Get("shakeIceRequirement"),
                         IceRequirement.Any),
-                    requiredTechnique = ParseEnum(row.Get("technique"), CocktailTechnique.None)
+                    requiredTechnique = ParseTechnique(row.Get("technique"))
                 };
                 recipe.iceRequirement = IceRequirementRules.ResolvePresenceRule(
                     recipe.iceRequirement,
@@ -130,6 +130,23 @@ namespace Slainte.Bartending
                 || value.Equals("true", System.StringComparison.OrdinalIgnoreCase)
                 || value.Equals("yes", System.StringComparison.OrdinalIgnoreCase)
                 || value.Equals("y", System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        // 기획 CSV와 런타임 CSV 모두 한 칸에 여러 기법을 지정할 수 있다.
+        public static CocktailTechnique ParseTechnique(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return CocktailTechnique.None;
+            if (System.Enum.TryParse(value, true, out CocktailTechnique parsed)) return parsed;
+
+            var result = CocktailTechnique.None;
+            if (value.Contains("스터") || value.IndexOf("stir", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                result |= CocktailTechnique.Stir;
+            if (value.Contains("셰이") || value.Contains("쉐이")
+                || value.IndexOf("shak", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                result |= CocktailTechnique.Shake;
+            if (result != CocktailTechnique.None) return result;
+            return value.Contains("빌드") || value.IndexOf("build", System.StringComparison.OrdinalIgnoreCase) >= 0
+                ? CocktailTechnique.Build : CocktailTechnique.None;
         }
 
         private static T ParseEnum<T>(string value, T fallback) where T : struct

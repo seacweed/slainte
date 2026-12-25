@@ -10,7 +10,6 @@ namespace Slainte.Bartending.FluidGpuExperiment
         [Min(0)] public float stirMinimumAngularSpeed = 5;
         [Min(.05f)] public float stirAttemptDuration = .35f;
         [Min(.1f)] public float stirCompletionDuration = 1;
-        [Min(.02f)] public float stirMotionGrace = .15f;
         [Range(0, 1)] public float stirCompositionTolerance = .08f;
         [Min(0)] public float stirUniformDuration = .15f;
         [Min(.1f)] public float shakeMinimumSpeed = 2;
@@ -35,7 +34,11 @@ namespace Slainte.Bartending.FluidGpuExperiment
         {
             public ContentSignature signature;
             public int revision;
-            public float stirTime, shakeTime, lastReversal, lastStir, uniformSince = -1, nextCheck;
+            public float shakeTime, shakeWindowStart;
+            public bool hasRecentReversal;
+            // A pause must neither erase progress nor advance the final uniformity check.
+            public float stirTime, uniformStartStirTime = -1, nextStirCheck;
+            public float UniformStirTime => uniformStartStirTime < 0 ? 0 : stirTime - uniformStartStirTime;
             public Vector2 previousFastDirection;
             public int reversals;
             public bool attempted, stirred, shaken, ice;
@@ -47,19 +50,58 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private Vector2 previousShakeDirection;
         private float lastShakeMotionTime, nextShakeSound;
 
-        // The overlay reads the same observation used to mark the recipe. Never issue a
-        // synchronous GPU readback, or show completion for a newly refilled shaker.
+        // Progress belongs to the contents. The overlay decides which steps are visible.
+        private bool TryGetCurrentObservation(FluidExperimentBody vessel, out TechniqueObservation state)
+        {
+            state = null;
+            return Available && vessel != null && Gpu == observedLiquid && observedGeneration == Gpu.SimulationGeneration
+                && observations.TryGetValue(vessel, out state) && state.ice == HasIce(vessel)
+                && (state.revision == Gpu.SnapshotRevision || state.signature.Same(CaptureSignature(vessel)));
+        }
+
         internal int ShakePercent(FluidExperimentBody vessel)
         {
-            if (!Available || vessel == null || !vessel.HasCap || !vessel.IsHeld
-                || !observations.TryGetValue(vessel, out var state) || state.ice != HasIce(vessel))
-                return 0;
-            if (state.revision != Gpu.SnapshotRevision && !state.signature.Same(CaptureSignature(vessel)))
-                return 0;
+            if (!TryGetCurrentObservation(vessel, out var state)) return 0;
             if (state.shaken) return 100;
             float elapsed = state.shakeTime / Mathf.Max(.2f, shakeCompletionDuration);
             float turns = (float)state.reversals / Mathf.Max(1, shakeMinimumReversals);
             return Mathf.Min(99, Mathf.FloorToInt(100f * Mathf.Min(elapsed, turns)));
+        }
+
+        // Technique flags travel with the liquid, even when the player changes vessels.
+        // Take the intersection so fresh, untreated ingredients invalidate completion.
+        internal CocktailTechnique CompletedTechniquesIn(FluidExperimentBody vessel)
+        {
+            if (!Available || vessel == null || Gpu.Snapshot == null) return CocktailTechnique.None;
+            var completed = CocktailTechnique.Stir | CocktailTechnique.Shake;
+            bool found = false;
+            foreach (var particle in Gpu.Snapshot)
+            {
+                if (particle.Active == 0 || particle.VesselId != vessel.Id || particle.VolumeMl <= 0) continue;
+                found = true;
+                completed &= (CocktailTechnique)particle.TechniqueFlags;
+                if (completed == CocktailTechnique.None) break;
+            }
+            return found ? completed : CocktailTechnique.None;
+        }
+
+        internal bool HasActiveSpoon(FluidExperimentBody vessel)
+        {
+            if (!Available || vessel == null || world.interactor == null) return false;
+            var spoon = world.interactor.Held;
+            return spoon != null && spoon.kind == LabItemKind.Spoon && spoon.SpoonLiquidVessel == vessel;
+        }
+
+        // A combined recipe can show stored stir progress while the shaker is in use.
+        internal int StirPercent(FluidExperimentBody vessel)
+        {
+            if (!TryGetCurrentObservation(vessel, out var state)) return 0;
+            if (state.stirred) return 100;
+
+            float motion = Mathf.Min(state.stirTime, stirCompletionDuration);
+            float uniform = Mathf.Min(state.UniformStirTime, stirUniformDuration);
+            float required = Mathf.Max(.1f, stirCompletionDuration + stirUniformDuration);
+            return Mathf.Clamp(Mathf.FloorToInt(100f * (motion + uniform) / required), 0, 99);
         }
 
         private void ResetTechniqueTracking()
@@ -93,7 +135,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         {
             Gpu.ReadbackNow();
             var observation = new TechniqueObservation { signature = CaptureSignature(vessel),
-                revision = Gpu.SnapshotRevision, ice = HasIce(vessel), lastReversal = techniqueTime };
+                revision = Gpu.SnapshotRevision, ice = HasIce(vessel) };
             observations[vessel] = observation;
             return observation;
         }
@@ -102,7 +144,8 @@ namespace Slainte.Bartending.FluidGpuExperiment
         public void ObserveTechniques(float dt)
         {
             SynchronizeGeneration();
-            if (!Available || dt <= 0 || !float.IsFinite(dt)) { observations.Clear(); return; }
+            if (!Available) { observations.Clear(); return; }
+            if (dt <= 0 || !float.IsFinite(dt)) return;
             techniqueTime += dt;
             // Rotation and the upright-return animation move the body around its pivot without shaking it.
             bool observeShakeSound = world.GameplaySfxEnabled && world.interactor != null
@@ -116,17 +159,10 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 bool shaking = vessel.kind == LabItemKind.Shaker && vessel.HasCap && vessel.IsHeld
                     && (vessel.Position - vessel.PreviousPosition).magnitude / dt >= shakeMinimumSpeed;
                 if (shaking && observeShakeSound) PlayShakeSound(vessel);
-                if (!stirring && !shaking)
-                {
-                    if (observations.TryGetValue(vessel, out var idle))
-                    {
-                        if (techniqueTime - idle.lastStir > stirMotionGrace)
-                        { idle.stirTime = 0; idle.uniformSince = -1; }
-                        if (!vessel.HasCap || !vessel.IsHeld || techniqueTime - idle.lastReversal > shakeMaximumReversalInterval)
-                        { idle.shakeTime = 0; idle.reversals = 0; idle.previousFastDirection = Vector2.zero; }
-                    }
-                    continue;
-                }
+                if (vessel.kind == LabItemKind.Shaker && (!vessel.HasCap || !vessel.IsHeld)
+                    && observations.TryGetValue(vessel, out var idle))
+                    idle.previousFastDirection = Vector2.zero;
+                if (!stirring && !shaking) continue;
                 if (!observations.TryGetValue(vessel, out var state)) state = BeginObservation(vessel);
                 else if (state.revision != Gpu.SnapshotRevision || state.ice != HasIce(vessel))
                 {
@@ -163,20 +199,23 @@ namespace Slainte.Bartending.FluidGpuExperiment
 
         private void ObserveStir(FluidExperimentBody vessel, TechniqueObservation state, float dt)
         {
+            if (state.stirred) return;
             state.stirTime += dt;
-            state.lastStir = techniqueTime;
             if (!state.attempted && state.stirTime >= stirAttemptDuration)
             {
                 Gpu.MarkCocktailTechnique(vessel, CocktailTechnique.None, true, false);
                 state.attempted = true;
             }
-            if (state.stirred || state.stirTime < stirCompletionDuration || techniqueTime < state.nextCheck) return;
-            state.nextCheck = techniqueTime + .1f;
-            if (!RefreshUnchanged(vessel, state)) return;
-            if (!IsStirring(vessel, dt)) { state.uniformSince = -1; return; }
-            if (!Gpu.CocktailMixtureUniform(vessel, stirCompositionTolerance)) { state.uniformSince = -1; return; }
-            if (state.uniformSince < 0) state.uniformSince = techniqueTime;
-            if (techniqueTime - state.uniformSince < stirUniformDuration) return;
+            if (state.stirTime < stirCompletionDuration || state.stirTime < state.nextStirCheck) return;
+            state.nextStirCheck = state.stirTime + .1f;
+            if (!RefreshUnchanged(vessel, state) || !IsStirring(vessel, dt)) return;
+            if (!Gpu.CocktailMixtureUniform(vessel, stirCompositionTolerance))
+            {
+                state.uniformStartStirTime = -1;
+                return;
+            }
+            if (state.uniformStartStirTime < 0) state.uniformStartStirTime = state.stirTime;
+            if (state.UniformStirTime < stirUniformDuration) return;
             Gpu.MarkCocktailTechnique(vessel, CocktailTechnique.Stir, true, false);
             state.stirred = true;
         }
@@ -184,18 +223,22 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private void ObserveShake(FluidExperimentBody vessel, TechniqueObservation state, float dt)
         {
             if (state.shaken) return;
-            if (techniqueTime - state.lastReversal > shakeMaximumReversalInterval)
-            {
-                // Start a fresh window. Otherwise every following tick forgets the
-                // previous direction, making the first reversal impossible after a pause.
-                state.lastReversal = techniqueTime;
-                state.reversals = 0; state.shakeTime = 0; state.previousFastDirection = Vector2.zero;
-            }
             Vector2 direction = (vessel.Position - vessel.PreviousPosition).normalized;
-            if (state.previousFastDirection.sqrMagnitude > .5f && Vector2.Dot(state.previousFastDirection, direction) <= 0)
-            { state.reversals++; state.lastReversal = techniqueTime; }
+            // Keep earned progress across pauses. A new stroke must reverse before it earns time.
+            if (state.previousFastDirection == Vector2.zero || techniqueTime - state.shakeWindowStart > shakeMaximumReversalInterval)
+            {
+                state.shakeWindowStart = techniqueTime;
+                state.hasRecentReversal = false;
+            }
+            else if (Vector2.Dot(state.previousFastDirection, direction) <= 0)
+            {
+                state.reversals++;
+                state.shakeWindowStart = techniqueTime;
+                state.hasRecentReversal = true;
+            }
             state.previousFastDirection = direction;
-            if (state.reversals > 0) state.shakeTime += dt;
+            if (!state.hasRecentReversal) return;
+            state.shakeTime += dt;
             if (state.reversals < shakeMinimumReversals || state.shakeTime < shakeCompletionDuration
                 || !RefreshUnchanged(vessel, state)) return;
             Gpu.MarkCocktailTechnique(vessel, CocktailTechnique.Shake, false, state.ice);

@@ -229,6 +229,8 @@ namespace Slainte.Bartending
             while (breaks.MoveNext()) yield return breaks.Current;
             CheckSizePreview(session, tropicalJuice, worldRect);
             CheckProductionControls(session, tropicalJuice, worldRect);
+            var stirProgress = CheckStirProgress(session, tropicalJuice.item, worldRect);
+            while (stirProgress.MoveNext()) yield return stirProgress.Current;
             var shakerReview = CheckShakerReview(session, tropicalJuice, worldRect);
             while (shakerReview.MoveNext()) yield return shakerReview.Current;
             var glassSurfaces = CheckGlassSurfaces(session, worldRect);
@@ -374,7 +376,7 @@ namespace Slainte.Bartending
 
         // 호출 횟수만으로 화면 잘림을 놓치지 않도록 실제 카메라 출력의 아홉 위치에서 알파를 읽는다.
         // Exercise the production supply entrypoints so the Canvas measurements reach
-        // the same instances players pick up. Stirring is reserved for the user's manual check.
+        // the same instances players pick up.
         private IEnumerator CheckShelfSizesAndFalls(GpuCraftingSession session, LiquorShopCatalog catalog)
         {
             var ingredients = FindFirstObjectByType<IngredientSelectionUI>();

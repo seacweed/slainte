@@ -126,7 +126,7 @@ namespace Slainte.Bartending
             public RectTransform Root;
             public TextMeshProUGUI Text;
             public GameObject Target;
-            public bool ShowShakeProgress;
+            public int ProgressLines;
             public bool IsGlass => Item is GlassController || (GpuBody != null && GpuBody.kind == LabItemKind.Glass);
         }
 
@@ -153,6 +153,7 @@ namespace Slainte.Bartending
         private bool missingTargetWarningShown;
         private float nextContentsRefreshTime;
 
+        internal CocktailTechnique RequiredTechniques { get; set; }
         public int VisibleVesselLabelCount => labels.Count;
         public void BindGpuWorld(FluidExperimentWorld world) => gpuWorld = world;
         public bool TryGetGpuVesselContentsText(FluidExperimentBody body, out string text)
@@ -673,10 +674,16 @@ namespace Slainte.Bartending
                 }
             }
 
+            contentsBuilder.Clear();
+            label.ProgressLines = totalMl > 0 ? AppendTechniqueProgress(label.GpuBody) : 0;
+            if (label.ProgressLines > 0 && label.Root.GetSiblingIndex() != rootRect.childCount - 1)
+                label.Root.SetAsLastSibling();
             if (isGlass)
             {
                 float capacityMl = label.GpuBody != null ? label.GpuBody.capacityMl : glass.CapacityMl;
-                label.Text.text = $"{totalMl:0.#} / {capacityMl:0.#} ml";
+                contentsBuilder.Append(totalMl.ToString("0.#")).Append(" / ")
+                    .Append(capacityMl.ToString("0.#")).Append(" ml");
+                label.Text.text = contentsBuilder.ToString();
                 return;
             }
 
@@ -691,16 +698,6 @@ namespace Slainte.Bartending
                     System.StringComparison.Ordinal);
             });
 
-            contentsBuilder.Clear();
-            var shaker = label.GpuBody;
-            label.ShowShakeProgress = shaker != null && shaker.kind == LabItemKind.Shaker
-                && shaker.IsHeld && shaker.HasCap && totalMl > 0 && gpuWorld.Cocktails != null;
-            if (label.ShowShakeProgress)
-            {
-                contentsBuilder.Append("<b>셰이킹</b>  ");
-                contentsBuilder.Append(gpuWorld.Cocktails.ShakePercent(shaker));
-                contentsBuilder.AppendLine("%");
-            }
             if (visibleVolumes.Count == 0)
             {
                 contentsBuilder.AppendLine("비어 있음");
@@ -723,6 +720,35 @@ namespace Slainte.Bartending
             contentsBuilder.Append(totalMl.ToString("0.#"));
             contentsBuilder.Append(" ml");
             label.Text.text = contentsBuilder.ToString();
+        }
+
+        private int AppendTechniqueProgress(FluidExperimentBody vessel)
+        {
+            if (vessel == null || gpuWorld.Cocktails == null) return 0;
+            var techniques = gpuWorld.Cocktails;
+            bool stirring = techniques.HasActiveSpoon(vessel);
+            bool shaking = vessel.kind == LabItemKind.Shaker && vessel.IsHeld && vessel.HasCap;
+            if (!stirring && !shaking) return 0;
+
+            // Keep both steps visible for a combined recipe and carry completed steps across pours.
+            const CocktailTechnique both = CocktailTechnique.Stir | CocktailTechnique.Shake;
+            bool showBoth = (RequiredTechniques & both) == both;
+            var completed = techniques.CompletedTechniquesIn(vessel);
+            bool stirred = (completed & CocktailTechnique.Stir) != 0;
+            bool shaken = (completed & CocktailTechnique.Shake) != 0;
+            int lines = 0;
+            if (stirring || showBoth || stirred)
+            {
+                contentsBuilder.Append("<b>스터</b>  ").Append(stirred ? 100 : techniques.StirPercent(vessel)).AppendLine("%");
+                lines++;
+            }
+            if (shaking || showBoth || shaken)
+            {
+                int shakePercent = shaken ? 100 : techniques.ShakePercent(vessel);
+                contentsBuilder.Append("<b>셰이킹</b>  ").Append(shakePercent).AppendLine("%");
+                lines++;
+            }
+            return lines;
         }
 
         private void UpdateLabelPositions()
@@ -756,7 +782,15 @@ namespace Slainte.Bartending
                 size.y = label.IsGlass
                     ? Mathf.Max(36f, label.Text.fontSize + 16f)
                     : Mathf.Max(50f, size.y);
-                if (label.ShowShakeProgress) size.y += label.Text.fontSize * 1.25f;
+                if (label.ProgressLines > 0)
+                {
+                    size.y += label.ProgressLines * label.Text.fontSize * 1.25f;
+                    // The label rect uses screen pixels, while TMP and its padding use canvas units.
+                    float scale = label.Text.canvas.scaleFactor;
+                    size.x = Mathf.Max(size.x, (label.Text.preferredWidth + 20f) * scale);
+                    size.y = Mathf.Max(size.y, (label.Text.preferredHeight + 16f) * scale);
+                    size = Vector2.Min(size, viewportRect.size);
+                }
                 float x = Mathf.Max(left.x, right.x)
                     + Mathf.Max(0f, settings.contentsLabelOffsetPixels.x);
                 if (x + size.x > viewportRect.xMax)

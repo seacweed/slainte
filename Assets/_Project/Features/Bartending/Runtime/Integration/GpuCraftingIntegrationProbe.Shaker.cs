@@ -191,10 +191,37 @@ namespace Slainte.Bartending
                 Require(progress > 0 && progress < 100, $"Unexpected shake progress: {progress}%.");
                 yield return new WaitForSecondsRealtime(.15f);
                 ExpectLabel(progress);
-                for (int i = 0; i < 60; i++) Tick();
+                for (int i = 0; i < 150; i++) Tick();
+                world.Cocktails.ObserveTechniques(0);
                 yield return new WaitForSecondsRealtime(.15f);
-                ExpectLabel(0);
-                Move(60);
+                ExpectLabel(progress);
+                Move(12);
+                int resumed = world.Cocktails.ShakePercent(shaker);
+                Require(resumed > progress && resumed < 100, $"Shake did not resume: {progress}% -> {resumed}%.");
+
+                // Even a quick release must start a new stroke without losing the batch.
+                shaker.SetHeld(false);
+                Tick();
+                shaker.SetHeld(true);
+                Move(1);
+                yield return new WaitForSecondsRealtime(.15f);
+                ExpectLabel(resumed);
+                Move(18);
+                int nearEnd = world.Cocktails.ShakePercent(shaker);
+                Require(nearEnd >= 85 && nearEnd < 100, $"Unexpected shake progress before second pause: {nearEnd}%.");
+                for (int i = 0; i < 100; ++i) Tick();
+                for (int i = 0; i < 10; ++i)
+                {
+                    shaker.SetHeldPose(shaker.Position + Vector2.right * .06f, 0);
+                    shaker.ApplyHeldPose();
+                    Tick();
+                }
+                liquid.ReadbackNow();
+                yield return new WaitForSecondsRealtime(.15f);
+                ExpectLabel(nearEnd);
+                Require((world.Cocktails.CompletedTechniquesIn(shaker) & CocktailTechnique.Shake) == 0,
+                    "One-way travel after a pause incorrectly completed shaking.");
+                Move(12);
                 liquid.ReadbackNow();
                 yield return new WaitForSecondsRealtime(.15f);
                 ExpectLabel(100);
@@ -205,7 +232,33 @@ namespace Slainte.Bartending
                 shaker.SetShakerClosure(FluidExperimentShakerClosure.Open);
                 yield return new WaitForSecondsRealtime(.15f);
                 ExpectLabel(-1);
-                Checks.Add($"shaker label 0 -> {progress}% -> pause/reset -> 100% with GPU shake flags, hidden when open");
+                Checks.Add($"shaker label 0 -> {progress}% held 3s -> {resumed}% retained on re-grip -> "
+                    + $"{nearEnd}% held 2s and during one-way travel -> 100% with GPU shake flags, hidden when open");
+
+                liquid.ResetSimulation();
+                shaker.SetShakerClosure(FluidExperimentShakerClosure.Closed);
+                Require(world.Cocktails.ShakePercent(shaker) == 0, "Stale shake progress after simulation reset.");
+                Require(liquid.Fill(shaker, juice.item, 10) >= 9.99f, "Cannot refill shaker for ingredient test.");
+                Tick();
+                Move(18);
+                int beforeAddition = world.Cocktails.ShakePercent(shaker);
+                Require(beforeAddition > 0 && beforeAddition < 100, "Missing partial shake before refill.");
+                shaker.SetShakerClosure(FluidExperimentShakerClosure.Open);
+                Tick();
+                Require(world.Cocktails.ShakePercent(shaker) == beforeAddition, "Opening lost partial shake progress.");
+                Require(liquid.Fill(shaker, juice.item, 5) >= 4.99f, "Missing fresh liquid in shaker.");
+                Tick();
+                liquid.ReadbackNow();
+                Require(liquid.VolumeIn(shaker.Id) >= 14.99f, "Fresh liquid did not enter the shaker.");
+                shaker.SetShakerClosure(FluidExperimentShakerClosure.Closed);
+                yield return new WaitForSecondsRealtime(.15f);
+                ExpectLabel(0);
+                Move(8);
+                int restarted = world.Cocktails.ShakePercent(shaker);
+                Require(restarted > 0 && restarted < beforeAddition, "Stale partial shake after adding fresh liquid.");
+                yield return new WaitForSecondsRealtime(.15f);
+                ExpectLabel(restarted);
+                Checks.Add($"shake paused at {beforeAddition}% -> add 5 ml -> 0% -> {restarted}% after resuming");
             }
             finally
             {

@@ -990,7 +990,7 @@ namespace Slainte.EditorTools
             recipe.glassId = ParseGlass(First(row, "잔 Glass", "glass"));
             recipe.iceRequirement = ParseIce(First(row, "얼음 유무 Ice", "ice"));
             recipe.requiredIceCount = recipe.iceRequirement == IceRequirement.None ? 0 : -1;
-            recipe.requiredTechnique = ParseTechnique(First(row, "제작 방식 Skill", "technique"));
+            recipe.requiredTechnique = CocktailRecipeCsvLoader.ParseTechnique(First(row, "제작 방식 Skill", "technique"));
             recipe.shakeIceRequirement =
                 (recipe.requiredTechnique & CocktailTechnique.Shake) != 0
                     ? recipe.iceRequirement
@@ -1372,15 +1372,6 @@ namespace Slainte.EditorTools
             if (label.Contains("과일 주스")) return BottleLiquidType.Juice;
             if (label.Contains("시럽")) return BottleLiquidType.Syrup;
             return BottleLiquidType.Other;
-        }
-
-        private static CocktailTechnique ParseTechnique(string value)
-        {
-            string label = LocalizedLabel(value);
-            if (label.Contains("셰이") || label.Contains("쉐이")) return CocktailTechnique.Shake;
-            if (label.Contains("스터")) return CocktailTechnique.Stir;
-            if (label.Contains("빌드")) return CocktailTechnique.Build;
-            return CocktailTechnique.None;
         }
 
         private static IceRequirement ParseIce(string value)
