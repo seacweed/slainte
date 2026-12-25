@@ -100,6 +100,40 @@ namespace Slainte.Bartending.FluidGpuExperiment
                     && (best == null || EnsureVisualGroup(vessel).sequence > EnsureVisualGroup(best).sequence)) best = vessel;
             return best;
         }
+        // Use the same container as the draw order, including a spoon resting in a glass.
+        private readonly List<SpriteRenderer> maskedSpoons = new List<SpriteRenderer>();
+        private MaterialPropertyBlock spoonProperties;
+
+        internal void BindSpoonSurface(uint owner, RenderTexture surface, Transform quad)
+        {
+            foreach (var pair in visualContainers)
+            {
+                if (pair.Key.kind != LabItemKind.Spoon || pair.Value.Id != owner) continue;
+                var art = pair.Key.GetComponentInChildren<SpriteRenderer>();
+                if (art == null) continue;
+                spoonProperties ??= new MaterialPropertyBlock();
+                art.GetPropertyBlock(spoonProperties);
+                spoonProperties.SetTexture("_VesselSurface", surface);
+                spoonProperties.SetMatrix("_WorldToLiquidQuad", quad.worldToLocalMatrix);
+                spoonProperties.SetFloat("_UseVesselSurface", 1f);
+                art.SetPropertyBlock(spoonProperties);
+                maskedSpoons.Add(art);
+            }
+        }
+
+        internal void ClearSpoonSurfaces()
+        {
+            foreach (var art in maskedSpoons)
+            {
+                if (art == null) continue;
+                art.GetPropertyBlock(spoonProperties);
+                spoonProperties.SetFloat("_UseVesselSurface", 0f);
+                spoonProperties.SetTexture("_VesselSurface", Texture2D.blackTexture);
+                art.SetPropertyBlock(spoonProperties);
+            }
+            maskedSpoons.Clear();
+        }
+
         public void UpdateVisualSorting()
         {
             if (!ObjectSortingActive)

@@ -59,6 +59,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
 
         private void HideOwnedLiquidLayers()
         {
+            if (world != null) world.ClearSpoonSurfaces();
             foreach (var layer in ownedLiquidLayers.Values) if (layer.renderer != null) layer.renderer.forceRenderingOff = true;
             foreach (var layer in fadingLiquidLayers) if (layer.renderer != null) layer.renderer.forceRenderingOff = true;
         }
@@ -154,6 +155,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             renderer.transform.localScale = new Vector3(Vector3.Dot(topRight - bottomLeft, camera.transform.right) * .5f * scale,
                 Vector3.Dot(topRight - bottomLeft, camera.transform.up) * .5f * scale, 1);
             renderer.forceRenderingOff = false;
+            if (owner != 0) world.BindSpoonSurface(owner, texture, renderer.transform);
         }
         private static void SetLiquidLayerProjection(Camera camera, MaterialPropertyBlock properties, Matrix4x4 surfaceWorldToClip)
         {
@@ -178,6 +180,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         }
         private void DisposeOwnedLiquidLayers()
         {
+            if (world != null) world.ClearSpoonSurfaces();
             foreach (var layer in ownedLiquidLayers.Values) DestroyLiquidLayer(layer);
             foreach (var layer in cachedLiquidLayers) DestroyLiquidLayer(layer);
             foreach (var layer in fadingLiquidLayers) DestroyLiquidLayer(layer);
