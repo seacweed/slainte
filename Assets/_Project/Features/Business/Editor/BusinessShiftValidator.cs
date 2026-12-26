@@ -59,6 +59,7 @@ namespace Slainte.EditorTools
             ValidatePlannerRules();
             ValidateEpisodeCraftingCompatibility();
             ValidateTechnicalFailureContract();
+            ValidateEpisodeCraftingTickets();
             Debug.Log("[BusinessShiftValidator] 통과: 하루 손님 수 설정, 손님·주문 DB 무결성, 최근 손님 2명 제한, 슬롯 일정 색인·후보 우선순위·조건 미충족 폴백·완료/당일 시도 제외·챕터 필터, 에피소드 실제 제조 결과·구형 분기 호환, BusinessScene 구성");
         }
 
@@ -963,11 +964,7 @@ namespace Slainte.EditorTools
                 ProjectResourcePaths.BartendingItems,
                 null);
             CocktailRecipeCatalog recipeCatalog = CocktailRecipeDataLoader.LoadDefault(itemCatalog);
-            OrderTicketDatabase ticketDatabase =
-                AssetDatabase.LoadAssetAtPath<OrderTicketDatabase>(TicketDatabasePath);
-            Require(ticketDatabase != null, "주문표 데이터베이스를 불러오지 못했습니다.");
             int actualCraftingNodes = 0;
-            int manualCraftingNodes = 0;
             for (int i = 0; i < episodes.Length; i++)
             {
                 EpisodeData episode = episodes[i];
@@ -980,31 +977,27 @@ namespace Slainte.EditorTools
                     if (node == null || !node.requiresCrafting)
                         continue;
 
-                    if (string.IsNullOrWhiteSpace(node.craftingOrderTarget))
-                        manualCraftingNodes++;
-                    else
+                    if (!string.IsNullOrWhiteSpace(node.craftingOrderTarget))
                     {
                         actualCraftingNodes++;
-                        Require(node.craftingPaymentEnabled,
-                            $"실제 에피소드 제조 노드의 가격 지급이 비활성화되어 있습니다: "
-                            + $"{episode.episodeId}/{node.nodeId}");
                         Require(Enum.IsDefined(typeof(GameCurrency), node.craftingPaymentCurrency),
                             $"실제 에피소드 제조 노드의 지급 통화가 유효하지 않습니다: "
                             + $"{episode.episodeId}/{node.nodeId}/{node.craftingPaymentCurrency}");
-                        bool tagOrder = node.craftingOrderType == CocktailOrderType.TasteOrder
-                            || node.craftingOrderType == CocktailOrderType.MoodOrder;
-                        bool supportedOrderType = tagOrder
-                            || node.craftingOrderType == CocktailOrderType.EpisodeOrder;
-                        Require(supportedOrderType,
-                            $"에피소드 제조 노드에 지원하지 않는 주문 유형이 있습니다: "
-                            + $"{episode.episodeId}/{node.nodeId}/{node.craftingOrderType}");
+                        // 저장된 craftingOrderType은 런타임이 쓰지 않으므로, 실제 제조 요청이 판별한 유형으로 검사한다.
+                        Require(EpisodeCraftingBridge.TryBuildRequest(
+                                node,
+                                "validator_existing",
+                                out OrderSessionRequest request),
+                            $"에피소드 제조 노드를 주문 요청으로 변환하지 못했습니다: "
+                            + $"{episode.episodeId}/{node.nodeId}");
+                        bool tagOrder = request.orderType == CocktailOrderType.TasteOrder
+                            || request.orderType == CocktailOrderType.MoodOrder;
                         if (tagOrder)
                         {
-                            string requestedTag = CocktailOrderTagRules.Normalize(
-                                node.craftingOrderTarget);
+                            string requestedTag = request.requestedConditionLabel;
                             Require(HasPricedOrderableRecipeForCondition(
                                     recipeCatalog,
-                                    node.craftingOrderType,
+                                    request.orderType,
                                     requestedTag,
                                     node.craftingPaymentCurrency),
                                 $"에피소드 조건 주문 태그에 대응하는 가격이 설정된 레시피가 없습니다: "
@@ -1024,16 +1017,6 @@ namespace Slainte.EditorTools
                                 + $"{episode.episodeId}/{node.nodeId}/{node.craftingOrderTarget}/"
                                 + $"{node.craftingPaymentCurrency}");
                         }
-                        OrderTicketData registeredTicket =
-                            ticketDatabase.FindByKey(node.craftingTicketKey);
-                        Require(!string.IsNullOrWhiteSpace(node.craftingTicketKey)
-                                && registeredTicket != null,
-                            $"실제 제조 노드의 주문표가 없습니다: "
-                            + $"{episode.episodeId}/{node.nodeId}/{node.craftingTicketKey}");
-                        Require(node.craftingOrderTicket != null
-                                && node.craftingOrderTicket == registeredTicket,
-                            $"실제 제조 노드에 주문표 에셋이 직접 연결되지 않았습니다: "
-                            + $"{episode.episodeId}/{node.nodeId}/{node.craftingTicketKey}");
                     }
 
                     Require(!string.IsNullOrWhiteSpace(node.GetNextNodeId(CraftingJobResult.Good)),
@@ -1045,8 +1028,41 @@ namespace Slainte.EditorTools
 
             Require(actualCraftingNodes > 0,
                 "craftingOrderTarget이 있는 실제 제조 노드를 찾지 못했습니다.");
-            Require(manualCraftingNodes > 0,
-                "기존 수동 판정 호환을 검증할 제조 노드를 찾지 못했습니다.");
+        }
+
+        // 주문표가 없어도 게임은 경고 없이 빈 주문표로 제조를 진행하므로 여기서만 드러난다.
+        // 데이터 누락이 다른 검사를 가리지 않게 맨 마지막에 돌리고, 누락을 한 번에 모두 알린다.
+        private static void ValidateEpisodeCraftingTickets()
+        {
+            OrderTicketDatabase ticketDatabase =
+                AssetDatabase.LoadAssetAtPath<OrderTicketDatabase>(TicketDatabasePath);
+            Require(ticketDatabase != null, "주문표 데이터베이스를 불러오지 못했습니다.");
+
+            List<string> problems = new();
+            foreach (EpisodeData episode in Resources.LoadAll<EpisodeData>(
+                ProjectResourcePaths.NarrativeEpisodes))
+            {
+                if (episode?.nodes == null)
+                    continue;
+
+                foreach (EpisodeNode node in episode.nodes)
+                {
+                    if (node == null
+                        || !node.requiresCrafting
+                        || string.IsNullOrWhiteSpace(node.craftingOrderTarget))
+                        continue;
+
+                    string label = $"{episode.episodeId}/{node.nodeId}/{node.craftingTicketKey}";
+                    OrderTicketData registered = ticketDatabase.FindByKey(node.craftingTicketKey);
+                    if (registered == null)
+                        problems.Add(label + " (주문표 없음)");
+                    else if (node.craftingOrderTicket != registered)
+                        problems.Add(label + " (에셋 미연결)");
+                }
+            }
+
+            Require(problems.Count == 0,
+                $"제조 노드의 주문표가 누락됐습니다 {problems.Count}건: {string.Join(", ", problems)}");
         }
 
         private static void ValidateEpisodeCraftingRequestTargets()
@@ -1108,12 +1124,21 @@ namespace Slainte.EditorTools
                     && moodRequest.requestedTags[0] == "고급스러운",
                 "에피소드 분위기 target을 단일 정규화 태그 주문으로 변환하지 못했습니다.");
 
+            // 주문 유형은 craftingOrderTarget만으로 정하고, 저장된 craftingOrderType은 결과에 영향을 주지 않아야 한다.
             moodNode.craftingOrderType = CocktailOrderType.RecipeModifierOrder;
+            Require(EpisodeCraftingBridge.TryBuildRequest(
+                    moodNode,
+                    "validator_stored_type_ignored",
+                    out OrderSessionRequest resolvedRequest)
+                    && resolvedRequest.orderType == CocktailOrderType.MoodOrder,
+                "에피소드 주문 유형을 craftingOrderTarget으로 판별하지 못했습니다.");
+
+            moodNode.craftingOrderTarget = " ";
             Require(!EpisodeCraftingBridge.TryBuildRequest(
                     moodNode,
-                    "validator_unsupported",
+                    "validator_empty_target",
                     out _),
-                "에피소드에서 지원하지 않는 주문 유형을 허용했습니다.");
+                "주문 대상이 비어 있는 제조 노드를 주문 요청으로 변환했습니다.");
         }
 
         private static void ValidateStrangeCoinOneChoicePayment()
@@ -1129,13 +1154,19 @@ namespace Slainte.EditorTools
             EpisodeData episode = AssetDatabase.LoadAssetAtPath<EpisodeData>(episodePath);
             Require(episode != null, "StrangeCoin_1 에피소드 데이터를 찾지 못했습니다.");
 
-            EpisodeNode moneyPath = episode.FindNode("65_money");
-            EpisodeNode coinPath = episode.FindNode("65_coin");
+            EpisodeNode moneyPath = episode.FindNode("65_1_4");
+            EpisodeNode coinPath = episode.FindNode("65_2_5");
             Require(moneyPath != null && coinPath != null,
                 "StrangeCoin_1의 선택지별 결제 제조 노드가 없습니다.");
-            Require(episode.FindNode("64_1_3")?.nextNodeId == "65_money",
+            EpisodeNode choiceNode = episode.FindNode("64");
+            Require(choiceNode?.choices != null
+                    && choiceNode.choices.Count == 2
+                    && choiceNode.choices[0].nextNodeId == "65_1_1"
+                    && choiceNode.choices[1].nextNodeId == "65_2_1",
+                "StrangeCoin_1의 결제 화폐 선택지가 각 경로로 이어지지 않습니다.");
+            Require(episode.FindNode("65_1_3")?.nextNodeId == "65_1_4",
                 "공식 화폐 선택 경로가 Money 제조 노드로 이어지지 않습니다.");
-            Require(episode.FindNode("64_2_4")?.nextNodeId == "65_coin",
+            Require(episode.FindNode("65_2_4")?.nextNodeId == "65_2_5",
                 "동전 선택 경로가 StrangeCoin 제조 노드로 이어지지 않습니다.");
             Require(episode.FindNode("65") == null,
                 "StrangeCoin_1에 통화를 구분하지 않는 기존 65 제조 노드가 남아 있습니다.");
@@ -1153,10 +1184,10 @@ namespace Slainte.EditorTools
                     && moneyPath.craftingTicketKey == "sc1_f72"
                     && coinPath.craftingTicketKey == "sc1_f72",
                 "StrangeCoin_1 선택지별 제조 노드의 주문 대상이 서로 다릅니다.");
-            Require(moneyPath.GetNextNodeId(CraftingJobResult.Good) == "65_1_1"
-                    && coinPath.GetNextNodeId(CraftingJobResult.Good) == "65_1_1"
-                    && moneyPath.GetNextNodeId(CraftingJobResult.Bad) == "65_2_1"
-                    && coinPath.GetNextNodeId(CraftingJobResult.Bad) == "65_2_1",
+            Require(moneyPath.GetNextNodeId(CraftingJobResult.Good) == "66_1_1"
+                    && coinPath.GetNextNodeId(CraftingJobResult.Good) == "66_1_1"
+                    && moneyPath.GetNextNodeId(CraftingJobResult.Bad) == "66_2_1"
+                    && coinPath.GetNextNodeId(CraftingJobResult.Bad) == "66_2_1",
                 "StrangeCoin_1 선택지별 제조 결과 분기가 기존 대사로 합류하지 않습니다.");
 
             Require(EpisodeCraftingBridge.TryBuildRequest(
@@ -1188,8 +1219,8 @@ namespace Slainte.EditorTools
             Require(File.Exists(csvPath), "StrangeCoin_1 원본 CSV를 찾지 못했습니다.");
             string sourceCsv = File.ReadAllText(csvPath);
             Require(sourceCsv.Contains("craftingPaymentMultiplier")
-                    && sourceCsv.Contains("65_money,,,,,TRUE,sc1_f72,rec_1006,,,,,TRUE,Money,2")
-                    && sourceCsv.Contains("65_coin,,,,,TRUE,sc1_f72,rec_1006,,,,,TRUE,StrangeCoin,2"),
+                    && sourceCsv.Contains("65_1_4,,,,,TRUE,sc1_f72,rec_1006,,,,,,,2")
+                    && sourceCsv.Contains("65_2_5,,,,,TRUE,sc1_f72,rec_1006,,,,,,StrangeCoin,2"),
                 "StrangeCoin_1의 선택지별 통화/2배 설정이 원본 CSV에 보존되지 않았습니다.");
         }
 

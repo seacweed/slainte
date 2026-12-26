@@ -135,6 +135,13 @@ CSV 작성 방법은 [../narrative/episode-csv-guide.md](../narrative/episode-cs
 - 없으면 새 entry를 추가 (다른 필드는 비워둠)
 - 파일명이 `_closed`로 끝나면(예: `mid_closed.png`) **별도 expression을 만들지 않고**, 앞부분(`mid`)과 `{앞부분}_left`, `{앞부분}_right` expression들의 `blinkSprite`에 그 스프라이트를 연결(항상 덮어씀). 대응하는 expression이 하나도 없으면 경고만 남기고 건너뜀
 - 단, 파일명이 정확히 `closed`(접두어 없이 단독)이면 이 규칙에서 제외되어 일반 파일처럼 `key: closed`인 expression을 만들고 `sprite`를 채움
+- **애니메이션 프레임**: 같은 이름에 번호(1~2자리)가 붙은 파일이 두 장 이상이면 하나의 표정으로 묶음
+  - `smile_01`, `smile_02` → `smile_anim`(단일 재생). 마지막 번호가 멈춰 있을 `sprite`, 그 앞 번호들이 `frames`
+  - `smile_01_loop`, `smile_02_loop` → `smile_loop`(반복 재생). 모든 번호가 `frames`
+  - 정지 표정(`smile`)이 없으면 단일 재생의 마지막 장(없으면 반복의 첫 장)으로 만들어 줌. 이미 있으면 그대로 둠
+  - 다시 임포트해도 프레임별 `duration`과 `overlaySprite`는 순번 기준으로 유지. 새 프레임은 0.1초
+  - Sprite Mode가 Single이 아닌 프레임은 경고
+  - `_closed` 스프라이트는 `{앞부분}_anim`에도 연결됨
 - `defaultSprite`, `overlaySprite`, `blinkOverlaySprite`는 전혀 건드리지 않음 — 오버레이 연결은 직접 채워야 함
 
 ---

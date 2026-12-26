@@ -1,6 +1,6 @@
 # 알려진 미해결 이슈
 
-기준일: 2026-09-02
+기준일: 2026-12-26
 
 병합된 다른 작업자 브랜치의 임시 인수인계 문서를 정리하며 확인된, 아직 해결 여부가 검증되지 않은 항목을 모은다. 항목이 해결되면 이 문서에서 제거한다.
 
@@ -41,6 +41,22 @@ finalAlpha = A_N / D
 ## 통합 Resources 구조 검증기의 이전 개수 기준
 
 `RuntimeResourceStructureValidator`는 아직 바텐딩 `ItemDef` 18개, `ItemData` 120개, `CocktailRecipeDef` 94개를 기대한다. 현재 실제 기준은 `ItemDef` 15개, `ItemData` 0개, 기본 `CocktailRecipeDef` 21개이므로 이 통합 검증기는 현재 상태에서 실패한다. 바텐딩 전용 `기획 CSV 에셋 검증`은 새 개수와 직접 판정을 기준으로 통과한다. 통합 검증기의 기대값 또는 개수 검사 방식을 별도 수정해야 한다.
+
+## 바텐딩 상호작용 검증 — 플레이 단계의 액체 용량 검사 실패
+
+`Slainte > Bartending > Validate Interaction UI And Rotation`이 편집 모드 단계는 통과하지만, 플레이 단계에서 `Tracked test liquid volume is incorrect. expected=37.5, actual=0`으로 멈춘다. 그 뒤의 검사는 실행되지 않는다.
+
+원인 추정(미확인): 검증은 레거시 액체 입자(`LiquidParticleData`)를 만들어 넣는데, `VesselLiquidTracker.BuildComposition()`은 GPU 액체가 동작 중이면 GPU 스냅샷으로만 용량을 계산한다. 검증 당시 GPU 액체가 켜져 있었는지부터 확인한 뒤, 검증이 현재 백엔드에 맞게 테스트 액체를 넣도록 고친다.
+
+## 에피소드 제조 노드의 주문표 누락
+
+아래 노드는 `craftingTicketKey`에 해당하는 주문표 에셋이 없다. 코드상 경고 없이 빈 주문표로 제조가 진행되며, `슬롯 기반 영업 검증`이 마지막 단계에서 누락 목록을 알려 주며 실패한다. 주문표를 만들어 `OrderTicketDatabase`에 등록하고 노드에 연결하면 해결된다.
+
+| 에피소드 / 노드 | 없는 주문표 키 |
+|---|---|
+| `TheLittles_3` / `48_1_3` | `tl3_sally` |
+| `TheLittles_3` / `48_2_50` | `tl3_f54` |
+| `Memory` / `56` (작업 중인 에피소드) | `mm_F54` |
 
 ## 관련 문서
 

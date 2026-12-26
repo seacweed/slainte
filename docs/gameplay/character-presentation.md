@@ -1,9 +1,15 @@
 # 캐릭터 표시 & 대화 렌더링
 
+테스트와 값 조정 방법은 기획자용 매뉴얼 [character-animation-guide.md](character-animation-guide.md) 참고.
+
 ## 캐릭터 표시 (`Assets/_Project/Features/Business/Runtime/Presentation/`, `CharacterData`/`CharacterSlotEntry`는 `Runtime/Conversation/Episode/`)
 
-- `CharacterView` — 프리팹 루트에 부착. `Setup(Sprite, Sprite?, blinkSprite?, blinkOverlaySprite?)` + `SwapSprite(Sprite, Sprite?, blinkSprite?, blinkOverlaySprite?)` + `PlayAppearAnimation()` / `PlayDisappearAnimation()` 제공. fade+rise+pop 애니메이션 처리. 슬롯 하단 기준으로 배치.
-  - **깜빡임**: 등장 애니메이션 완료 후 자동 시작. 5~15초 랜덤 간격으로 눈 감은 스프라이트로 교체 후 1초 뒤 복원. `blinkSprite`가 null이면 비활성화. `SwapSprite` 호출 시 새 blink 스프라이트로 재시작. 퇴장 애니메이션 시작 시 중단.
+- `CharacterView` — 프리팹 루트에 부착. `Setup(CharacterExpression)` + `SetExpression(CharacterExpression)` + `PlayAppearAnimation()` / `PlayDisappearAnimation()` 제공. 슬롯 하단 기준으로 배치.
+  - **등장**: 검은 실루엣이 `riseDistance`만큼 떠오르며 alpha 0→1(`appearFadeDuration` 0.35초) → 완전히 나타난 뒤 원래 색으로 바뀌면서(`appearRevealDuration` 0.24초) `popHeight`만큼 튀어 오른다(`popDuration`).
+  - **퇴장**: 내려가며 검게 덮이고(`disappearCoverDuration` 0.35초) → 완전히 검어진 뒤 실루엣째로 alpha 1→0(`disappearFadeDuration` 0.25초). 하강 거리 `sinkDistance`는 두 구간에 걸쳐 나뉜다. 등장 도중 퇴장하면 그 순간의 값에서 이어 간다.
+  - 실루엣은 `Image.color`를 검정으로 곱해 만든다(셰이더·추가 스프라이트 없음). 본체와 오버레이에 똑같이 적용된다.
+  - **표정 재생**: 아래 "표정 애니메이션" 참고.
+  - **깜빡임**: 등장이 끝나고 표정이 멈춘 상태에서 5~15초 랜덤 간격으로 눈 감은 스프라이트로 교체 후 1초 뒤 복원. `blinkSprite`가 null이면 비활성화. 단일 재생은 끝난 뒤부터 깜빡이고, 반복 재생 중에는 깜빡이지 않는다. 표정이 바뀌면 새 blink 스프라이트로 재시작하고, 같은 표정이 이어지면 간격을 유지한다. 퇴장 시작 시 중단.
   - `sprite`가 null이면 `_image` 컴포넌트를 비활성화 (overlay만 있는 캐릭터에 사용). Inspector에서 `blinkDuration`(기본 1s), `blinkIntervalMin`(5s), `blinkIntervalMax`(15s) 조정 가능.
   - `ApplySlotLayout(slot)` — 슬롯 높이(1440, 화면 전체)를 채우고 `HeightControlsWidth` ARF로 스프라이트 원본 비율 유지하며 너비 자동 결정. 슬롯의 x 위치가 캐릭터 수평 중심.
   - `AttachOverlayToFrontContainer(frontContainer)` — `VisualOverlay` 자식을 `frontContainer`로 reparent(`worldPositionStays: true`). 이후 애니메이션/alpha는 `Visual`과 동기화됨. `OnDestroy` 시 overlay GameObject 자동 정리.
@@ -11,18 +17,36 @@
   - 프리팹 자식 구조: `Visual`(바 테이블 뒤) + `VisualOverlay`(바 테이블 앞). overlay sprite가 null이면 `VisualOverlay`는 비활성화됨.
 - `CharacterStage` — 슬롯 배열을 관리하고 `CharacterView`를 생성. `_activeViews`(key→view)와 `_activeSlotIndices`(key→슬롯 인덱스)로 현재 스테이지 상태를 추적합니다.
   - `ShowCharacters(IReadOnlyList<CharacterSlotEntry>, onAllShown)` — 신규 캐릭터는 입장 애니메이션, 기존 캐릭터는 스프라이트 교체만 수행. 점유된 슬롯을 추적해 신규 캐릭터는 지정 슬롯 또는 빈 슬롯에 배정합니다.
-  - `SwapExpression(characterKey, expressionKey)` — 이미 스테이지에 있는 캐릭터의 표정만 교체.
+  - `SwapExpression(characterKey, expressionKey)` — 이미 스테이지에 있는 캐릭터의 표정만 교체. 애니메이션 표정 키도 그대로 쓸 수 있다.
   - `TryGetSlotIndex(key)` / `TryGetSlotIndexByDisplayName(name)` — 무대에 있는 화자의 슬롯 인덱스. 이름 조회는 키가 없는 기존 손님 대사 에셋용.
   - `TryGetSlotCenterX(index, space)` — 슬롯 사각형 중심 X를 지정한 공간(카메라 리그의 FrontWorld)의 로컬 좌표로 반환. 리그의 확대·이동과 무관한 값이라 캐시해 쓴다.
   - `CustomerSpawner`(영업 씬 손님)와 `EpisodeRunner`(에피소드) 모두 `CharacterStage` 하나를 공유합니다.
   - **슬롯 크기**: 화면은 QHD(2560×1440) 밖으로 나가지 않는다. 1인 슬롯 5개는 510×1440(중심 X 0, ±510, ±1020), 2인 슬롯 4개는 인접한 두 칸의 합 1020×1440(중심 X ±255, ±765).
 - `CharacterSlotEntry` — `{ characterKey, expressionKey, slotIndex, layer }`. `slotIndex`가 0 이상이면 해당 인덱스 슬롯에 직접 배치, `-1`(기본값)이면 빈 슬롯에 자동 배정. 슬롯 인덱스: 0=Center, 1=Left, 2=Right, 3=Left2, 4=Right2, 5~8=Interaction0~3(통합 스프라이트 전용). `layer`(기본 0)는 캐릭터끼리의 앞뒤로, 클수록 앞이다. `CharacterStage.ApplyLayerOrder`가 슬롯과 테이블 앞 오버레이의 형제 순서를 layer 순으로 다시 세우고, 같으면 슬롯 목록·등장 순서를 유지한다. 레이어를 한 번도 쓰지 않은 무대는 씬에 배치된 순서를 그대로 둔다.
-- `CharacterData` — 캐릭터 1명 = 파일 1개. `defaultSprite` + `defaultOverlaySprite` + `List<ExpressionEntry>` (`{ key, sprite, overlaySprite, blinkSprite, blinkOverlaySprite }`)로 모든 표정을 하나의 에셋에 보관.
+- `CharacterData` — 캐릭터 1명 = 파일 1개. `defaultSprite` + `defaultOverlaySprite` + `List<ExpressionEntry>` (`{ key, sprite, overlaySprite, blinkSprite, blinkOverlaySprite, playMode, frames }`)로 모든 표정을 하나의 에셋에 보관.
+  - `ResolveExpression(expressionKey)` — 기본값 폴백까지 적용한 표정 한 벌(`CharacterExpression`)을 반환. 런타임 표시는 이 값을 쓴다.
   - `nameColor` — 대화창 이름 텍스트 색상. Inspector에서 캐릭터별로 지정. `overrideSpeakerName`이 있어도 항상 `speakerKey` 기준 색상이 적용됨.
   - `GetSprite(expressionKey)` — 표정 키로 스프라이트 조회(없으면 defaultSprite 반환).
   - `GetOverlaySprite(expressionKey)` — overlay 스프라이트 조회(없으면 defaultOverlaySprite 반환). overlay가 불필요한 캐릭터는 모든 overlay 필드를 비워두면 됨.
   - `GetBlinkSprite(expressionKey)` / `GetBlinkOverlaySprite(expressionKey)` — 눈 감은 스프라이트 조회. 표정에 지정된 값이 없으면 `defaultBlinkSprite` / `defaultBlinkOverlaySprite` 반환. 둘 다 null이면 해당 표정에서 깜빡임 없음.
   - **주인공은 1인칭 시점이므로 스프라이트 없음.** `CharacterData`는 화자 이름 표시용으로만 사용하고, `EpisodeNode.characters`에는 포함하지 않습니다.
+
+### 표정 애니메이션
+
+재생 여부는 **표정 키를 나눠** 제어한다. CSV·그래프·손님 주문 데이터는 기존처럼 `expressionKey`만 적으면 된다.
+
+| 키 예시 | `playMode` | 동작 |
+|---|---|---|
+| `smile` | Static | 정지 표정 |
+| `smile_anim` | Once | `frames`를 차례로 보여 준 뒤 `sprite`에서 멈춤 |
+| `smile_loop` | Loop | `frames`를 다음 표정으로 바뀔 때까지 반복(`sprite`는 에디터 미리보기용) |
+
+- 프레임(`ExpressionFrame`)마다 `sprite`, `overlaySprite`(비우면 표정의 오버레이), `duration`(초, 기본 0.1)을 지정한다. 프레임 수 제한은 없다.
+- 단일 재생은 표정 변경 전용이 아니다. 마지막 `sprite`에 원래 표정을 넣으면 "동작 후 원래 표정으로 복귀"도 만들 수 있다.
+- **같은 키가 연달아 지정되면 다시 재생하지 않는다.** 에피소드가 대사마다 표정을 다시 적용하기 때문이다. 같은 단일 재생을 다시 틀려면 사이에 다른 표정 키가 있어야 한다.
+- 등장과 동시에 지정하면 첫 프레임으로 등장하고, 등장이 끝난 뒤 재생한다. 대사는 재생이 끝나기를 기다리지 않는다.
+- 프레임 스프라이트는 Sprite Mode **Single**, 같은 캔버스 크기여야 한다. Multiple로 여백이 잘리면 프레임마다 크기가 달라져 캐릭터가 튄다.
+- 테스트용 캐릭터: `animation_test`(`mid`, `smile`, `smile_anim`, `smile_loop`).
 
 ## 대화 렌더링 (`Assets/_Project/Features/Business/Runtime/Conversation/DialogueController.cs`)
 

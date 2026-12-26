@@ -4,6 +4,7 @@ using System.Reflection;
 using Slainte.Bartending;
 using Slainte.Content;
 using Slainte.EditorTools;
+using Slainte.Shared.Display;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -800,13 +801,15 @@ namespace Slainte.Bartending.EditorTools
                 float tableTop = RectTransformUtility.WorldToScreenPoint(
                     null,
                     boundaryCorners[1]).y;
+                // 정규화 좌표의 기준은 전체 화면이 아니라 16:9 게임 영역이다. 게임 뷰가 16:9가 아닐 때만 차이가 드러난다.
+                Rect gameArea = GameAspect.GameScreenRect;
                 Vector4 normalizedTarget = settings.serveTargetNormalized;
                 Rect expectedTarget = FitRectToSpriteAspectForValidation(
                     new Rect(
-                        Mathf.Clamp01(normalizedTarget.x) * Screen.width,
+                        gameArea.x + Mathf.Clamp01(normalizedTarget.x) * gameArea.width,
                         tableTop,
-                        Mathf.Clamp01(normalizedTarget.z) * Screen.width,
-                        Mathf.Clamp01(normalizedTarget.w) * Screen.height),
+                        Mathf.Clamp01(normalizedTarget.z) * gameArea.width,
+                        Mathf.Clamp01(normalizedTarget.w) * gameArea.height),
                     sprite);
                 RequireApproximately(
                     expectedTarget.xMin,
@@ -944,7 +947,7 @@ namespace Slainte.Bartending.EditorTools
 
             CharacterView view = root.AddComponent<CharacterView>();
             InvokeNonPublic(view, "Awake");
-            view.Setup(sprite);
+            view.Setup(CharacterExpression.FromSprite(sprite));
             return view;
         }
 

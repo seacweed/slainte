@@ -117,14 +117,11 @@ public class CharacterStage : MonoBehaviour
                 continue;
             }
 
-            Sprite sprite             = data.GetSprite(entry.expressionKey);
-            Sprite overlaySprite      = data.GetOverlaySprite(entry.expressionKey);
-            Sprite blinkSprite        = data.GetBlinkSprite(entry.expressionKey);
-            Sprite blinkOverlaySprite = data.GetBlinkOverlaySprite(entry.expressionKey);
+            CharacterExpression expression = data.ResolveExpression(entry.expressionKey);
 
             if (_activeViews.TryGetValue(entry.characterKey, out CharacterView existing))
             {
-                existing.SwapSprite(sprite, overlaySprite, blinkSprite, blinkOverlaySprite);
+                existing.SetExpression(expression);
                 _activeLayers[entry.characterKey] = entry.layer;
             }
             else
@@ -152,7 +149,7 @@ public class CharacterStage : MonoBehaviour
                 _spawnOrder.Add(entry.characterKey);
 
                 view.ApplySlotLayout(slots[slotIndex]);
-                view.Setup(sprite, overlaySprite, blinkSprite, blinkOverlaySprite);
+                view.Setup(expression);
                 view.AttachOverlayToFrontContainer(frontContainer);
 
                 pending++;
@@ -217,11 +214,7 @@ public class CharacterStage : MonoBehaviour
         CharacterData data = characterDB != null ? characterDB.FindByKey(characterKey) : null;
         if (data == null) return;
 
-        view.SwapSprite(
-            data.GetSprite(expressionKey),
-            data.GetOverlaySprite(expressionKey),
-            data.GetBlinkSprite(expressionKey),
-            data.GetBlinkOverlaySprite(expressionKey));
+        view.SetExpression(data.ResolveExpression(expressionKey));
     }
 
     public int SlotCount => slots.Count;

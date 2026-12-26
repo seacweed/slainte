@@ -251,7 +251,7 @@ nodeId,result,nextNodeId,flag,varChanges
 |---|---|---|
 | `nodeId` | 대상 노드 ID | `0` |
 | `characterKey` | 캐릭터 ID | `f72` |
-| `expressionKey` | 해당 노드에서의 표정 | `smile` |
+| `expressionKey` | 해당 노드에서의 표정. 애니메이션은 별도 키로 지정(`smile_anim` 단일 재생, `smile_loop` 반복 재생) | `smile` |
 | `slotIndex` | 슬롯 위치 (`-1` = 자동, `0~4` = 일반 슬롯, `5~8` = Interaction0~3 통합 스프라이트 전용) | `-1` |
 | `layer` | 캐릭터끼리의 앞뒤 순서(정수). **클수록 앞**에 그려짐. 비우면 `0`, 음수도 가능 | `1` |
 
