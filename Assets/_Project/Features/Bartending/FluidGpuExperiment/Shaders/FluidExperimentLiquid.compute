@@ -11,7 +11,7 @@
 #pragma kernel UpdateCohesiveContactVelocities
 #pragma kernel CalculateConservativeMixWeights
 #pragma kernel MixCompositionConservative
-#pragma kernel CollectSpoonMixture
+#pragma kernel CalculateSpoonMixWeights
 #pragma kernel ApplySpoonMixture
 #pragma kernel CollectLiquidLedger
 #pragma kernel TransferVesselContents
@@ -147,8 +147,9 @@ StructuredBuffer<IngredientVisual> _IngredientVisuals;
 StructuredBuffer<BoundarySegment> _Boundaries;
 StructuredBuffer<VesselTrigger> _VesselTriggers;
 StructuredBuffer<Agitator> _Agitators;
-RWStructuredBuffer<float2> _SpoonMixture;
-RWStructuredBuffer<float> _SpoonComposition;
+RWStructuredBuffer<uint2> _SpoonHistory;
+RWStructuredBuffer<float2> _SpoonWeights;
+int _UseSpoonHistory;
 float _SpoonFlowResponse, _SpoonFlowAcceleration, _SpoonMixStep;
 RWStructuredBuffer<uint> _Statistics;
 RWStructuredBuffer<StreamParticle> _StreamParticles;
@@ -737,53 +738,55 @@ float2 ConstrainToClosedVessel(float2 position, uint vesselId)
     return position;
 }
 
-// A rigid ice face can close the last particle-sized gap against the shaker.
-// A normal projection alone then points through the wall. Search along the
-// wall for the closest available space, without relaxing the closed contour.
-bool InsideShakerIce(float2 p, uint vesselId, out CohesiveContact contact)
+// A wall can block the nearest way out of a solid ice cube. Evaluate the
+// actual ice faces against the closed contour instead of sampling fixed rays.
+bool InsideShakerIce(float2 p, uint vesselId, out uint2 iceRange)
 {
-    contact = (CohesiveContact)0;
+    iceRange = 0;
     [loop] for (int i = 0; i < _BoundaryGroupCount; i++)
     {
         BoundaryGroup group = _BoundaryGroups[i];
         if (group.first >= group.end || any(p < group.minPosition) || any(p > group.maxPosition)) continue;
         BoundarySegment first = _Boundaries[group.first];
         if ((first.flags & 512u) == 0u || first.vesselId != vesselId) continue;
-        if (InteriorIceContact(group.first, group.end, p, contact)) return true;
+        CohesiveContact interior;
+        if (InteriorIceContact(group.first, group.end, p, interior))
+        {
+            iceRange = uint2(group.first, group.end);
+            return true;
+        }
     }
     return false;
 }
 
 float2 ReleaseShakerIceGap(float2 p, uint vesselId)
 {
-    CohesiveContact interior, ignored;
-    if (!InsideShakerIce(p, vesselId, interior)) return p;
-    float2 anchor, normal, velocity;
-    float gap, t;
-    if (!TryFindNearestCompatibleBoundary(p, vesselId, _SmoothingRadius, true,
-        anchor, normal, gap, t, velocity))
+    uint2 iceRange;
+    if (!InsideShakerIce(p, vesselId, iceRange)) return p;
+
+    float2 best = p;
+    float bestSquare = 1e30;
+    [loop] for (uint i = iceRange.x; i < iceRange.y; i++)
     {
-        // Ice can also catch a particle away from the vessel wall. Try the
-        // nearest ice face first. A second cube may block the direct exit.
-        normal = interior.normal;
-        float2 exitPoint = ConstrainToClosedVessel(
-            p + normal * min(interior.penetration, 2.0 * _ParticleRadius), vesselId);
-        if (!InsideShakerIce(exitPoint, vesselId, ignored)) return exitPoint;
+        BoundarySegment face = _Boundaries[i];
+        if ((face.flags & 512u) == 0u) continue;
+        float t;
+        float2 anchor = ClosestPointOnSegment(p, face.a, face.b, t);
+        float2 direction = anchor - p;
+        float square = dot(direction, direction);
+        if (square <= 1e-12) continue;
+        // Leave through the face or its endpoint by one particle radius. A
+        // wall may shorten that separation, or push us back into either cube.
+        float2 candidate = ConstrainToClosedVessel(
+            anchor + direction * (_ParticleRadius * rsqrt(square)), vesselId);
+        float cost = dot(candidate - p, candidate - p);
+        if (cost >= bestSquare) continue;
+        uint2 blocked;
+        if (InsideShakerIce(candidate, vesselId, blocked)) continue;
+        best = candidate;
+        bestSquare = cost;
     }
-    float2 tangent = float2(-normal.y, normal.x);
-    [loop] for (int step = 1; step <= 6; step++)
-    {
-        // A corner can block both straight tangents. Also check diagonals
-        // back into the bowl at the same distance before extending the search.
-        [loop] for (int ray = 0; ray < 4; ray++)
-        {
-            float2 direction = (ray & 1) == 0 ? tangent : -tangent;
-            if (ray >= 2) direction = (direction + normal) * 0.70710678;
-            float2 candidate = ConstrainToClosedVessel(p + direction * (step * _ParticleRadius), vesselId);
-            if (!InsideShakerIce(candidate, vesselId, ignored)) return candidate;
-        }
-    }
-    return p;
+    return best;
 }
 
 bool IsClosedVessel(uint vesselId)
@@ -1028,6 +1031,7 @@ void IntegrateParticles(uint3 dispatchId : SV_DispatchThreadID)
         if (stream.delay > 0.0) { _StreamParticles[index] = stream; return; }
         stream.pending = 0u;
         particle.active = 1u;
+        _SpoonHistory[index] = 0; // A newly occupied slot never inherits agitation.
     }
     else { stream.stepDt = dt; stream.startFraction = 0.0; }
     _StreamParticles[index] = stream;
@@ -1367,15 +1371,17 @@ void UpdateCohesiveContactVelocities(uint3 dispatchId : SV_DispatchThreadID)
     {
         float2 vesselVelocity = VesselFlowVelocity(particle.vesselId, particle.position, false, boundaryVelocity);
         float2 relativeVelocity = velocity - vesselVelocity;
-        relativeVelocity *= exp(
-            -max(0.0, _ClosedVesselDampingRate) * _StreamParticles[index].stepDt);
+        // Both drag coefficients act on the same relative velocity. Apply the
+        // stronger decay once, then enforce the authored speed limit.
+        float closedRetention = exp(-max(0.0, _ClosedVesselDampingRate) * _StreamParticles[index].stepDt);
+        relativeVelocity *= min(retention, closedRetention);
         float relativeSpeed = length(relativeVelocity);
         float maximumRelativeSpeed = max(
             0.1,
             _ClosedVesselMaximumRelativeSpeed);
         if (relativeSpeed > maximumRelativeSpeed)
             relativeVelocity *= maximumRelativeSpeed / relativeSpeed;
-        velocity = vesselVelocity + relativeVelocity * retention;
+        velocity = vesselVelocity + relativeVelocity;
         // Clamping below the carrier's speed would inject relative motion
         // during a fast reversal, even for fluid at rest inside the shaker.
         maximumSpeed = max(maximumSpeed, length(vesselVelocity));
@@ -1590,44 +1596,110 @@ void MixCompositionConservative(uint3 dispatchId : SV_DispatchThreadID)
     }
 }
 
-[numthreads(THREAD_GROUP_SIZE, 1, 1)]
-void CollectSpoonMixture(uint3 id : SV_DispatchThreadID)
+// Stirring follows the liquid particles. The last solver grid holds their final
+// positions. Each exchange reaches at most two cells in each axis.
+// Let directly wetted particles exchange faster than the influence spreads.
+static const float SpoonSpreadRate = 4.0;
+static const float SpoonExchangeRate = 18.0;
+
+float SpoonPairWeight(LiquidParticle p, LiquidParticle q)
 {
-    uint source = id.x / (uint)_MaximumIngredients, ingredient = id.x % (uint)_MaximumIngredients;
-    if (source >= (uint)_AgitatorCount) return;
-    Agitator stir = _Agitators[source];
-    float2 sum = 0;
-    if ((stir.active & 4u) != 0u && ingredient < (uint)_IngredientCount)
-        for (uint i = 0; i < (uint)_ParticleCapacity; ++i)
+    if (p.vesselId != q.vesselId || q.active == 0u || q.volumeMl <= 0.0
+        || (q.stateFlags & STATE_SUSPENDED) != 0u) return 0;
+    float2 offset = p.position - q.position;
+    float proximity = saturate(1.0 - dot(offset, offset) / (4.0 * _SmoothingRadius * _SmoothingRadius));
+    // A common translation of the liquid contributes no extra shear.
+    float shear = saturate(length(p.velocity - q.velocity) / max(.01, _FullMixRelativeSpeed));
+    return proximity * (1.0 + 2.0 * shear);
+}
+
+float PreviousSpoonMotion(uint index, uint vesselId)
+{
+    if (_UseSpoonHistory == 0) return 0;
+    uint2 previous = _SpoonHistory[index];
+    return previous.y == vesselId ? asfloat(previous.x) : 0;
+}
+
+[numthreads(THREAD_GROUP_SIZE, 1, 1)]
+void CalculateSpoonMixWeights(uint3 id : SV_DispatchThreadID)
+{
+    uint i = id.x;
+    if (i >= (uint)_ParticleCapacity) return;
+    _SpoonWeights[i] = 0;
+    LiquidParticle p = _Particles[i];
+    if (p.active == 0u || p.volumeMl <= 0 || p.vesselId == 0u
+        || (p.stateFlags & STATE_SUSPENDED) != 0u || _StreamParticles[i].stepDt <= 0.000001) return;
+    int2 origin = GetCell(p.position);
+    if (!IsCellValid(origin)) return;
+
+    for (int source = 0; source < _AgitatorCount; ++source)
+    {
+        Agitator stir = _Agitators[source];
+        if ((stir.active & 4u) == 0u || p.vesselId != stir.vesselId) continue;
+        float old = PreviousSpoonMotion(i, p.vesselId);
+        // Only the inner part of the velocity field directly touches the mixture.
+        float seed = 1.0 - smoothstep(.25, .8, length(p.position - stir.a) / max(.01, stir.radius));
+        float incoming = 0;
+        float mass = p.volumeMl;
+        for (int y = -2; y <= 2; ++y) for (int x = -2; x <= 2; ++x)
         {
-            LiquidParticle p = _Particles[i];
-            if (p.active == 0u || p.vesselId != stir.vesselId || (p.stateFlags & STATE_SUSPENDED) != 0u) continue;
-            sum += float2(p.volumeMl * _CompositionRead[i * (uint)_MaximumIngredients + ingredient], p.volumeMl);
+            int2 cell = origin + int2(x, y);
+            if (!IsCellValid(cell)) continue;
+            int j = _GridHeads[GetCellIndex(cell)], guard = 0;
+            while (j >= 0 && guard++ < _ParticleCapacity)
+            {
+                if (j != (int)i)
+                {
+                    LiquidParticle q = _Particles[j];
+                    float w = SpoonPairWeight(p, q);
+                    mass += w * q.volumeMl;
+                    incoming = max(incoming, (PreviousSpoonMotion(j, p.vesselId) - old) * min(1.0, w));
+                }
+                j = _GridNext[j];
+            }
         }
-    _SpoonMixture[id.x] = sum;
+        float step = _SpoonMixStep * stir.strength;
+        float motion = max(seed, old + incoming * (1.0 - exp(-step * SpoonSpreadRate)));
+        // Bound each particle's total outgoing fraction before applying symmetric exchanges.
+        _SpoonWeights[i] = float2(motion, motion * (1.0 - exp(-step * SpoonExchangeRate)) / mass);
+        break;
+    }
 }
 
 [numthreads(THREAD_GROUP_SIZE, 1, 1)]
 void ApplySpoonMixture(uint3 id : SV_DispatchThreadID)
 {
-    if (id.x >= (uint)_ParticleCapacity) return;
-    LiquidParticle p = _Particles[id.x];
-    if (p.active == 0u || (p.stateFlags & STATE_SUSPENDED) != 0u) return;
-    for (int source = 0; source < _AgitatorCount; ++source)
+    uint i = id.x;
+    if (i >= (uint)_ParticleCapacity) return;
+    LiquidParticle p = _Particles[i];
+    float2 weights = _SpoonWeights[i];
+    _SpoonHistory[i] = uint2(asuint(weights.x), p.vesselId);
+    uint offset = i * (uint)_MaximumIngredients;
+    for (int ingredient = 0; ingredient < _IngredientCount; ++ingredient)
     {
-        Agitator stir = _Agitators[source];
-        if ((stir.active & 4u) == 0u || p.vesselId != stir.vesselId) continue;
-        float blend = 1.0 - exp(-_SpoonMixStep * stir.strength);
-        for (int ingredient = 0; ingredient < _IngredientCount; ++ingredient)
+        float ratio = _CompositionRead[offset + ingredient], delta = 0;
+        if (weights.y > 0)
         {
-            float2 sum = _SpoonMixture[source * _MaximumIngredients + ingredient];
-            if (sum.y <= 0) continue;
-            uint address = id.x * (uint)_MaximumIngredients + ingredient;
-            // The same volume-weighted mean and blend apply to every particle in
-            // this vessel: each ingredient's total ml is conserved without a clamp.
-            _SpoonComposition[address] = lerp(_SpoonComposition[address], sum.x / sum.y, blend);
+            int2 origin = GetCell(p.position);
+            for (int y = -2; y <= 2; ++y) for (int x = -2; x <= 2; ++x)
+            {
+                int2 cell = origin + int2(x, y);
+                if (!IsCellValid(cell)) continue;
+                int j = _GridHeads[GetCellIndex(cell)], guard = 0;
+                while (j >= 0 && guard++ < _ParticleCapacity)
+                {
+                    if (j != (int)i)
+                    {
+                        LiquidParticle q = _Particles[j];
+                        // Both endpoints use the same rate, so their ml changes cancel even for unequal drops.
+                        float rate = SpoonPairWeight(p, q) * min(weights.y, _SpoonWeights[j].y);
+                        delta += rate * q.volumeMl * (_CompositionRead[j * _MaximumIngredients + ingredient] - ratio);
+                    }
+                    j = _GridNext[j];
+                }
+            }
         }
-        break;
+        _CompositionWrite[offset + ingredient] = ratio + delta;
     }
 }
 

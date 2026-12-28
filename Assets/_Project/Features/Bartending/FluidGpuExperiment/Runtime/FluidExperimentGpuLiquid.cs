@@ -224,22 +224,23 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 Vector3 bodyScale = item.transform.lossyScale;
                 float radians = angle * Mathf.Deg2Rad, sine = Mathf.Sin(radians), cosine = Mathf.Cos(radians);
                 float angleDelta = (angle - previousAngle) * Mathf.Deg2Rad;
-                // Keep the complete pose trajectory for collision sweeps. A backup ice
-                // penetration repair is not physical wall motion and must not inject
-                // an impulse into F liquid through the boundary response velocity.
-                Vector2 responseTravel = position - previousPosition;
-                if (item.IsLooseSolid)
-                    responseTravel -= item.IceRecoveryTranslation * (to - from);
-                Vector2 linearVelocity = responseTravel / dt;
-                float angularVelocity = angleDelta / dt;
+                // Sweep the full trajectory, but use physical velocity for the response.
+                Vector2 linearVelocity;
+                float angularVelocity;
                 if (item.IsLooseSolid && !item.IsHeld
                     && item.Body.bodyType == RigidbodyType2D.Dynamic)
                 {
-                    // Native contact projection also changes pose. Its displacement
-                    // is not physical momentum: use solved rigid-body velocities
-                    // for response while retaining the full geometry for CCD.
                     linearVelocity = item.Body.linearVelocity;
                     angularVelocity = item.Body.angularVelocity * Mathf.Deg2Rad;
+                }
+                else
+                {
+                    // Exclude penetration recovery only when inferring velocity from poses.
+                    Vector2 responseTravel = position - previousPosition;
+                    if (item.IsLooseSolid)
+                        responseTravel -= item.IceRecoveryTranslation * (to - from);
+                    linearVelocity = responseTravel / dt;
+                    angularVelocity = angleDelta / dt;
                 }
                 uint flags = (item.IsHeld ? 2u : 0u) | (item.IsLooseSolid ? 4u : 0u)
                     | (item.IsVessel ? 64u : 0u) | (item.kind == LabItemKind.Ice ? 512u : 0u);
@@ -330,9 +331,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
                             | (item.kind == LabItemKind.Shaker ? 1024u : 0u)
                             | (item.IsHeld && !item.sealedVessel && item.kind == LabItemKind.Glass ? 4096u : 0u)
                             | (item.IsHeld && !item.sealedVessel && item.kind == LabItemKind.Jigger ? 8192u : 0u)
-                            | (item.kind == LabItemKind.Glass && !item.sealedVessel
-                                && (item.servingGlassId == "rock" || item.servingGlassId == "martini"
-                                    || item.servingGlassId == "hurricane") ? 2048u : 0u)
+                            | (item.kind == LabItemKind.Glass && !item.sealedVessel ? 2048u : 0u)
                     };
                 }
             }

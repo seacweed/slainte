@@ -378,7 +378,11 @@ float2 RegularizeIcePressure(uint index, LiquidParticle p, float2 requested)
     // Dense ice can create mutually incompatible density/contact constraints.
     // Limit new relative motion in the incoming neighborhood's frame before the
     // physical wall impulse. Common flow, gravity and fast streams retain momentum.
-    float2 mean = 0;
+    // Measure motion about this particle's incoming velocity so a common
+    // translation does not swamp the variance in single precision.
+    float2 incoming = _VelocityRead[index];
+    float2 drift = 0;
+    float energy = 0;
     float mass = 0;
     int2 origin = GetCell(p.position);
     [loop] for (int y = -1; y <= 1; y++) [loop] for (int x = -1; x <= 1; x++)
@@ -391,27 +395,23 @@ float2 RegularizeIcePressure(uint index, LiquidParticle p, float2 requested)
             LiquidParticle other = _Particles[j];
             if (other.active != 0u && other.vesselId == p.vesselId
                 && dot(other.position - p.position, other.position - p.position) < _SmoothingRadius * _SmoothingRadius)
-            { mean += _VelocityRead[j] * other.volumeMl; mass += other.volumeMl; }
+            {
+                float2 offset = _VelocityRead[j] - incoming;
+                drift += offset * other.volumeMl;
+                energy += dot(offset, offset) * other.volumeMl;
+                mass += other.volumeMl;
+            }
             j = _GridNext[j];
         }
     }
-    if (mass <= 0) return _VelocityRead[index];
-    mean /= mass;
-    float maximumRelative = 0;
-    [loop] for (int ry = -1; ry <= 1; ry++) [loop] for (int rx = -1; rx <= 1; rx++)
-    {
-        int2 cell = origin + int2(rx, ry);
-        if (!IsCellValid(cell)) continue;
-        int j = _GridHeads[GetCellIndex(cell)], guard = 0;
-        [loop] while (j >= 0 && guard++ < _ParticleCapacity)
-        {
-            LiquidParticle other = _Particles[j];
-            if (other.active != 0u && other.vesselId == p.vesselId
-                && dot(other.position - p.position, other.position - p.position) < _SmoothingRadius * _SmoothingRadius)
-                maximumRelative = max(maximumRelative, length(_VelocityRead[j] - mean));
-            j = _GridNext[j];
-        }
-    }
+    if (mass <= 0) return incoming;
+    drift /= mass;
+    float2 mean = incoming + drift;
+    // Bound pressure-driven motion by the local RMS speed, preserving this
+    // particle's own approach. One fast neighbor cannot accelerate the whole group.
+    float ownSquare = dot(drift, drift);
+    float variance = max(0.0, energy / mass - ownSquare);
+    float maximumRelative = sqrt(max(ownSquare, variance));
     float2 relative = requested - mean;
     float speed = length(relative);
     // Unresolved ice-gap oscillations dissipate in the local flow frame. This

@@ -44,7 +44,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
         [Min(0)] public float cohesiveShearViscosity = 1f;
         [Tooltip("Cohesion starts beyond this fraction of the smoothing radius and vanishes at the kernel edge.")]
         [Range(.35f, .9f)] public float cohesiveRestDistanceRatio = .6f;
-        [Tooltip("Optional nearest-flat-wall density surrogate; 0 disables it. Does not calibrate vessel capacity or model corner overlap.")]
+        [Tooltip("0 uses the open glass and shaker defaults. Positive values override wall support for all compatible solids.")]
         [Range(0, 1)] public float cohesiveWallDensity;
 
         [Header("Floating solids (F/G only; world-space forces)")]

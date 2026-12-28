@@ -60,7 +60,38 @@ namespace Slainte.Bartending
                         liquid.ResetSimulation();
                         int ml = id == "rock" || id == "highball" ? 40 : 20;
                         world.SimulationSuspended = false;
-                        float sent = PourCotton(session, glass, rect, ml, () => world.TickLiquid(.02f));
+                        int ticks = 0, samples = 0;
+                        float wallRise = 0;
+                        float sent = PourCotton(session, glass, rect, ml, () =>
+                        {
+                            world.TickLiquid(.02f);
+                            // The central jet can hollow out a highball yet leave a flat
+                            // surface by the time the original settled check runs.
+                            if (id != "highball" || ++ticks % 5 != 0 || ticks > 100) return;
+                            liquid.ReadbackNow();
+                            if (liquid.VolumeIn(glass.Id) < 15) return;
+                            // Discard fast falling drops. Sample the second highest
+                            // center in each band so a single splash cannot fail the test.
+                            var bulk = liquid.Snapshot.Where(p => p.Active != 0 && p.VesselId == glass.Id
+                                    && p.Velocity.y > -1.5f)
+                                .Select(p => p.Position).OrderByDescending(p => p.y).ToArray();
+                            if (bulk.Length < 6) return;
+                            float width = (bulk.Max(p => p.x) - bulk.Min(p => p.x)) / 6;
+                            float mouth = glass.LocalToWorld(glass.collisionProfile.mouth).x;
+                            var mid = bulk.Where(p => Mathf.Abs(p.x - mouth) < width).Take(2).ToArray();
+                            var lhs = bulk.Where(p => p.x <= mouth - width).Take(2).ToArray();
+                            var rhs = bulk.Where(p => p.x >= mouth + width).Take(2).ToArray();
+                            if (mid.Length < 2 || lhs.Length < 2 || rhs.Length < 2) return;
+                            wallRise += Mathf.Max(0, Mathf.Max(lhs[1].y, rhs[1].y) - mid[1].y) / (2 * liquid.Radius);
+                            samples++;
+                        });
+                        if (id == "highball")
+                        {
+                            Require(samples >= 8, $"Only {samples} usable highball samples during pour.");
+                            float mean = wallRise / samples;
+                            Require(mean < 2.25f, $"Highball wall rise during pour: {mean:F2} diameters.");
+                            Checks.Add($"highball pouring: mean wall rise {mean:F2} diameters in {samples} samples");
+                        }
                         for (int step = 0; step < 100; ++step) world.TickLiquid(.02f);
                         liquid.ReadbackNow();
                         float retained = liquid.VolumeIn(glass.Id);

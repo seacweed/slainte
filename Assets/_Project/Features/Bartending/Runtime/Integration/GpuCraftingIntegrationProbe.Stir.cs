@@ -165,9 +165,19 @@ namespace Slainte.Bartending
                 Tick(25);
                 Require(world.Cocktails.StirPercent(glass) == beforeAddition, "Pause lost stir progress before the addition.");
                 var cotton = rig.catalog.entries.First(e => e?.ingredient?.id == "item_1006").ingredient;
-                Require(liquid.Fill(glass, cotton, 5) == 5, "Missing second ingredient.");
+                // Fill starts at the bottom and can spawn inside the existing liquid.
+                // Add the second ingredient above the free surface, as in a pour.
+                float surfaceY = liquid.Snapshot.Where(p => p.Active != 0 && p.VesselId == glass.Id)
+                    .Max(p => p.Position.y);
+                for (int i = 0; i < 10; ++i)
+                {
+                    var drop = new Vector2(glass.Position.x + (i - 4.5f) * 1.75f * liquid.Radius,
+                        surfaceY + 3 * liquid.Radius);
+                    Require(liquid.TryEmit(drop, Vector2.zero, cotton, .5f, glass.Id), "Missing second ingredient.");
+                }
                 Tick(40);
-                Require(liquid.IngredientVolumeIn(glass.Id, cotton) > 4.99, "Second ingredient did not reach the glass.");
+                Require(liquid.IngredientVolumeIn(glass.Id, cotton) > 4.99 && liquid.VolumeIn(glass.Id) == 45,
+                    $"Expected 40+5 ml before stirring, got {liquid.VolumeIn(glass.Id)} ml.");
                 spoon.SetSpoonContactEnabled(true);
                 Tick(1, glass);
                 yield return new WaitForSecondsRealtime(.15f);
@@ -176,6 +186,59 @@ namespace Slainte.Bartending
                 int restart = world.Cocktails.StirPercent(glass);
                 Require(restart > 0 && restart < beforeAddition, "Stale stir progress after adding another ingredient.");
                 Checks.Add($"paused at {beforeAddition}% -> add 5 ml Cotton -> 0% on reinsertion -> {restart}% after resuming");
+                Tick(110, glass, offset: 8);
+                Require(liquid.VolumeIn(glass.Id) == 45 && liquid.CocktailMixtureUniform(glass, .08f),
+                    $"Expected 45 ml of uniform mixture after stirring, got {liquid.VolumeIn(glass.Id)} ml.");
+                Require(world.Cocktails.StirPercent(glass) == 100,
+                    $"Stir remained at {world.Cocktails.StirPercent(glass)}% after adding the second ingredient.");
+
+                // Seed both ingredients at every depth so distance, not the initial layer,
+                // determines which particles can exchange the most in the first few ticks.
+                spoon.SetSpoonContactEnabled(false);
+                liquid.ResetSimulation();
+                var scale = glass.transform.lossyScale;
+                float dx = liquid.Radius * 1.75f / Mathf.Abs(scale.x), dy = liquid.Radius * 1.75f / Mathf.Abs(scale.y);
+                int seeded = 0;
+                foreach (Rect region in glass.contentRegions)
+                for (float y = region.yMin + dy; y < region.yMax - dy && seeded < 140; y += dy)
+                for (float x = region.xMin + dx; x < region.xMax - dx && seeded < 140; x += dx)
+                {
+                    var point = new Vector2(x, y);
+                    if (!glass.ContainsLiquidDisk(point, liquid.Radius)) continue;
+                    Require(liquid.TryEmit(glass.LocalToWorld(point), Vector2.zero,
+                        seeded % 2 == 0 ? ingredient : cotton, .5f, glass.Id), "Local stirring fixture fill failed.");
+                    seeded++;
+                }
+                Require(seeded == 140, "Insufficient room for local stirring fixture.");
+                Tick(70);
+                Tick(1, glass);
+                spoon.SetSpoonContactEnabled(true);
+                Tick(5);
+                Require(world.Cocktails.TryGetStirContact(spoon, glass, .02f, out _, out var wetPoint, out _),
+                    "Missing wet spoon contact.");
+                var ranked = Enumerable.Range(0, liquid.Snapshot.Length)
+                    .Where(i => liquid.Snapshot[i].Active != 0 && liquid.Snapshot[i].VesselId == glass.Id)
+                    .OrderBy(i => (liquid.Snapshot[i].Position - wetPoint).sqrMagnitude).ToArray();
+                Require(ranked.Length == seeded, "Local stirring fixture lost particles.");
+                var before = (float[])liquid.CompositionSnapshot.Clone();
+                Tick(3, glass, offset: 1);
+                float Change(int slot)
+                {
+                    float total = 0;
+                    int first = slot * liquid.IngredientStride;
+                    for (int i = first; i < first + liquid.IngredientStride; ++i)
+                        total += Mathf.Abs(before[i] - liquid.CompositionSnapshot[i]);
+                    return total * .5f;
+                }
+                float near = ranked.Take(seeded / 4).Average(Change);
+                float far = ranked.Skip(seeded * 3 / 4).Average(Change);
+                Require(near > .01f && near > 2 * far, $"Stir did not spread from spoon: near={near}, far={far}.");
+                Tick(110, glass, offset: 4);
+                Require(world.Cocktails.StirPercent(glass) == 100 && liquid.CocktailMixtureUniform(glass, .08f)
+                    && System.Math.Abs(liquid.IngredientVolumeIn(glass.Id, ingredient) - 35) < .001
+                    && System.Math.Abs(liquid.IngredientVolumeIn(glass.Id, cotton) - 35) < .001,
+                    "Local stir did not finish or conserve the two ingredients.");
+                Checks.Add($"local stir near={near:F4} far={far:F4} after 3 ticks, uniform at 35+35 ml");
 
                 spoon.SetSpoonContactEnabled(false);
                 liquid.ResetSimulation();

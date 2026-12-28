@@ -307,10 +307,11 @@ MonoBehaviour:
   referenceDensityThreshold: 0.42
   referenceEdgeSoftness: 0.025
   enableSpoonStirring: 1
-  spoonFlowSpeed: 0.16
-  spoonFlowAcceleration: 0.6
+  spoonVelocityTransfer: 0.7
+  spoonFlowSpeed: 0.55
+  spoonFlowAcceleration: 4
   spoonFlowRadius: 0.4
-  spoonFlowResponse: 6
+  spoonFlowResponse: 8
   spoonMixRate: 1.6
   spoonFullStirSpeed: 0.45
   spoonSettleDuration: 0.3

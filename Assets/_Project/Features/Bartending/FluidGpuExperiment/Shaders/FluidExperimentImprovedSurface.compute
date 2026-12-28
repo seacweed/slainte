@@ -250,15 +250,32 @@ void BuildSurfaceEllipses(uint3 id : SV_DispatchThreadID)
     float speed = length(p.velocity);
     float2 direction = speed > .001 ? p.velocity / speed : float2(1, 0);
     float aspect = lerp(1, 1.8, saturate(speed / 10));
+    float areaScale = clamp(mass, .01, 4);
     if (neighbors >= 3 && weightSum - mass > .25)
     {
         float2 mean = firstMoment / weightSum;
         float3 covariance = secondMoment / weightSum - float3(mean.x * mean.x, mean.x * mean.y, mean.y * mean.y);
         float trace = covariance.x + covariance.z;
         float gap = sqrt(max(0, (covariance.x - covariance.z) * (covariance.x - covariance.z) + 4 * covariance.y * covariance.y));
-        float regularizer = max(.0000001, support * support * .03);
-        float major = max(regularizer, .5 * (trace + gap));
-        float minor = max(regularizer, .5 * (trace - gap));
+        float major, minor;
+        if (p.vesselId != 0u)
+        {
+            // A contained particle has a finite footprint even in a thin row.
+            // Combine its squared support with twice each principal variance.
+            float supportSquared = max(.0000001, support * support);
+            major = supportSquared + trace + gap;
+            minor = supportSquared + max(0.0, trace - gap);
+            // Spread the same contribution over the neighborhood. Bound the
+            // area to twice the original so the kernel retains its dense core.
+            areaScale *= 1.0 + saturate(2.0 * trace / supportSquared);
+        }
+        else
+        {
+            // Free streams and splashes keep their existing silhouette.
+            float regularizer = max(.0000001, support * support * .03);
+            major = max(regularizer, .5 * (trace + gap));
+            minor = max(regularizer, .5 * (trace - gap));
+        }
         aspect = clamp(sqrt(major / minor), 1, _MaximumAspect);
         float angle = .5 * atan2(2 * covariance.y, covariance.x - covariance.z);
         direction = float2(cos(angle), sin(angle));
@@ -273,7 +290,6 @@ void BuildSurfaceEllipses(uint3 id : SV_DispatchThreadID)
         direction = normalize(lerp(old.direction, direction, .65));
         aspect = lerp(clamp(old.radii.x / max(.000001, old.radii.y), 1, _MaximumAspect), aspect, .65);
     }
-    float areaScale = clamp(mass, .01, 4);
     float rootAspect = sqrt(aspect);
     result.direction = direction;
     result.radii = support * sqrt(areaScale) * float2(rootAspect, 1 / rootAspect);

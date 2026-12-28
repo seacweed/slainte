@@ -26,19 +26,20 @@ namespace Slainte.Bartending.FluidGpuExperiment
             hasIcePosition = false;
         }
 
-        // Physics continues in world space. Only the cursor-driven change of reference frame is
-        // carried here, so an arbitrarily fast drag cannot leave contents behind a teleported wall.
+        // With GPU liquid active, all contained solids move through native contacts.
+        // Only the fallback transports contents during a drag or adds velocity on release.
+        private bool CarriesContentsOnDrag => IsVessel && World != null
+            && (World.Liquid == null || !World.Liquid.CohesivePhysicsActive);
+
         internal void TransportContainedIce(Vector2 from, float fromAngle, Vector2 to, float toAngle)
         {
-            if (World == null || !IsVessel) return;
+            if (!CarriesContentsOnDrag) return;
             float turn = Mathf.DeltaAngle(fromAngle, toAngle);
             if ((to - from).sqrMagnitude < 1e-12f && Mathf.Abs(turn) < .00001f) return;
             foreach (FluidExperimentBody ice in World.Items)
             {
                 if (ice == null || ice.iceContainer != this || ice.IsHeld || !ice.Body.simulated) continue;
-                // F garnish is a world-space dynamic body. Moving an empty part of its
-                // vessel must not translate it or rotate it as if it were attached.
-                if (ice.UsesLiquidGarnishMotion || ice.UsesLiquidSolidMotion) continue;
+                if (ice.UsesLiquidGarnishMotion) continue;
                 ice.Body.position = to + Rotate(ice.Position - from, turn);
                 ice.Body.rotation += turn;
                 ice.IceRecoveryTranslation = Rotate(ice.IceRecoveryTranslation, turn);
@@ -49,13 +50,12 @@ namespace Slainte.Bartending.FluidGpuExperiment
 
         private void ReleaseContainedIceVelocity(Vector2 velocity, float angularVelocity)
         {
-            if (World == null || !IsVessel) return;
+            if (!CarriesContentsOnDrag) return;
             float omega = angularVelocity * Mathf.Deg2Rad;
             foreach (FluidExperimentBody ice in World.Items)
             {
-                if (ice == null || ice.iceContainer != this || ice.IsHeld) continue;
+                if (ice == null || ice.iceContainer != this || ice.IsHeld || ice.UsesLiquidGarnishMotion) continue;
                 Vector2 offset = ice.Position - Position;
-                if (ice.UsesLiquidGarnishMotion || ice.UsesLiquidSolidMotion) continue;
                 ice.Body.linearVelocity += velocity + new Vector2(-offset.y, offset.x) * omega;
                 ice.Body.angularVelocity += angularVelocity;
             }

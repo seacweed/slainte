@@ -35,10 +35,9 @@ void CohesiveWall(LiquidParticle particle, out float density, out float2 gradien
 {
     density = 0; gradient = 0;
     float wallDensity = _CohesiveWallDensity;
-    // Pouring and shaking can pack particles into rows up the walls.
-    // Keep the shaker's wall support when its cap is fitted.
-    // Explicit experiment settings still take precedence.
+    // A positive experiment override still includes all compatible solids.
     bool vesselWallsOnly = false;
+    bool mirrorGlass = false;
     if (wallDensity <= 0 && particle.vesselId != 0u)
     {
         for (int i = 0; i < _VesselTriggerCount; i++)
@@ -46,18 +45,25 @@ void CohesiveWall(LiquidParticle particle, out float density, out float2 gradien
             VesselTrigger receiver = _VesselTriggers[i];
             if (receiver.vesselId != particle.vesselId) continue;
             if ((receiver.flags & 1024u) != 0u) wallDensity = .5;
-            else if ((receiver.flags & 2048u) != 0u) wallDensity = .75;
-            vesselWallsOnly = wallDensity > 0;
+            else if ((receiver.flags & 2048u) != 0u) mirrorGlass = true;
+            vesselWallsOnly = mirrorGlass || wallDensity > 0;
             break;
         }
     }
-    if (wallDensity <= 0) return;
+    if (!mirrorGlass && wallDensity <= 0) return;
     float2 contactPoint, normal, velocity; float distance, edgeT;
     if (!TryFindNearestCompatibleBoundary(particle.position, particle.vesselId, _SmoothingRadius, vesselWallsOnly,
         contactPoint, normal, distance, edgeT, velocity)) return;
-    // Optional local flat-wall surrogate, not an exact q^2 integral or a corner model.
-    // At the wall it contributes half the normalized target density and vanishes at h.
-    // Default off: F does not silently transplant E's per-vessel effective depth.
+    if (mirrorGlass)
+    {
+        // Mirror one neighbor across the nearest glass wall. Its separation
+        // is 2d, so differentiating the same q^2 kernel gives twice the slope.
+        float support = saturate(1.0 - 2.0 * distance / _SmoothingRadius);
+        density = support * support / _ReferenceRestDensity;
+        gradient = -normal * (4.0 * support / (_SmoothingRadius * _ReferenceRestDensity));
+        return;
+    }
+    // Preserve the shaker and explicit experiment's cubic support.
     float q = saturate(1.0 - distance / _SmoothingRadius);
     density = .5 * q * q * q * wallDensity;
     gradient = -normal * (1.5 * q * q / _SmoothingRadius) * wallDensity;
@@ -219,16 +225,16 @@ void CalculateCohesiveMaterialForces(uint3 dispatchId : SV_DispatchThreadID)
                     float2 exchange = relative * blend;
                     if (distance > 1e-6)
                     {
-                        // A fast converging pair can cross its spacing within a substep.
-                        // Dissipate only the approaching normal component, never shared
-                        // translation, separation or swirl. Keep the combined blend <= 1.
+                        // Viscosity already damps the closing speed by 'blend'. Use the
+                        // larger of the material and approach fractions on this axis.
+                        // Tangential and separating motion retain the material response.
                         float2 normal = offset / distance;
                         float closing = max(0.0, dot(relative, normal));
                         if (p.vesselId != 0u && closing > 0 && blend > 0)
                         {
                             float travel = closing * pairDt * saturate(_CohesiveShear);
                             float compression = travel / (max(distance, _ParticleRadius) + travel);
-                            exchange += normal * closing * (1.0 - blend) * compression;
+                            exchange += normal * closing * max(0.0, compression - blend);
                         }
                         float attraction = CohesiveAttractionWeight(distance);
                         float cohesionNormalization = max(1.0, max(state.w, otherState.w));

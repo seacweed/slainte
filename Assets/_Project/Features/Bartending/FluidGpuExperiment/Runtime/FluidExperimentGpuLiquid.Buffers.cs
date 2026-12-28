@@ -234,11 +234,16 @@ namespace Slainte.Bartending.FluidGpuExperiment
             // buffer until a second ingredient can actually exchange mass.
             if (ingredients.Count < 2) return;
             DispatchForCount(conservativeMixWeightsKernel, particleCapacity);
+            DispatchCompositionExchange(conservativeMixKernel);
+        }
+
+        private void DispatchCompositionExchange(int kernel)
+        {
             GraphicsBuffer read = compositionAIsCurrent ? compositionA : compositionB;
             GraphicsBuffer write = compositionAIsCurrent ? compositionB : compositionA;
-            simulationShader.SetBuffer(conservativeMixKernel, "_CompositionRead", read);
-            simulationShader.SetBuffer(conservativeMixKernel, "_CompositionWrite", write);
-            DispatchForCount(conservativeMixKernel, particleCapacity);
+            simulationShader.SetBuffer(kernel, "_CompositionRead", read);
+            simulationShader.SetBuffer(kernel, "_CompositionWrite", write);
+            DispatchForCount(kernel, particleCapacity);
             compositionAIsCurrent = !compositionAIsCurrent;
         }
 
