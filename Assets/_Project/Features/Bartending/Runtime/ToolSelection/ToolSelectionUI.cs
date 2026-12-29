@@ -71,6 +71,18 @@ namespace Slainte.Bartending
             ToolReturnZones.Register(this);
         }
 
+        private void OnDestroy()
+        {
+            if (bootstrap != null)
+                bootstrap.ItemAccess.Changed -= ClearHovers;
+        }
+
+        private void ClearHovers()
+        {
+            foreach (ToolSlotUI slot in slots.Values)
+                slot?.ForceUnhover();
+        }
+
         private void OnDisable()
         {
             ToolReturnZones.Unregister(this);
@@ -81,6 +93,7 @@ namespace Slainte.Bartending
         public void Initialize(BusinessBartendingBootstrap owner)
         {
             bootstrap = owner;
+            bootstrap.ItemAccess.Changed += ClearHovers;
             BusinessBartendingSettings settings =
                 Resources.Load<BusinessBartendingSettings>(SettingsResourcePath);
             if (settings == null || !settings.useToolCabinet)
@@ -159,6 +172,12 @@ namespace Slainte.Bartending
         public bool HasHeldItem()
         {
             return bootstrap != null && bootstrap.HasHeldBartendingItem();
+        }
+
+        public bool IsSlotLocked(SelectionSlotUI slot)
+        {
+            return bootstrap != null && slot is ToolSlotUI tool
+                && !bootstrap.ItemAccess.IsAllowed(tool.DefinitionId);
         }
 
         // 진열 영역은 술 선택 공간 줄과 겹치므로 병 반환에 쓰인 누름도 함께 걸러낸다.

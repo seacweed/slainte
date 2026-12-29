@@ -16,13 +16,14 @@ MonoBehaviour:
   episodeTitle: "\uC624\uB298"
   chapterId: Sector0
   scheduledDay: 1
-  scheduledSlot: 1
+  scheduledSlot: 2
   slotPriority: 1
   triggerCondition:
     minDay: 0
     minMoney: 0
     requiredFlags: []
     blockedFlags: []
+    anyFlagGroups: []
     prerequisiteEpisodeIds: []
     requiredVars: []
     requiredCustomerAppearances: []
@@ -40,6 +41,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -59,6 +61,7 @@ MonoBehaviour:
     bgmClipName: Ep_main_0
     sfxCommand: 1
     sfxClipName: sfx_come_in
+    directives: []
   - nodeId: 1
     speakerKey: shaun
     overrideSpeakerName: 
@@ -70,6 +73,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -89,6 +93,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 2
     speakerKey: shaun
     overrideSpeakerName: 
@@ -100,6 +105,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -119,6 +125,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 3
     speakerKey: f54
     overrideSpeakerName: 
@@ -132,6 +139,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: laugh
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -151,6 +159,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 4
     speakerKey: shaun
     overrideSpeakerName: 
@@ -164,6 +173,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -183,6 +193,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 5
     speakerKey: shaun
     overrideSpeakerName: 
@@ -196,6 +207,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -215,6 +227,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 6
     speakerKey: f54
     overrideSpeakerName: 
@@ -228,6 +241,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: serious
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -247,6 +261,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 7
     speakerKey: f54
     overrideSpeakerName: 
@@ -258,6 +273,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -277,6 +293,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 8
     speakerKey: shaun
     overrideSpeakerName: 
@@ -291,6 +308,14 @@ MonoBehaviour:
       setFlags: []
       clearFlags: []
       varChanges: []
+      condition:
+        conditionType: 0
+        flags: []
+        varCondition:
+          varName: 
+          op: 0
+          threshold: 0
+        episodeId: 
     - buttonText: "\uADF8\uB798\uB3C4 \uB3C4\uB9DD\uCE60 \uC218\uB294 \uC5C6\uC5B4.
         \uC774 \uD38D\uC740 \uC544\uBC84\uC9C0\uAC00 \uB0B4\uAC8C \uB0A8\uACA8\uC8FC\uC2E0
         \uC804\uBD80\uB2C8\uAE4C."
@@ -298,11 +323,20 @@ MonoBehaviour:
       setFlags: []
       clearFlags: []
       varChanges: []
+      condition:
+        conditionType: 0
+        flags: []
+        varCondition:
+          varName: 
+          op: 0
+          threshold: 0
+        episodeId: 
     branches: []
     characters:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -322,6 +356,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 9_1_1
     speakerKey: shaun
     overrideSpeakerName: 
@@ -334,6 +369,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -353,6 +389,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 9_1_2
     speakerKey: f54
     overrideSpeakerName: 
@@ -367,6 +404,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -386,6 +424,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 9_2_1
     speakerKey: shaun
     overrideSpeakerName: 
@@ -399,6 +438,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -418,6 +458,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 9_2_2
     speakerKey: f54
     overrideSpeakerName: 
@@ -431,6 +472,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -450,6 +492,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 10
     speakerKey: f54
     overrideSpeakerName: 
@@ -462,6 +505,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -481,6 +525,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 11
     speakerKey: shaun
     overrideSpeakerName: 
@@ -493,6 +538,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -512,6 +558,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 12
     speakerKey: shaun
     overrideSpeakerName: 
@@ -524,6 +571,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -543,6 +591,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 13
     speakerKey: f54
     overrideSpeakerName: 
@@ -554,6 +603,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -573,6 +623,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 14
     speakerKey: 
     overrideSpeakerName: 
@@ -584,6 +635,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 1
     craftingOrderTicket: {fileID: 11400000, guid: 9b2fcc749f2d4c04a8be674853d6b7a4, type: 2}
     craftingTicketKey: td0_F54
@@ -627,6 +679,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_1_1
     speakerKey: f54
     overrideSpeakerName: 
@@ -638,6 +691,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -657,6 +711,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_2_1
     speakerKey: f54
     overrideSpeakerName: 
@@ -669,6 +724,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: frust
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -688,6 +744,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_2_2
     speakerKey: f54
     overrideSpeakerName: 
@@ -715,6 +772,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_3_1
     speakerKey: f54
     overrideSpeakerName: 
@@ -726,6 +784,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -745,6 +804,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_3_2
     speakerKey: f54
     overrideSpeakerName: 
@@ -756,6 +816,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -775,6 +836,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_3_3
     speakerKey: shaun
     overrideSpeakerName: 
@@ -786,6 +848,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -805,6 +868,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_3_4
     speakerKey: f54
     overrideSpeakerName: 
@@ -816,6 +880,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -835,6 +900,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_4_1
     speakerKey: f54
     overrideSpeakerName: 
@@ -846,6 +912,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -865,6 +932,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_4_2
     speakerKey: f54
     overrideSpeakerName: 
@@ -877,6 +945,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -896,6 +965,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_4_3
     speakerKey: shaun
     overrideSpeakerName: 
@@ -907,6 +977,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -926,6 +997,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_4_4
     speakerKey: f54
     overrideSpeakerName: 
@@ -937,6 +1009,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -956,6 +1029,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_5_1
     speakerKey: f54
     overrideSpeakerName: 
@@ -967,6 +1041,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -986,6 +1061,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_5_2
     speakerKey: f54
     overrideSpeakerName: 
@@ -998,6 +1074,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: frust
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1017,6 +1094,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_5_3
     speakerKey: shaun
     overrideSpeakerName: 
@@ -1028,6 +1106,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1047,6 +1126,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 15_5_4
     speakerKey: f54
     overrideSpeakerName: 
@@ -1058,6 +1138,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1077,6 +1158,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 16
     speakerKey: f54
     overrideSpeakerName: 
@@ -1088,6 +1170,7 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1107,6 +1190,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 1
     sfxClipName: sfx_come_in
+    directives: []
   - nodeId: 17
     speakerKey: shaun
     overrideSpeakerName: 
@@ -1118,9 +1202,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1140,6 +1226,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 18
     speakerKey: eric
     overrideSpeakerName: 
@@ -1152,9 +1239,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1174,6 +1263,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 19
     speakerKey: eric
     overrideSpeakerName: 
@@ -1186,9 +1276,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1208,6 +1300,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 20
     speakerKey: shaun
     overrideSpeakerName: 
@@ -1220,9 +1313,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1242,6 +1337,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 21
     speakerKey: eric
     overrideSpeakerName: 
@@ -1254,9 +1350,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1276,6 +1374,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 22
     speakerKey: eric
     overrideSpeakerName: 
@@ -1289,9 +1388,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: good
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1311,6 +1412,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 23
     speakerKey: f54
     overrideSpeakerName: 
@@ -1324,9 +1426,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: laugh
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: good
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1346,6 +1450,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 24
     speakerKey: shaun
     overrideSpeakerName: 
@@ -1357,9 +1462,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: good
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1379,6 +1486,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 25
     speakerKey: eric
     overrideSpeakerName: 
@@ -1391,9 +1499,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: good
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1413,6 +1523,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 26
     speakerKey: eric
     overrideSpeakerName: 
@@ -1425,9 +1536,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1447,6 +1560,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 27
     speakerKey: eric
     overrideSpeakerName: 
@@ -1458,9 +1572,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1480,6 +1596,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 28
     speakerKey: shaun
     overrideSpeakerName: 
@@ -1492,9 +1609,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1514,6 +1633,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 29
     speakerKey: 
     overrideSpeakerName: 
@@ -1525,9 +1645,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 1
     craftingOrderTicket: {fileID: 11400000, guid: b975a4786bf2418c9a5bb67e2e68ddbe, type: 2}
     craftingTicketKey: td0_eric
@@ -1571,6 +1693,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_1_1
     speakerKey: eric
     overrideSpeakerName: 
@@ -1582,9 +1705,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: good
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1604,6 +1729,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_1_2
     speakerKey: eric
     overrideSpeakerName: 
@@ -1616,9 +1742,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1638,6 +1766,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_1_3
     speakerKey: eric
     overrideSpeakerName: 
@@ -1650,9 +1779,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: good
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1672,6 +1803,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_2_1
     speakerKey: eric
     overrideSpeakerName: 
@@ -1684,9 +1816,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1706,6 +1840,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_2_2
     speakerKey: eric
     overrideSpeakerName: 
@@ -1719,9 +1854,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1741,6 +1878,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_3_1
     speakerKey: eric
     overrideSpeakerName: 
@@ -1752,9 +1890,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1774,6 +1914,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_3_2
     speakerKey: eric
     overrideSpeakerName: 
@@ -1787,9 +1928,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1809,6 +1952,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_3_3
     speakerKey: shaun
     overrideSpeakerName: 
@@ -1821,9 +1965,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1843,6 +1989,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_3_4
     speakerKey: eric
     overrideSpeakerName: 
@@ -1855,9 +2002,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: good
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1877,6 +2026,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_4_1
     speakerKey: eric
     overrideSpeakerName: 
@@ -1888,9 +2038,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1910,6 +2062,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_4_2
     speakerKey: eric
     overrideSpeakerName: 
@@ -1922,9 +2075,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1944,6 +2099,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_4_3
     speakerKey: shaun
     overrideSpeakerName: 
@@ -1956,9 +2112,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -1978,6 +2136,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_4_4
     speakerKey: eric
     overrideSpeakerName: 
@@ -1990,9 +2149,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: good
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2012,6 +2173,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_5_1
     speakerKey: eric
     overrideSpeakerName: 
@@ -2023,9 +2185,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2045,6 +2209,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_5_2
     speakerKey: eric
     overrideSpeakerName: 
@@ -2058,9 +2223,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2080,6 +2247,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_5_3
     speakerKey: shaun
     overrideSpeakerName: 
@@ -2092,9 +2260,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2114,6 +2284,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 30_5_4
     speakerKey: eric
     overrideSpeakerName: 
@@ -2126,9 +2297,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: good
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2148,6 +2321,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 31
     speakerKey: f54
     overrideSpeakerName: 
@@ -2159,9 +2333,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: frust
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2181,6 +2357,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 1
     sfxClipName: sfx_trrr
+    directives: []
   - nodeId: 32
     speakerKey: f54
     overrideSpeakerName: 
@@ -2193,9 +2370,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: frust
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2215,6 +2394,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 33
     speakerKey: shaun
     overrideSpeakerName: 
@@ -2226,9 +2406,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: mid
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2248,6 +2430,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 34
     speakerKey: f54
     overrideSpeakerName: 
@@ -2261,9 +2444,11 @@ MonoBehaviour:
     - characterKey: F54
       expressionKey: smile
       slotIndex: 0
+      layer: 0
     - characterKey: eric
       expressionKey: good
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2283,6 +2468,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 35
     speakerKey: eric
     overrideSpeakerName: 
@@ -2294,6 +2480,7 @@ MonoBehaviour:
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2313,6 +2500,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 36
     speakerKey: eric
     overrideSpeakerName: 
@@ -2325,6 +2513,7 @@ MonoBehaviour:
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2344,6 +2533,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 37
     speakerKey: shaun
     overrideSpeakerName: 
@@ -2356,6 +2546,7 @@ MonoBehaviour:
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2375,6 +2566,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 38
     speakerKey: eric
     overrideSpeakerName: 
@@ -2386,6 +2578,7 @@ MonoBehaviour:
     - characterKey: eric
       expressionKey: good
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2405,6 +2598,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 39
     speakerKey: eric
     overrideSpeakerName: 
@@ -2417,6 +2611,7 @@ MonoBehaviour:
     - characterKey: eric
       expressionKey: good
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2436,6 +2631,7 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   - nodeId: 40
     speakerKey: shaun
     overrideSpeakerName: 
@@ -2448,6 +2644,7 @@ MonoBehaviour:
     - characterKey: eric
       expressionKey: mid
       slotIndex: 1
+      layer: 0
     requiresCrafting: 0
     craftingOrderTicket: {fileID: 0}
     craftingTicketKey: 
@@ -2467,4 +2664,5 @@ MonoBehaviour:
     bgmClipName: 
     sfxCommand: 0
     sfxClipName: 
+    directives: []
   settlementRewards: []

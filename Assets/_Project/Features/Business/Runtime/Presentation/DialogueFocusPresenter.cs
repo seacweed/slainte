@@ -63,6 +63,9 @@ public class DialogueFocusPresenter : MonoBehaviour, IDialogueBubblePlacementRes
     public DialogueBubblePlacement Resolve(DialogueLine line)
     {
         using var measurement = DialogueDiagnostics.Measure(DialogueDiagnostics.Stage.DialogueFocusPresenter_Resolve);
+        if (line != null && line.isHint)
+            return DialogueBubblePlacement.Centered(DialogueBubbleStyle.Hint);
+
         bool canFocus = CanFocus();
 
         if (IsProtagonist(line))

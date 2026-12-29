@@ -282,6 +282,8 @@ namespace NarrativeFlow.Editor
 
             if (ev.BgmCommand != BgmCommand.None)
                 card.Add(NarrativeUIHelper.CreateLabel($"BGM {ev.BgmCommand} {ev.BgmClipName}", "info-label").With(l => l.style.color = new Color(1f, 0.7f, 1f)));
+            foreach (EpisodeDirective d in ev.Directives)
+                card.Add(NarrativeUIHelper.CreateLabel($"연출 {EventInspectorUI.DirectiveName(d.type)} {d.value}", "info-label").With(l => l.style.color = new Color(1f, 0.85f, 0.5f)));
             if (ev.SfxCommand != SfxCommand.None)
                 card.Add(NarrativeUIHelper.CreateLabel($"SFX {ev.SfxCommand} {ev.SfxClipName}", "info-label").With(l => l.style.color = new Color(0.7f, 0.9f, 1f)));
         }

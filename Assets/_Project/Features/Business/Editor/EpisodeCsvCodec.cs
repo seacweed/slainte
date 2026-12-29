@@ -16,6 +16,7 @@ using UnityEngine;
 public static class EpisodeCsvCodec
 {
     public const string SettlementRewardsSection = "SETTLEMENT_REWARDS";
+    public const string DirectionsSection = "NODE_DIRECTIONS";
 
     // 기획 개편(작전판 제거)으로 더 이상 쓰지 않는 섹션·열. 남아 있으면 무시하고 경고만 남긴다.
     private static readonly string[] ObsoleteSections =
@@ -259,9 +260,11 @@ public static class EpisodeCsvCodec
                     varChanges = ParseVarChangeList(s.Get(row, "varChanges", 4))
                 }
                 : null);
+        var directives = GroupByNode(sections, DirectionsSection, (s, row) => ReadDirective(s, row, result));
 
         OrderTicketDatabase ticketDatabase = null;
         HashSet<string> seenNodeIds = new(StringComparer.OrdinalIgnoreCase);
+        List<string> directionProblems = new();
         foreach (string[] row in section.Rows)
         {
             string nodeId = section.Get(row, "nodeId", 0);
@@ -304,14 +307,39 @@ public static class EpisodeCsvCodec
                 craftingOutcomes = Take(craftingBranches, nodeId),
                 characters = Take(chars, nodeId),
                 choices = Take(choices, nodeId),
-                branches = Take(branches, nodeId)
+                branches = Take(branches, nodeId),
+                directives = Take(directives, nodeId)
             });
+
+            EpisodeNode added = nodes[nodes.Count - 1];
+            directionProblems.Clear();
+            EpisodeDirectiveRules.CollectProblems(
+                added.directives, added.choices.Count > 0, added.requiresCrafting, directionProblems);
+            foreach (string problem in directionProblems)
+                result.Warnings.Add($"#{DirectionsSection} {nodeId}: {problem}");
 
             if (nodes[nodes.Count - 1].HasOnlyConditionalChoices)
                 result.Warnings.Add($"#CHOICES의 모든 선택지에 조건이 있어, 아무 조건도 맞지 않으면 에피소드가 끝납니다: {nodeId}");
         }
 
+        foreach (string nodeId in directives.Keys)
+            if (!seenNodeIds.Contains(nodeId))
+                result.Warnings.Add($"#{DirectionsSection}의 nodeId가 #NODES에 없습니다: {nodeId}");
+
         return nodes;
+    }
+
+    // #NODE_DIRECTIONS: nodeId,command,value — 한 줄이 명령 하나, 한 노드에 여러 줄 가능. 섹션이 없는 CSV는 연출이 없는 것이다.
+    private static EpisodeDirective ReadDirective(Section section, string[] row, ReadResult result)
+    {
+        string command = section.Get(row, "command", 1);
+        EpisodeDirectiveType type = ParseEnum(command, EpisodeDirectiveType.None);
+        if (type == EpisodeDirectiveType.None)
+        {
+            result.Warnings.Add($"#{DirectionsSection}의 알 수 없는 command를 무시했습니다: {section.Get(row, "nodeId", 0)} {command}");
+            return null;
+        }
+        return new EpisodeDirective { type = type, value = section.Get(row, "value", 2) };
     }
 
     // 조건 열이 없거나 비어 있으면 항상 표시되는 일반 선택지다(열이 없던 예전 CSV도 그대로 읽힌다).
@@ -513,6 +541,7 @@ public static class EpisodeCsvCodec
 
     // 모든 섹션을 (비어 있어도) 헤더와 함께 쓴다 — 섹션이 있으면 CSV가 그 필드의 기준이 된다는
     // 임포트 규칙상, 빠진 섹션 때문에 기존 에셋의 오래된 값이 남는 일을 막기 위해서다.
+    // 연출(#NODE_DIRECTIONS)만 예외다. 노드 목록은 항상 통째로 다시 만들어져 옛 값이 남지 않고, 쓰는 에피소드가 드물다.
     public static string Write(EpisodeData data)
     {
         StringBuilder sb = new();
@@ -568,6 +597,14 @@ public static class EpisodeCsvCodec
         foreach (EpisodeNode n in nodes)
             foreach (NodeBranch b in n.branches ?? new List<NodeBranch>())
                 AppendRow(sb, n.nodeId, b.conditionType.ToString(), FormatConditionValue(b), b.nextNodeId);
+
+        if (nodes.Any(n => n.directives != null && n.directives.Count > 0))
+        {
+            BeginSection(sb, DirectionsSection, "nodeId,command,value");
+            foreach (EpisodeNode n in nodes)
+                foreach (EpisodeDirective d in n.directives ?? new List<EpisodeDirective>())
+                    AppendRow(sb, n.nodeId, d.type.ToString(), d.value);
+        }
 
         return sb.ToString();
     }

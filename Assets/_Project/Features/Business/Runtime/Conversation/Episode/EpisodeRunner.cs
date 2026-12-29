@@ -23,6 +23,9 @@ public class EpisodeRunner : MonoBehaviour, IDialogueAdvanceHandler
     [Header("Order Ticket")]
     [SerializeField] private OrderTicketManager ticketManager;
 
+    [Header("Directions")]
+    [SerializeField] private EpisodeDirector director;
+
     [Header("Timing")]
     [SerializeField] private float startDelay = 0.15f;
 
@@ -41,6 +44,7 @@ public class EpisodeRunner : MonoBehaviour, IDialogueAdvanceHandler
     private bool _waitingForChoice;
     private bool _waitingForCrafting;
     private bool _waitingForCharacterAnim;
+    private bool _waitingForDirection; // 암전 중이거나 진행 조건(병 놓기 등)을 기다리는 중 — 클릭으로 넘길 수 없다
     private bool _isTransitioning;
     private bool _isUsingManualCrafting;
     private int  _consecutiveRouterHops;
@@ -55,7 +59,8 @@ public class EpisodeRunner : MonoBehaviour, IDialogueAdvanceHandler
 
     public bool CanReceiveAdvanceInput =>
         _isRunning && _currentNode != null
-        && !_waitingForChoice && !_waitingForCrafting && !_waitingForCharacterAnim && !_isTransitioning;
+        && !_waitingForChoice && !_waitingForCrafting && !_waitingForCharacterAnim
+        && !_waitingForDirection && !_isTransitioning;
 
     public bool IsWaitingForChoice => _waitingForChoice || _isTransitioning;
 
@@ -117,6 +122,7 @@ public class EpisodeRunner : MonoBehaviour, IDialogueAdvanceHandler
         _waitingForChoice   = false;
         _waitingForCrafting = false;
         _waitingForCharacterAnim = false;
+        _waitingForDirection = false;
         _isTransitioning = false;
         _isUsingManualCrafting = false;
         _consecutiveRouterHops = 0;
@@ -172,6 +178,8 @@ public class EpisodeRunner : MonoBehaviour, IDialogueAdvanceHandler
         ClearChoices();
         _waitingForChoice   = false;
         _waitingForCrafting = false;
+        _waitingForDirection = false;
+        if (Stage != null) Stage.HideOverlay();
 
         _currentNode = _episode.FindNode(nodeId);
         if (_currentNode == null)
@@ -183,6 +191,20 @@ public class EpisodeRunner : MonoBehaviour, IDialogueAdvanceHandler
 
         ApplyBgmCommand(_currentNode);
         ApplySfxCommand(_currentNode);
+
+        if (director != null)
+        {
+            if (EpisodeDirectiveRules.Find(_currentNode.directives, EpisodeDirectiveType.Blackout) != null)
+            {
+                yield return RunBlackout(_currentNode);
+                yield break;
+            }
+
+            // 선택지 버튼은 에피소드 모드에서만 보이고, 실제 제조는 새 제조대로 시작해야 한다.
+            if (_currentNode.requiresCrafting || _currentNode.choices is { Count: > 0 })
+                director.EndPractice();
+            director.ApplyState(_currentNode);
+        }
 
         if (_currentNode.characters != null && _currentNode.characters.Count > 0)
         {
@@ -222,16 +244,56 @@ public class EpisodeRunner : MonoBehaviour, IDialogueAdvanceHandler
         }
 
         _consecutiveRouterHops = 0;
+        EpisodeDirective wait = director == null || _currentNode.choices is { Count: > 0 }
+            ? null
+            : EpisodeDirectiveRules.FindWait(_currentNode.directives);
+        if (wait != null)
+        {
+            _waitingForDirection = true;
+            yield return director.PrepareWait(wait);
+            // 준비에 실패하면 일반 대사처럼 클릭으로 넘긴다.
+            _waitingForDirection = director.IsWaitReady;
+        }
+
+        EpisodeDirective overlay = EpisodeDirectiveRules.Find(_currentNode.directives, EpisodeDirectiveType.OverlayImage);
+        if (overlay != null && Stage != null)
+            Stage.ShowOverlay(overlay.value);
+
         string speakerName = ResolveSpeakerName(_currentNode);
         Color speakerColor = ResolveSpeakerColor(_currentNode);
         // 화자 키를 함께 넘겨야 카메라 포커스·말풍선 배치(DialogueFocusPresenter)가 화자의 슬롯을 찾는다.
-        dialogue?.ShowSingleLine(new DialogueLine
+        if (string.IsNullOrWhiteSpace(_currentNode.text) && HasScreenDirection(_currentNode))
+            dialogue?.HideImmediate(); // 그림만 보여 주는 노드에 빈 말풍선을 띄우지 않는다.
+        else
+            dialogue?.ShowSingleLine(new DialogueLine
+            {
+                speakerKey = _currentNode.speakerKey,
+                speakerName = speakerName,
+                text = _currentNode.text,
+                nameColor = speakerColor,
+                isHint = _waitingForDirection && EpisodeDirectiveRules.IsPracticeWait(wait.type)
+            });
+
+        if (_waitingForDirection)
         {
-            speakerKey = _currentNode.speakerKey,
-            speakerName = speakerName,
-            text = _currentNode.text,
-            nameColor = speakerColor
-        });
+            // 문구가 다 나오기 전에 조작을 끝낼 수 있으므로 타이핑과 상관없이 조건만 살핀다.
+            bool hintHidden = false;
+            while (!director.IsWaitComplete())
+            {
+                // 클릭으로 넘길 수 없는 노드이므로 "다음" 표시는 타이핑이 끝나는 즉시 끈다.
+                if (!hintHidden && dialogue != null && !dialogue.IsTyping)
+                {
+                    dialogue.SetNextHintVisible(false);
+                    hintHidden = true;
+                }
+                yield return null;
+            }
+
+            director.FinishWait();
+            _waitingForDirection = false;
+            GoToNext();
+            yield break;
+        }
 
         while (dialogue != null && dialogue.IsTyping)
             yield return null;
@@ -256,6 +318,54 @@ public class EpisodeRunner : MonoBehaviour, IDialogueAdvanceHandler
             dialogue?.SetNextHintVisible(true);
         }
     }
+
+    private EpisodeStagePresenter Stage => director != null ? director.Stage : null;
+
+    // 암전 노드. 화면이 검은 동안 상태 명령과 다음 노드의 캐릭터를 미리 적용해, 밝아지면 이미 바뀐 장면이 보인다.
+    // 다음 노드가 없으면 검은 화면에서 에피소드를 끝내고, 밝아지는 연출은 정리 과정(ResetAll)이 이어받는다.
+    private IEnumerator RunBlackout(EpisodeNode node)
+    {
+        _waitingForDirection = true;
+        _consecutiveRouterHops = 0;
+        dialogue?.FadeOutAndHide(null);
+        EpisodeStagePresenter stage = Stage;
+        if (stage != null) stage.FadeToBlack();
+        while (stage != null && stage.IsBlackoutFading)
+            yield return null;
+        if (_currentNode != node) yield break; // 강제 종료로 이미 정리됐다.
+
+        director.EndPractice();
+        director.ApplyState(node);
+        string nextId = ResolveNextNodeId(node);
+        EpisodeNode next = string.IsNullOrWhiteSpace(nextId) ? null : _episode.FindNode(nextId);
+        if (next == null)
+            characterStage?.Clear();
+        else if (next.characters is { Count: > 0 })
+            characterStage?.ShowCharacters(next.characters);
+
+        if (stage != null)
+            yield return new WaitForSeconds(stage.HoldBlackSeconds);
+        if (_currentNode != node) yield break;
+
+        if (next == null)
+        {
+            EndEncounter();
+            yield break;
+        }
+
+        if (stage != null) stage.FadeFromBlack();
+        while (stage != null && stage.IsBlackoutFading)
+            yield return null;
+        if (_currentNode != node) yield break;
+
+        _waitingForDirection = false;
+        GoToNext();
+    }
+
+    // 대사가 없어도 화면에 머물러야 하는 연출이 있는지. 잠금처럼 상태만 바꾸는 명령은 해당하지 않는다.
+    private static bool HasScreenDirection(EpisodeNode node) =>
+        EpisodeDirectiveRules.FindWait(node.directives) != null
+        || EpisodeDirectiveRules.Find(node.directives, EpisodeDirectiveType.OverlayImage) != null;
 
     // 실제 제조 판정(EpisodeCraftingBridge)을 우선 시도하고, 대상 레시피가 없거나 브리지 자체가
     // 기술적으로 실패하면 그때만 BeginManualCrafting(6버튼 수동 판정 패널)으로 전환한다.
@@ -352,7 +462,8 @@ public class EpisodeRunner : MonoBehaviour, IDialogueAdvanceHandler
         return string.IsNullOrWhiteSpace(node.speakerKey)
             && string.IsNullOrWhiteSpace(node.overrideSpeakerName)
             && string.IsNullOrWhiteSpace(node.text)
-            && (node.choices == null || node.choices.Count == 0);
+            && (node.choices == null || node.choices.Count == 0)
+            && !HasScreenDirection(node);
     }
 
     private void GoToNext()
@@ -555,8 +666,10 @@ public class EpisodeRunner : MonoBehaviour, IDialogueAdvanceHandler
     {
         _isRunning = false;
         _runRoutine = null;
+        _waitingForDirection = false;
         ClearChoices();
         dialogue?.HideImmediate();
+        if (director != null) director.ResetAll();
         // 확대는 유지한다 — 다음 손님 대사나 하루 끝 정산으로 넘어갈 때 축소하지 않는다(제조 진입 때만 축소).
         characterStage?.Clear();
         ticketManager?.ClearTicket();

@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 namespace Slainte.Bartending
 {
     // Canvas/UI와 GPU 제조 서비스를 조립한다. 물리·재고·판정의 세부 처리는 각 서비스가 소유한다.
-    public sealed class BusinessBartendingBootstrap : MonoBehaviour
+    public sealed partial class BusinessBartendingBootstrap : MonoBehaviour
     {
         private const string SceneName = "BusinessScene";
         private readonly List<GameObject> hiddenCanvasItems = new List<GameObject>();
@@ -90,6 +90,7 @@ namespace Slainte.Bartending
             PrepareSession();
             if (session == null || craftingActive) return;
             craftingActive = true;
+            ApplyPracticeRules();
             session.BeginCrafting();
             if (cameraRig != null && cameraRig.IsAnimating) session.SetSuspended(true);
         }
@@ -144,7 +145,7 @@ namespace Slainte.Bartending
         private void HandleToolAvailability(string id, bool available) => toolSelection?.NotifyAvailability(id, available);
         private bool CanShowDispenser() => modeManager != null
             && modeManager.CurrentMode is GameMode.OrderMode or GameMode.CraftingMode
-            && (dialogue == null || !dialogue.IsOpen)
+            && (dialogue == null || !dialogue.IsOpen || PracticeInputEnabled)
             && (cameraRig == null || cameraRig.IsAtFullView);
 
         private void LateUpdate()

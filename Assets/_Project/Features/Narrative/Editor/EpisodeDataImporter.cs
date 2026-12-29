@@ -258,7 +258,8 @@ namespace NarrativeFlow.Editor
                 BgmCommand = node.bgmCommand,
                 BgmClipName = node.bgmClipName,
                 SfxCommand = node.sfxCommand,
-                SfxClipName = node.sfxClipName
+                SfxClipName = node.sfxClipName,
+                Directives = (node.directives ?? new List<EpisodeDirective>()).Select(d => d.Clone()).ToList()
             };
 
             if (node.requiresCrafting)

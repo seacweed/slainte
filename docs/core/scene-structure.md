@@ -49,12 +49,14 @@ BusinessScene
     │   │   ├── CustomerStage  (CharacterStage — 영업/에피소드 공용)
     │   │   ├── TableBackground (table_storage_background — 술장 배경, y 50~350, 상판 미포함)
     │   │   ├── BarCounter     (table_crafting — 제조 상판 y 350~600, 윗변이 서빙 판정 아래 경계 + TableSlots: 런타임 슬롯 간격·배율 가이드, 지우지 말 것)
+    │   │   ├── EpisodeProp    (EpisodePropView — 에피소드 소품, 평소 비활성)
     │   │   ├── IngredientSelection  (IngredientSelectionUI — 술장 가운데, 항상 표시, 제조 중에만 조작, A/D 대분류 전환)
     │   │   ├── ToolSelection  (ToolSelectionUI — table_storage_glass_tool 배경, 왼쪽 잔·오른쪽 도구 진열)
     │   │   ├── CraftingSpace  (CraftingTable(table_bottom) + CraftingSlotRow(물리 바닥 y 470) + 런타임 BartendingViewport)
     │   │   ├── OrderTicketPanel (OrderTicketUI — 플레이어가 여닫지 않음. OrderMode 대사 종료·CraftingMode 진입 시 자동 open, EpisodeMode에서 슬라이드 닫힘)
     │   │   └── RecipeBookPanel  (RecipeBookUI — Q/버튼 토글, EpisodeMode에서 잠금)
-    │   └── EpisodeRunner      (FrontCameraRig 밖 — 카메라 이동 영향 없음)
+    │   └── EpisodeRunner      (EpisodeDirector·EpisodeStagePresenter 포함, FrontCameraRig 밖 — 카메라 이동 영향 없음)
+    ├── EpisodeImageOverlay    (어두운 막 + 안내 그림 — 말풍선보다 아래, 레이캐스트 안 받음)
     ├── DialoguePanel          (모든 모드에서 표시 — 도감·주문서보다 위에 그려짐)
     │   ├── DialogueController (공용 대화 렌더러)
     │   └── ChoiceContainer    (선택지 버튼 동적 생성)
@@ -65,6 +67,7 @@ BusinessScene
     │   ├── MidIceGlassButton
     │   ├── MidWrongMenuButton
     │   └── BadJobButton
+    ├── EpisodeBlackout        (암전 — HUD를 제외한 화면 전체를 덮음)
     └── HUD
 ```
 

@@ -37,11 +37,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -63,11 +65,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -89,11 +93,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -143,11 +149,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 1
     BgmClipName: Ep_main_0
     SfxCommand: 1
     SfxClipName: sfx_come_in
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -169,6 +177,7 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices:
     - ButtonText: "\uC8C4\uC1A1\uD558\uC9C0\uB9CC, \uADF8\uB7F0 \uBA54\uB274\uB294
         \uC5C6\uC2B5\uB2C8\uB2E4."
@@ -176,15 +185,18 @@ MonoBehaviour:
       SetFlags: []
       ClearFlags: []
       VarChanges: []
+      Condition: 
     - ButtonText: "\uC5B4\uB5BB\uAC8C\uB4E0 \uB9CC\uB4E4\uC5B4\uBCF4\uACA0\uC2B5\uB2C8\uB2E4."
       TargetNodeId: 
       SetFlags: []
       ClearFlags: []
       VarChanges: []
+      Condition: 
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -235,11 +247,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -262,11 +276,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -288,11 +304,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -342,11 +360,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -369,11 +389,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -396,11 +418,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -423,11 +447,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -451,11 +477,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -505,17 +533,21 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -538,17 +570,21 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -599,11 +635,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -626,11 +664,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -652,11 +692,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -678,11 +720,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -705,11 +749,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -733,11 +779,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -760,11 +808,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -786,11 +836,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -812,6 +864,7 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices:
     - ButtonText: "\uADF8 \uB85C\uB2CC\uC988\uB77C\uB294 \uC220\uC740 \uC5B4\uB5A4
         \uB9DB\uC778\uAC00\uC694?"
@@ -819,20 +872,24 @@ MonoBehaviour:
       SetFlags: []
       ClearFlags: []
       VarChanges: []
+      Condition: 
     - ButtonText: "\uC88B\uC544\uD558\uB294 \uC74C\uC2DD\uC740 \uBB34\uC5C7\uC778\uAC00\uC694?"
       TargetNodeId: 
       SetFlags: []
       ClearFlags: []
       VarChanges: []
+      Condition: 
     - ButtonText: "\uC5B4\uB5A4 \uC74C\uC545\uC744 \uC990\uACA8\uB4E3\uB098\uC694?"
       TargetNodeId: 
       SetFlags: []
       ClearFlags: []
       VarChanges: []
+      Condition: 
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -884,11 +941,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -910,11 +969,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -937,11 +998,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -992,11 +1055,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1018,11 +1083,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1044,11 +1111,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1070,11 +1139,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1124,11 +1195,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1150,11 +1223,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1176,11 +1251,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1230,11 +1307,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1256,11 +1335,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1282,11 +1363,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1317,20 +1400,21 @@ MonoBehaviour:
   StartNodeGuid: 9d4f335e-05f4-4983-88c3-7f5a12c07bac
   ChapterId: Sector0
   ScheduledDay: 1
-  ScheduledSlot: 2
+  ScheduledSlot: 3
   SlotPriority: 1
   TriggerCondition:
     minDay: 0
     minMoney: 0
     requiredFlags: []
     blockedFlags: []
+    anyFlagGroups: []
     prerequisiteEpisodeIds: []
     requiredVars: []
     requiredCustomerAppearances: []
   SettlementRewards: []
   SourceCsvPath: "Assets/_Project/Features/Narrative/Content/Source/Episodes/\uC5D0\uD53C\uC18C\uB4DC
     - \uC139\uD1300 - EpisodeData_CS0.csv.csv"
-  LastSyncedCsvHash: D97D2E8C26C916729278560FD262FE59
+  LastSyncedCsvHash: 6F649193FB14CCCF9A3AE0C69D4EF547
   Nodes:
   - {fileID: -8461496884950735148}
   - {fileID: -8807464339829652376}
@@ -1486,11 +1570,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1513,11 +1599,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1539,11 +1627,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1566,11 +1656,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1620,11 +1712,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1647,11 +1741,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1674,11 +1770,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1701,11 +1799,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1727,11 +1827,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1781,11 +1883,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1808,11 +1912,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1862,11 +1968,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1889,11 +1997,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1915,11 +2025,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 11400000, guid: d90ea77149a8f7c4cb9f758efccc49e8, type: 2}
     CraftingTicketKey: cs0_recommendation
     CraftingOrderType: 3
@@ -1993,11 +2105,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2020,11 +2134,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2047,11 +2163,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2073,11 +2191,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2099,11 +2219,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2125,22 +2247,26 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices:
     - ButtonText: "\uC190\uB2D8, \uBB34\uC2A8 \uC77C \uC788\uC73C\uC2E0\uAC00\uC694?"
       TargetNodeId: 
       SetFlags: []
       ClearFlags: []
       VarChanges: []
+      Condition: 
     - ButtonText: "\uCD0C\uAD6C\uC11D \uC5C9\uD130\uB9AC \uD38D\uC774\uB77C \uC8C4\uC1A1\uD558\uAC8C
         \uB410\uB124\uC694."
       TargetNodeId: 
       SetFlags: []
       ClearFlags: []
       VarChanges: []
+      Condition: 
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2192,11 +2318,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2219,11 +2347,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2245,11 +2375,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2273,6 +2405,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2322,11 +2455,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2350,11 +2485,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2404,11 +2541,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2430,11 +2569,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2485,11 +2626,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2512,11 +2655,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2538,11 +2683,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2565,11 +2712,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2592,11 +2741,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2618,11 +2769,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 11400000, guid: 1802a468549bf5b42ad7a08a68ded18f, type: 2}
     CraftingTicketKey: cs0_ronins
     CraftingOrderType: 6
@@ -2695,11 +2848,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2722,11 +2877,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2748,11 +2905,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2774,11 +2933,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2801,11 +2962,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -2828,11 +2991,13 @@ MonoBehaviour:
     - CharacterKey: f72
       ExpressionKey: mid
       SlotIndex: -1
+      Layer: 0
     Choices: []
     BgmCommand: 0
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6

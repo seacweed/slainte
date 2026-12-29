@@ -37,6 +37,8 @@ public partial class DialogueController : MonoBehaviour
     [SerializeField] private float characterBubbleTopY = -361f;
     [Tooltip("Bottom edge Y (from the panel center) of the protagonist / offstage bubble. It grows upward.")]
     [SerializeField] private float protagonistBubbleBottomY = -661f;
+    [Tooltip("Top edge Y (from the panel center) of a hint bubble. It grows downward.")]
+    [SerializeField] private float hintBubbleTopY = 670f;
 
     [Header("Fade")]
     [Tooltip("Fade out/in time per line. 0 = switch instantly.")]
@@ -306,7 +308,9 @@ public partial class DialogueController : MonoBehaviour
         using (DialogueDiagnostics.Measure(DialogueDiagnostics.Stage.Dialogue_PreferredValues))
             textHeight = Mathf.Ceil(bodyText.GetPreferredValues(_fullLine, textWidth, 0f).y);
         float height = topPadding + nameRowHeight + textHeight + indicatorRowHeight + bottomPadding;
-        bool anchoredTop = placement.Style == DialogueBubbleStyle.Character;
+        bool hint = placement.Style == DialogueBubbleStyle.Hint;
+        bool anchoredTop = hint || placement.Style == DialogueBubbleStyle.Character;
+        canvasGroup.blocksRaycasts = !hint;
 
         bubbleRect.anchorMin = new Vector2(0.5f, 0.5f);
         bubbleRect.anchorMax = new Vector2(0.5f, 0.5f);
@@ -314,7 +318,7 @@ public partial class DialogueController : MonoBehaviour
         bubbleRect.sizeDelta = new Vector2(bubbleWidth, height);
         _basePosition = new Vector2(
             ClampToPanel(placement.ScreenX),
-            anchoredTop ? characterBubbleTopY : protagonistBubbleBottomY);
+            hint ? hintBubbleTopY : anchoredTop ? characterBubbleTopY : protagonistBubbleBottomY);
         StopRoutine(ref _slideRoutine);
         bubbleRect.anchoredPosition = _basePosition;
 

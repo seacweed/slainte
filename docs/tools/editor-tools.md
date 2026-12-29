@@ -114,6 +114,7 @@ CSV 작성 방법은 [../narrative/episode-csv-guide.md](../narrative/episode-cs
 | `#NODE_CHARS` | 노드별 캐릭터 표정, 슬롯, 앞뒤 순서(`layer`) |
 | `#CHOICES` | 플레이어 선택지. `conditionType`을 채우면 조건을 만족할 때만 보이는 추가 선택지 |
 | `#NODE_BRANCHES` | 조건 분기 (`conditionType`: RequiredFlag / BlockedFlag / AnyFlag / RequiredVar / PrerequisiteEpisode, 줄 순서 = 우선순위) |
+| `#NODE_DIRECTIONS` | 연출 명령 (암전, 오버레이, 배경, 아이템 잠금, 소품, 조작 대기). 쓰는 에피소드에만 있음 |
 
 ---
 

@@ -13,6 +13,7 @@
 `EpisodeRunner` 입력 차단 플래그 (모두 `CanReceiveAdvanceInput`에 포함):
 - `_waitingForCharacterAnim` — 캐릭터 등장·퇴장 애니메이션 중 (시작 시 무대 비우기 및 노드별)
 - `_waitingForChoice` — 선택지 대기 중
+- `_waitingForDirection` — 암전 중이거나 진행 조건(`Wait~`)을 기다리는 중
 - `_isTransitioning` — 선택지 슬라이드 업/다운 및 버튼 페이드 아웃 중
 - `IsWaitingForChoice` (public) — `_waitingForChoice || _isTransitioning`. `InputRouter`가 이 값으로 `dialogue.Advance()` 폴스루를 차단함
 
@@ -43,6 +44,25 @@
 제조 완료는 `EpisodeRunner.NotifyCraftingCompleted(CraftingJobResult result)` 호출로 처리합니다. `node.craftingOrderTarget`이 있으면 `EpisodeCraftingBridge`가 영업과 동일한 자동 판정 세션(`BusinessOrderSessionController`)을 실행해 결과를 `CraftingJobResult`로 변환하고, 기술적 초기화 실패 시에만 `CraftingJudgeUI`의 6개 버튼(Good/Mid-Ice/Mid-Glass/Mid-Ice+Glass/Mid-WrongMenu/Bad) 수동 판정으로 폴백합니다(`CraftingJudgeUI`는 `EpisodeRunner.IsUsingManualCrafting`이 true이고 `CraftingMode`일 때만 노출되는 레거시 디버그 패널 — `craftingOrderTarget`이 팔레트에 없는 오타 태그라 레시피 조회에 실패하는 경우도 이 폴백을 타므로, 의도치 않게 이 패널이 뜬다면 태그 오타부터 의심할 것). `craftingOrderTarget`이 없는 노드는 처음부터 수동 판정 경로만 사용합니다. 자세한 매핑 규칙은 [business-interactions.md](../gameplay/business-interactions.md#에피소드-제조-노드-판정-episodecraftingbridge) 참고.
 
 `EpisodeData.settlementRewards: List<EpisodeSettlementReward>` — `{ requiredFlag, label, amount }` 목록. `EpisodeRunner`가 에피소드 정상 종료 시 각 항목의 `requiredFlag`가 서 있는지 확인해, 켜져 있으면 `GameProgress.AddSettlementReward(label, amount)`로 그날 정산 화면에 커스텀 보상 줄을 추가합니다(정산 시점 지급). CSV 작성법은 [episode-csv-guide.md](episode-csv-guide.md#settlement_rewards) 참고.
+
+### 연출 명령 (`EpisodeNode.directives`)
+
+CSV `#NODE_DIRECTIONS`([작성법](episode-csv-guide.md#node_directions))의 암전·오버레이·잠금·조작 대기를 실행한다.
+
+| 스크립트 | 책임 |
+|---|---|
+| `EpisodeDirective` / `EpisodeDirectiveRules` | 명령 데이터와 해석 규칙(목록 구분자, 진행 조건 판별, 경고 문구). 코덱·컴파일러·인스펙터·런타임이 함께 사용. enum은 정수로 저장되므로 **끝에만 추가** |
+| `EpisodeRunner` | 노드 안에서의 실행 순서(상태 명령 → 캐릭터 → 진행 조건 준비 → 오버레이 → 대사)와 암전 노드(`RunBlackout`) |
+| `EpisodeDirector` | 명령을 각 기능에 연결. 연습 제조 시작·종료, 진행 조건 판정, 종료 시 전체 복구(`ResetAll`) |
+| `EpisodeStagePresenter` | 화면 표시(암전, 오버레이, 배경, 소품)와 시간 설정 |
+| `EpisodeStageCatalog` | 키 → 스프라이트/소품 연결표. 빌드에서 빠지지 않도록 씬이 직접 참조 |
+| `BartendingItemAccess` | 사용할 수 있는 아이템 목록. `BusinessBartendingBootstrap.ItemAccess`로 접근하고 두 진열 공간과 디스펜서가 따름 |
+| `BusinessBartendingBootstrap.Practice` | 연습 제조 규칙(재고 미차감, 단계별 서빙 허용, 빈 잔 제출 차단, 대화창이 열린 채 조작 허용) |
+
+- **암전**: 검은 동안 상태 명령과 다음 노드의 캐릭터를 미리 적용한다. 다음 노드가 없으면 검은 화면에서 에피소드를 끝내고, 밝아지는 연출은 `EpisodeStagePresenter`의 자체 코루틴이 마무리한다.
+- **연습 제조**: `CraftingMode`로 바꾸지만 주문 세션은 만들지 않는다. 진행 조건이 끝나면 조작만 막고 제조대는 남겨 두며, 서빙·암전·선택지·제조 노드·에피소드 종료에서 닫는다. 제조대가 10초 안에 준비되지 않으면 오류를 남기고 클릭 진행으로 바꾼다.
+- **안내 말풍선**: 연습 제조 대기 중의 대사는 `DialogueBubbleStyle.Hint`로 화면 위쪽(`DialogueController.hintBubbleTopY`)에 뜨고 클릭을 통과시킨다.
+- **복구**: 정상 종료와 강제 완료 모두 `FinishEncounter` → `ResetAll`을 지난다. 새 유지형 명령을 추가하면 여기서도 되돌려야 한다.
 
 ## 오디오 (`Assets/_Project/Core/Runtime/Audio/`)
 

@@ -48,6 +48,9 @@ namespace NarrativeFlow
         public SfxCommand SfxCommand;
         public string SfxClipName;
 
+        // 연출 명령(암전·오버레이·잠금·진행 조건). 런타임 EpisodeNode.directives와 같은 형식을 그대로 쓴다.
+        public List<EpisodeDirective> Directives = new();
+
         // Business Fields
         [Tooltip("제조 중 표시할 주문서 에셋입니다. Ticket Key는 이전 데이터 호환용입니다.")]
         public OrderTicketData CraftingOrderTicket;

@@ -1,0 +1,3998 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ada6baddb75540a4ba25d31b476b855a, type: 3}
+  m_Name: EpisodeData_Memory
+  m_EditorClassIdentifier: Assembly-CSharp::EpisodeData
+  episodeId: Memory
+  episodeTitle: "\uAE30\uC5B5"
+  chapterId: Sector0
+  scheduledDay: 1
+  scheduledSlot: 1
+  slotPriority: 0
+  triggerCondition:
+    minDay: 0
+    minMoney: 0
+    requiredFlags: []
+    blockedFlags: []
+    anyFlagGroups: []
+    prerequisiteEpisodeIds: []
+    requiredVars: []
+    requiredCustomerAppearances: []
+  firstNodeId: 0
+  nodes:
+  - nodeId: 0
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\u2026\uC158?"
+    nextNodeId: 1
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 5
+      value: 
+  - nodeId: 1
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC544\uB4E4, \uB4E3\uACE0 \uC788\uB2C8?"
+    nextNodeId: 2
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 2
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC88B\uC544. \uC544\uBE60\uAC00 \uBC14\uBE60\uC11C \uADF8\uB7EC\uB294\uB370,
+      \uAC70\uAE30 \uBCD1 \uC880 \uC9D1\uC5B4\uC8FC\uB828?"
+    nextNodeId: 3
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 4
+      value: item_1012
+  - nodeId: 3
+    speakerKey: 
+    overrideSpeakerName: 
+    text: "[\uC88C\uD074\uB9AD]\n[\uD14C\uC774\uBE14 \uB4F1\uC7A5]"
+    nextNodeId: 4
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 2
+      value: bottle
+    - type: 7
+      value: item_1012
+  - nodeId: 4
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uACE0\uB9D9\uAD6C\uB098. \uD14C\uC774\uBE14\uC5D0 \uC190\uC774 \uB2FF\uB294\uAC78
+      \uBCF4\uB2C8 \uBC8C\uC368 \uB2E4 \uCEF8\uB098\uBCF4\uAD6C\uB098."
+    nextNodeId: 5
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 4
+      value: 
+  - nodeId: 5
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uB124, \uC190\uB2D8 \uAE08\uBC29 \uC900\uBE44\uB429\uB2C8\uB2E4!"
+    nextNodeId: 6
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 6
+    speakerKey: 
+    overrideSpeakerName: 
+    text: 
+    nextNodeId: 7
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 1
+      value: 
+    - type: 4
+      value: item_1012|glass_rock
+  - nodeId: 7
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC544! \uC774\uAC8C \uB204\uAD6C\uC57C!"
+    nextNodeId: 8
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 8
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uC88B\uC740 \uBC24\uC774\uC57C \uD328\uD2B8\uB9AD."
+    nextNodeId: 9
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 9
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC5D0\uB9AD! \uC790\uC8FC \uC880 \uC624\uB77C\uACE0."
+    nextNodeId: 10
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 10
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uC815\uBE44\uC18C \uC77C\uC774 \uBC14\uBE60\uC11C \uB9D0\uC774\uC57C.
+      \uC5EC\uAE30 \uAF2C\uB9C8 \uBC14\uD150\uB354\uB3C4 \uACC4\uC2DC\uB124."
+    nextNodeId: 11
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 11
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC778\uC0AC\uD558\uB834, \uC544\uBE60 \uCE5C\uAD6C, \uC5D0\uB9AD\uC774\uC57C."
+    nextNodeId: 
+    choices:
+    - buttonText: "\uC548\uB155\uD558\uC138\uC694\u2026"
+      nextNodeId: 12_1_1
+      setFlags: []
+      clearFlags: []
+      varChanges: []
+      condition:
+        conditionType: 0
+        flags: []
+        varCondition:
+          varName: 
+          op: 0
+          threshold: 0
+        episodeId: 
+    - buttonText: "\u2026"
+      nextNodeId: 12_2_1
+      setFlags: []
+      clearFlags: []
+      varChanges: []
+      condition:
+        conditionType: 0
+        flags: []
+        varCondition:
+          varName: 
+          op: 0
+          threshold: 0
+        episodeId: 
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 12_1_1
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC548\uB155\uD558\uC138\uC694\u2026"
+    nextNodeId: 13
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 12_2_1
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\u2026"
+    nextNodeId: 13
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 13
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uD5C8\uD5C8, \uC544\uC9C1 \uB0AF\uAC00\uB9AC\uB098 \uBCF4\uAD70."
+    nextNodeId: 14
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 14
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC62C\uD574\uB85C \uBC8C\uC368 12\uC0B4\uC774\uC57C. \uC138\uC6D4 \uCC38
+      \uBE60\uB974\uB2E4\uB2C8\uAE4C."
+    nextNodeId: 15
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 15
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uB208 \uAE5C\uC9DD\uD560 \uC0C8\uB85C\uAD70. \uADF8\uBCF4\uB2E4, \uC704\uC2A4\uD0A4
+      \uD55C\uC794 \uB0B4\uC918. \uBC14\uD558\uB85C."
+    nextNodeId: 16
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 16
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC88B\uC9C0. \uB2C8\uD2B8\uB85C \uC904\uAE4C?"
+    nextNodeId: 17
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 17
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uC751. \uC544\uBB34\uAC83\uB3C4 \uB123\uC9C0 \uB9D0\uC544 \uC918. \uAE54\uB054\uD55C
+      \uAC8C \uC88B\uC544."
+    nextNodeId: 18
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 18
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC158, \uB124\uAC00 \uD55C\uBC88 \uB530\uB77C\uBCF4\uACA0\uB2C8?"
+    nextNodeId: 19
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 19
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC5EC\uAE30, \uC67C\uCABD \uCE78\uC5D0\uC11C \uC794\uC744 \uC9D1\uC5B4\uC11C
+      \uD14C\uC774\uBE14\uC5D0 \uC62C\uB824\uB194 \uBCF4\uB834."
+    nextNodeId: 20
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 20
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uAE68\uB728\uB9AC\uC9C0 \uC54A\uAC8C \uC870\uC2EC\uD558\uACE0."
+    nextNodeId: 21
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 21
+    speakerKey: 
+    overrideSpeakerName: 
+    text: "[\uC88C\uD074\uB9AD]"
+    nextNodeId: 22
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 2
+      value: glasses
+    - type: 7
+      value: glass_rock
+  - nodeId: 22
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC774\uC81C \uBCD1\uC744 \uC9D1\uC5B4 \uB530\uB77C\uBCF4\uB834. \uCD08\uB85D\uC0C9
+      \uBCD1\uC774 \uBC14\uD558 \uC704\uC2A4\uD0A4\uB780\uB2E4."
+    nextNodeId: 23
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 23
+    speakerKey: 
+    overrideSpeakerName: 
+    text: "[\uC6B0\uD074\uB9AD] \uB530\uB974\uAE30"
+    nextNodeId: 24
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 2
+      value: pour
+    - type: 8
+      value: 20
+  - nodeId: 24
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC774\uC81C \uC870\uC2EC\uD788 \uB4E4\uC5B4\uC11C \uC11C\uBE59\uD574\uBCF4\uAC70\uB77C."
+    nextNodeId: 25
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 25
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uC158\uC758 \uCCAB \uC11C\uBE59\uC774\uB77C\uB2C8. \uAE30\uB300\uB418\uB294\uAD70."
+    nextNodeId: 26
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 26
+    speakerKey: 
+    overrideSpeakerName: 
+    text: "[\uC11C\uBE59]"
+    nextNodeId: 27
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 9
+      value: 
+  - nodeId: 27
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uC5ED\uC2DC \uADF8 \uC544\uBC84\uC9C0\uC5D0 \uADF8 \uC544\uB4E4\uC774\uAD70."
+    nextNodeId: 28
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 28
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uBAB8\uC774 \uB179\uC544\uB0B4\uB9AC\uB294 \uAC83 \uAC19\uC544."
+    nextNodeId: 29
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 29
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uD558! \uADF8\uB7FC! \uB204\uAD6C \uC544\uB4E4\uC778\uB370!"
+    nextNodeId: 30
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 30
+    speakerKey: 
+    overrideSpeakerName: 
+    text: 
+    nextNodeId: 31
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 1
+      value: 
+    - type: 4
+      value: 
+  - nodeId: 31
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uC544\uC800\uC528! \uC548\uB155\uD558\uC138\uC694!"
+    nextNodeId: 32
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 32
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC544, \uC544\uC77C\uB77C\uAD6C\uB098. \uC5B4\uC11C \uC624\uAC70\uB77C."
+    nextNodeId: 33
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 33
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uC544\uC800\uC528, \uC158 \uC788\uC5B4\uC694?"
+    nextNodeId: 34
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 34
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC158, \uCE5C\uAD6C\uAC00 \uCC3E\uB294 \uAC83 \uAC19\uC740\uB370?"
+    nextNodeId: 35
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 35
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uC158! \uB098\uAC00\uC11C \uB610 \uAC19\uC774 \uB180\uC790!"
+    nextNodeId: 
+    choices:
+    - buttonText: "\uC751.. \uC88B\uC544."
+      nextNodeId: 36
+      setFlags: []
+      clearFlags: []
+      varChanges: []
+      condition:
+        conditionType: 0
+        flags: []
+        varCondition:
+          varName: 
+          op: 0
+          threshold: 0
+        episodeId: 
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 36
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC751.. \uC88B\uC544."
+    nextNodeId: 37
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 37
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uC88B\uC544! \uACF5\uD130\uC5D0\uC11C \uB9CC\uB098\uC790! \uB2A6\uB294
+      \uC0AC\uB78C\uC774 \uC220\uB798!"
+    nextNodeId: 38
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 38
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC57C! \uB610 \uBA4B\uB300\uB85C\u2026"
+    nextNodeId: 39
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 39
+    speakerKey: 
+    overrideSpeakerName: 
+    text: 
+    nextNodeId: 40
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 1
+      value: 
+  - nodeId: 40
+    speakerKey: 
+    overrideSpeakerName: 
+    text: "[\uD074\uB9AD or \uC2A4\uD398\uC774\uC2A4\uBC14]"
+    nextNodeId: 41
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 6
+      value: cake
+  - nodeId: 41
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC0DD\uC77C \uCD95\uD558\uD55C\uB2E4, \uC158."
+    nextNodeId: 42
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 42
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uC138\uC0C1\uC5D0! \uC6B0\uB9AC \uC158\uC774 \uBC8C\uC368 \uC131\uC778\uC774\uB77C\uB2C8!"
+    nextNodeId: 43
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 43
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC544\uC77C\uB77C\u2026 \uC6B0\uB9AC \uB3D9\uAC11\uC774\uC796\uC544."
+    nextNodeId: 44
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 44
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uB0B4\uAC00 \uB108\uBCF4\uB2E4 2\uB2EC \uBA3C\uC800 \uD0DC\uC5B4\uB0AC\uAC70\uB4E0?"
+    nextNodeId: 45
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 45
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uD558\uD558! \uADF8 \uB098\uC774 \uB54C\uB294 \uC0AC\uC18C\uD55C \uAC83\uB3C4
+      \uCEE4 \uBCF4\uC774\uB294 \uBC95\uC774\uC9C0!"
+    nextNodeId: 46
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 46
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC790, \uC158. \uCD08\uB97C \uBD88\uAC70\uB77C."
+    nextNodeId: 47
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 47
+    speakerKey: 
+    overrideSpeakerName: 
+    text: "[\uD074\uB9AD]"
+    nextNodeId: 48
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 10
+      value: cake
+  - nodeId: 48
+    speakerKey: 
+    overrideSpeakerName: 
+    text: 
+    nextNodeId: 49
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 1
+      value: 
+    - type: 6
+      value: 
+    - type: 4
+      value: item_1012|glass_rock
+  - nodeId: 49
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uC694! \uD55C\uC794 \uB530\uB77C\uC918 \uC158."
+    nextNodeId: 50
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 50
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uACBD\uCC30 \uC2DC\uD5D8 \uBD99\uC5C8\uB2E4\uACE0 \uC5B4\uB978 \uD749\uB0B4\uB294\u2026"
+    nextNodeId: 51
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 51
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uC5BC\uB9C8\uB098 \uC5F4\uC2EC\uD788 \uACF5\uBD80\uD588\uB294\uB370!"
+    nextNodeId: 52
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 52
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uCE5C\uAD6C\uAC00 \uC88B\uC740 \uC77C \uC0DD\uACBC\uB2E4\uB294\uB370
+      \uCD95\uD558 \uC880 \uD574\uC918\uB77C."
+    nextNodeId: 53
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 53
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uAC70\uAE30 \uAC00\uBA74\u2026 \uC774\uC81C \uBABB \uBCF4\uB294 \uAC70
+      \uC544\uB2C8\uC57C?"
+    nextNodeId: 54
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 54
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uB2F9\uBD84\uAC04\uC740 \uC5EC\uAE30\uC11C \uC77C\uD55C\uB300. \uB5A0\uB098\uB294
+      \uAC74\u2026 \uB098\uB3C4 \uBAA8\uB974\uACA0\uC5B4."
+    nextNodeId: 55
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 55
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uCE58, \uADF8\uB798. \uC624\uB298\uC740 \uD55C\uC794 \uB9C8\uC154\uC57C\uACA0\uB124."
+    nextNodeId: 56
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 56
+    speakerKey: 
+    overrideSpeakerName: 
+    text: 
+    nextNodeId: 
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 1
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: mm_F54
+    craftingOrderType: 6
+    craftingOrderTarget: rec_1018
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes:
+    - result: 0
+      nextNodeId: 57_1_1
+      flag: 
+      varChanges: []
+    - result: 5
+      nextNodeId: 57_2_1
+      flag: 
+      varChanges: []
+    - result: 1
+      nextNodeId: 57_3_1
+      flag: 
+      varChanges: []
+    - result: 2
+      nextNodeId: 57_2_1
+      flag: 
+      varChanges: []
+    - result: 3
+      nextNodeId: 57_2_1
+      flag: 
+      varChanges: []
+    - result: 4
+      nextNodeId: 57_2_1
+      flag: 
+      varChanges: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_1
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uD06C\uC73C, \uC774\uAC70\uC9C0!"
+    nextNodeId: 57_1_2
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_2
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uAC74\uBC30\uD558\uC790! \uAC74\uBC30!"
+    nextNodeId: 57_1_3
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_3
+    speakerKey: 
+    overrideSpeakerName: 
+    text: 
+    nextNodeId: 57_1_4
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 1
+      value: 
+    - type: 4
+      value: 
+  - nodeId: 57_1_4
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uC88B\uC740 \uBC24\uC774\uC57C, \uD328\uD2B8\uB9AD! \uAC70\uAE30 \uC788\uB098?"
+    nextNodeId: 57_1_5
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_5
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC548\uB155\uD558\uC138\uC694, \uC544\uC800\uC528."
+    nextNodeId: 57_1_6
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_6
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC544\uBC84\uC9C0\uB294 \uC704\uCE35\uC5D0\uC11C \uC26C\uACE0 \uACC4\uC138\uC694."
+    nextNodeId: 57_1_7
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_7
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uBB34\uC2A8 \uC77C \uC0DD\uAE34\uAC70 \uC544\uB2C8\uC9C0? \uC694\uC998
+      \uD1B5 \uC548 \uBCF4\uC5EC\uC11C \uB9D0\uC774\uC57C."
+    nextNodeId: 57_1_8
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_8
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uADFC\uB798 \uAE30\uC6B4\uC774 \uC5C6\uC73C\uC138\uC694. \uADF8\uB0E5
+      \uC0B0\uC131\uBE44 \uB54C\uBB38\uC774\uB77C\uACE0 \uB9D0\uC500\uB9CC \uD558\uC2DC\uACE0\u2026"
+    nextNodeId: 57_1_9
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_9
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uD558\uC544, \uB140\uC11D \uAC71\uC815 \uB07C\uCE58\uAE30\uB294."
+    nextNodeId: 57_1_10
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_10
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uD55C \uC794. \uB0B4\uC5B4\uB4DC\uB9B4\uAE4C\uC694?"
+    nextNodeId: 57_1_11
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_11
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uC544\uB2C8, \uC624\uB298\uC740 \uCDE8\uD558\uACE0 \uC2F6\uC9C0 \uC54A\uAD6C\uB098."
+    nextNodeId: 57_1_12
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_12
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uACE0\uC0DD\uC774 \uB9CE\uB2E4. \uC158. \uC544\uBC84\uC9C0 \uC798 \uAC04\uBCD1\uD574
+      \uB4DC\uB9AC\uAC70\uB77C."
+    nextNodeId: 57_1_13
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_13
+    speakerKey: 
+    overrideSpeakerName: 
+    text: 
+    nextNodeId: 57_1_14
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 1
+      value: 
+  - nodeId: 57_1_14
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC158, \uC774\uB9AC \uAC00\uAE4C\uC774 \uC640\uBCF4\uAC70\uB77C,"
+    nextNodeId: 57_1_15
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_15
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uB0B4 \uC0DD\uAC01\uC5D0\u2026 \uB0B4 \uC2DC\uAC04\uC774 \uC5BC\uB9C8
+      \uB0A8\uC9C0 \uC54A\uC740 \uAC83 \uAC19\uAD6C\uB098."
+    nextNodeId: 57_1_16
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_16
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC544\uBC84\uC9C0\u2026 \uADF8\uB7F0 \uB9D0\uC500 \uB9C8\uC138\uC694."
+    nextNodeId: 57_1_17
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_17
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC2AC\uD37C\uD558\uC9C0 \uB9D0\uAC70\uB77C. \uBAA8\uB4E0 \uC774\uC57C\uAE30\uC5D0\uB294
+      \uB05D\uC774 \uC788\uB294 \uBC95\uC774\uB780\uB2E4."
+    nextNodeId: 57_1_18
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_18
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uB108\uB294 \uB108\uC758 \uC0B6\uC744 \uC0B4\uAC70\uB77C."
+    nextNodeId: 57_1_19
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_19
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uB124 \uC774\uB984\uC774 \uB124 \uC0B6\uC5D0 \uBC1C\uBAA9\uC744 \uC7A1\uC9C0
+      \uC54A\uC558\uC73C\uBA74 \uC88B\uACA0\uB2E4."
+    nextNodeId: 57_1_20
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_20
+    speakerKey: patrick
+    overrideSpeakerName: "\uD328\uD2B8\uB9AD"
+    text: "\uC158 \uC624\uB3C4\uB12C."
+    nextNodeId: 57_1_21
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_21
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC544\uBC84\uC9C0\u2026"
+    nextNodeId: 57_1_22
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_22
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC88B\uC740 \uAFC8 \uAFB8\uC138\uC694. \uC544\uBC84\uC9C0."
+    nextNodeId: 57_1_23
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_23
+    speakerKey: 
+    overrideSpeakerName: 
+    text: 
+    nextNodeId: 57_1_24
+    choices: []
+    branches: []
+    characters:
+    - characterKey: patrick
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 1
+      value: 
+  - nodeId: 57_1_24
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uAC04\uC554\uC774\uB77C\uACE0?"
+    nextNodeId: 57_1_25
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_25
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\u2026\uB140\uC11D. \uD63C\uC790 \uB059\uB059 \uC553\uACE0 \uC788\uC5C8\uB358
+      \uAC74\uAC00."
+    nextNodeId: 57_1_26
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_26
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uD3B8\uD788 \uC26C\uC138\uC694, \uD328\uD2B8\uB9AD \uC544\uC800\uC528."
+    nextNodeId: 57_1_27
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_27
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: . . .
+    nextNodeId: 57_1_28
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_28
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uC158, \uC544\uBC84\uC9C0\uAED8 \uB9C8\uC9C0\uB9C9\uC73C\uB85C \uB0A8\uAE30\uACE0
+      \uC2F6\uC740 \uB9D0\uC774 \uC788\uB2C8?"
+    nextNodeId: 
+    choices:
+    - buttonText: "\uC548\uB155\uD788 \uC8FC\uBB34\uC138\uC694. \uC544\uBC84\uC9C0."
+      nextNodeId: 57_1_29_1_1
+      setFlags: []
+      clearFlags: []
+      varChanges: []
+      condition:
+        conditionType: 0
+        flags: []
+        varCondition:
+          varName: 
+          op: 0
+          threshold: 0
+        episodeId: 
+    - buttonText: "\uC800, \uD754\uB4E4\uB9AC\uC9C0 \uC54A\uC744\uAC8C\uC694. \uC544\uBC84\uC9C0."
+      nextNodeId: 57_1_29_2_1
+      setFlags: []
+      clearFlags: []
+      varChanges: []
+      condition:
+        conditionType: 0
+        flags: []
+        varCondition:
+          varName: 
+          op: 0
+          threshold: 0
+        episodeId: 
+    - buttonText: "\uD38D\uC758 \uBD88\uC740 \uB044\uC9C0 \uC54A\uC744\uAC8C\uC694,
+        \uC544\uBC84\uC9C0."
+      nextNodeId: 57_1_29_3_1
+      setFlags: []
+      clearFlags: []
+      varChanges: []
+      condition:
+        conditionType: 0
+        flags: []
+        varCondition:
+          varName: 
+          op: 0
+          threshold: 0
+        episodeId: 
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_29_1_1
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC548\uB155\uD788 \uC8FC\uBB34\uC138\uC694. \uC544\uBC84\uC9C0."
+    nextNodeId: 57_1_29_1_2
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_29_1_2
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC774\uC81C \uBB34\uAC70\uC6B4 \uC9D0\uC740 \uB2E4 \uB0B4\uB824\uB193\uC73C\uC154\uB3C4
+      \uB3FC\uC694."
+    nextNodeId: 57_1_30
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_29_2_1
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC800, \uD754\uB4E4\uB9AC\uC9C0 \uC54A\uC744\uAC8C\uC694. \uC544\uBC84\uC9C0."
+    nextNodeId: 57_1_29_2_2
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_29_2_2
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC81C\uAC00 \uC9C0\uCF1C\uB0BC \uC774 \uC790\uB9AC\uAC00 \uACE7 \uC544\uBC84\uC9C0\uAC00
+      \uC9C0\uCF1C\uB0B8 \uC790\uB9AC\uB2C8\uAE4C\uC694."
+    nextNodeId: 57_1_30
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_29_3_1
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uD38D\uC758 \uBD88\uC740 \uB044\uC9C0 \uC54A\uC744\uAC8C\uC694, \uC544\uBC84\uC9C0."
+    nextNodeId: 57_1_29_3_2
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_29_3_2
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC5B8\uC81C\uB77C\uB3C4, \uBAA8\uB450\uAC00 \uC544\uBC84\uC9C0\uC758
+      \uC628\uAE30\uB97C \uB098\uB20C \uC218 \uC788\uB3C4\uB85D \uC774\uC694."
+    nextNodeId: 57_1_30
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_30
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uD3B8\uD788 \uC26C\uC138\uC694. \uD328\uD2B8\uB9AD \uC624\uB3C4\uB12C."
+    nextNodeId: 57_1_31
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_31
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "..\uC544\uBA58."
+    nextNodeId: 57_1_32
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_32
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uC158\u2026 \uAD1C\uCC2E\uC544?"
+    nextNodeId: 57_1_33
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_33
+    speakerKey: shaun
+    overrideSpeakerName: 
+    text: "\uC798 \uBAA8\uB974\uACA0\uC5B4."
+    nextNodeId: 57_1_34
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_34
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uB9C8\uC74C \uC798 \uCD94\uC2AC\uB7EC\uB77C."
+    nextNodeId: 57_1_35
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_35
+    speakerKey: eric
+    overrideSpeakerName: "\uC5D0\uB9AD"
+    text: "\uC5B4\uB5A4 \uB3C4\uC6C0\uC774\uB77C\uB3C4 \uD544\uC694\uD558\uB2E4\uBA74
+      \uC5B8\uC81C\uB4E0\uC9C0 \uB0B4 \uC815\uBE44\uC18C\uB85C \uCC3E\uC544\uC624\uB834."
+    nextNodeId: 57_1_36
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_36
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uADF8\uB798, \uD639\uC2DC\uB77C\uB3C4 \uB9D0\uB3D9\uBB34\uAC00 \uD544\uC694\uD558\uBA74
+      \uB9DD\uC124\uC774\uC9C0 \uB9D0\uB77C\uACE0!"
+    nextNodeId: 57_1_37
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_37
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uADF8\uB9AC\uACE0 \uD798\uB4E4\uB2E4\uACE0 \uC220 \uB108\uBB34 \uB9CE\uC774
+      \uB9C8\uC2DC\uC9C0 \uB9C8\uB77C."
+    nextNodeId: 57_1_38
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_38
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uADF8\u2026"
+    nextNodeId: 57_1_39
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_39
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\u2026\uAC71\uC815\uB418\uB2C8\uAE4C."
+    nextNodeId: 57_1_40
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_1_40
+    speakerKey: 
+    overrideSpeakerName: 
+    text: 
+    nextNodeId: 
+    choices: []
+    branches: []
+    characters:
+    - characterKey: eric
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives:
+    - type: 1
+      value: 
+  - nodeId: 57_2_1
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uBB50\uC57C, \uAE08\uC8FC\uD558\uB77C\uB294 \uAC70\uC57C?"
+    nextNodeId: 57_2_2
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_2_2
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uADF8\uB7EC\uC9C0 \uB9D0\uACE0, \uB531 \uD55C \uC794\uB9CC \uC81C\uB300\uB85C
+      \uB530\uB77C\uC918. \uC751?"
+    nextNodeId: 56
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_3_1
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uBB50\uC57C, \uC870\uAE08\uB9CC \uB9C8\uC2DC\uB77C\uB294 \uAC70\uC57C?"
+    nextNodeId: 57_3_2
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: 57_3_2
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uADF8\uB7EC\uC9C0 \uB9D0\uACE0, \uB531 \uD55C \uC794\uB9CC \uC81C\uB300\uB85C
+      \uB530\uB77C\uC918. \uC751?"
+    nextNodeId: 56
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: x1
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uBB50\uC57C, \uC774\uB807\uAC8C\uB098 \uB9CE\uC774?"
+    nextNodeId: x2
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  - nodeId: x2
+    speakerKey: f54
+    overrideSpeakerName: "\uC544\uC77C\uB77C"
+    text: "\uC624\uB298 \uC880 \uB9D0\uC774 \uD1B5\uD558\uB294\uB370? \uC751?"
+    nextNodeId: 57_1_2
+    choices: []
+    branches: []
+    characters:
+    - characterKey: f54
+      expressionKey: mid
+      slotIndex: -1
+      layer: 0
+    requiresCrafting: 0
+    craftingOrderTicket: {fileID: 0}
+    craftingTicketKey: 
+    craftingOrderType: 6
+    craftingOrderTarget: 
+    craftingPaymentEnabled: 0
+    craftingPaymentCurrency: 0
+    craftingPaymentMultiplier: 1
+    craftingOutcomes: []
+    nextNodeIdGood: 
+    nextNodeIdBad: 
+    craftingFlagGood: 
+    craftingFlagBad: 
+    craftingVarChangesGood: []
+    craftingVarChangesBad: []
+    bgmCommand: 0
+    bgmClipName: 
+    sfxCommand: 0
+    sfxClipName: 
+    directives: []
+  settlementRewards: []

@@ -20,6 +20,11 @@ namespace Slainte.Bartending
             && !closing && !suspended && CanShowDispenser;
         public bool IsPrepared => modulesReady && Rig != null && Rig.Ready && !closing;
         public string FailureReason { get; private set; }
+        // 연습 제조가 서빙 단계 전의 제출과 빈 잔 제출을 막을 때 쓴다. 일반 주문은 기본값 그대로다.
+        public bool ServingEnabled { get; set; } = true;
+        public bool RequiresFilledGlass { get; set; }
+        // 에피소드가 쓸 수 있는 아이템을 제한하는 동안 물·얼음 디스펜서도 집지 못하게 한다.
+        public bool DispenserLocked { get; set; }
         public event Action ReadyChanged;
         public event Action<CocktailComposition> Submitted;
         public event Action<string> SubmissionRejected;
@@ -416,7 +421,7 @@ namespace Slainte.Bartending
             Supply?.SynchronizeConsumption();
             var held = Rig.Interactor.Held;
             UpdateReturnPreview(Rig.Interactor.DisplayedPointerScreen, Time.unscaledDeltaTime);
-            overlay?.SetExternalServingHeld(Ready && held != null && held.kind == LabItemKind.Glass);
+            overlay?.SetExternalServingHeld(Ready && ServingEnabled && held != null && held.kind == LabItemKind.Glass);
         }
 
         // Ice outside vessels already ignores the native table. Retire it after it
@@ -467,11 +472,26 @@ namespace Slainte.Bartending
                 })) return true;
             if (Rig.Interactor.IsPointerBlocked(screen)) return false;
             var held = Rig.Interactor.Held;
-            if (held == null || held.kind != LabItemKind.Glass || overlay == null
+            if (DispenserLocked && held == null && Rig.World.Dispenser != null
+                && BartendingViewport.TryGetPointerWorldPosition(null, screen, out var pointer)
+                && Rig.World.Dispenser.Contains(pointer)) return true;
+            if (!ServingEnabled || held == null || held.kind != LabItemKind.Glass || overlay == null
                 || !overlay.TryGetServeTargetScreenRect(out var rect)
                 || !rect.Contains(BartendingViewport.GetPointerScreenPosition(worldCamera, held.Position))) return false;
+            // 빈 잔은 놓치면 깨질 수 있으므로 떨어뜨리지 않고 손에 든 채로 둔다.
+            if (RequiresFilledGlass && Rig.Liquid.VolumeIn(held.Id) <= 0f) return true;
             TrySubmit(held, out _);
             return true;
+        }
+
+        // 테이블에 나와 있거나 손에 든 잔 중 가장 많이 담긴 양(ml). 보관·파손된 잔은 World.Items에 없다.
+        public float GetLargestGlassVolume()
+        {
+            float largest = 0f;
+            foreach (var body in Rig.World.Items)
+                if (body != null && body.kind == LabItemKind.Glass)
+                    largest = Mathf.Max(largest, Rig.Liquid.VolumeIn(body.Id));
+            return largest;
         }
 
         private bool IsNonBlockingSceneGraphic(GameObject hit)

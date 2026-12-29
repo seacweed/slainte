@@ -7,7 +7,9 @@ public enum DialogueBubbleStyle
     // 주인공: 화면 가운데, 아랫변 고정, 아래쪽 가운데 arrow_back.
     Protagonist,
     // 무대에 없는 화자·내레이션: 주인공 위치에 화살표 없이.
-    Offstage
+    Offstage,
+    // 조작 안내: 화면 위쪽 가운데, 화살표 없이. 아래 제조대를 가리거나 클릭을 막지 않는다.
+    Hint
 }
 
 public struct DialogueBubblePlacement

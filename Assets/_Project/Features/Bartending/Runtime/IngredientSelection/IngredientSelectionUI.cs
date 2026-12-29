@@ -77,7 +77,10 @@ namespace Slainte.Bartending
         private void OnDestroy()
         {
             if (bartending != null)
+            {
                 bartending.StockChanged -= HandleStockChanged;
+                bartending.ItemAccess.Changed -= ClearHovers;
+            }
         }
 
         // GameModeManager가 Start에서 먼저 호출할 수 있으므로 Awake와 공개 메서드 양쪽에서 초기화를 보장한다.
@@ -152,6 +155,30 @@ namespace Slainte.Bartending
         {
             BusinessBartendingBootstrap session = ResolveBartending();
             return session != null && session.HasHeldBartendingItem();
+        }
+
+        public bool IsSlotLocked(SelectionSlotUI slot)
+        {
+            BusinessBartendingBootstrap session = ResolveBartending();
+            return session != null && slot is IngredientSlotUI ingredient && ingredient.Definition != null
+                && !session.ItemAccess.IsAllowed(ingredient.Definition.InventoryId);
+        }
+
+        // 안내 그림이 가리키는 재료가 보이도록 그 재료의 대분류 줄로 바로 바꾼다. 재료가 아닌 ID(잔·도구)는 무시한다.
+        public void ShowCategoryOf(string inventoryId)
+        {
+            EnsureInitialized();
+            FinishCategorySlide();
+            int target = rows.FindIndex(row => row.Slots.Exists(slot =>
+                string.Equals(slot.Definition.InventoryId, inventoryId, StringComparison.OrdinalIgnoreCase)));
+            if (target < 0 || target == currentRowIndex)
+                return;
+
+            ClearHovers();
+            rows[currentRowIndex].Rect.gameObject.SetActive(false);
+            currentRowIndex = target;
+            SetRowX(rows[target], 0f);
+            rows[target].Rect.gameObject.SetActive(true);
         }
 
         public bool WasPressConsumedByReturn(int pressFrame)
@@ -237,7 +264,10 @@ namespace Slainte.Bartending
 
             bartending = FindFirstObjectByType<BusinessBartendingBootstrap>();
             if (bartending != null)
+            {
                 bartending.StockChanged += HandleStockChanged;
+                bartending.ItemAccess.Changed += ClearHovers;
+            }
             return bartending;
         }
 

@@ -240,6 +240,10 @@ namespace NarrativeFlow.Editor
                     bgmClipName = ev.BgmClipName,
                     sfxCommand = ev.SfxCommand,
                     sfxClipName = ev.SfxClipName,
+                    // 인스펙터에서 종류를 아직 고르지 않은 줄(None)은 CSV로 표현할 수 없어 뺀다.
+                    directives = (ev.Directives ?? new List<EpisodeDirective>())
+                        .Where(d => d != null && d.type != EpisodeDirectiveType.None)
+                        .Select(d => new EpisodeDirective { type = d.type, value = d.value?.Trim() }).ToList(),
                     // 제조 노드가 아니면 의미 없는 값이지만, CSV 임포터의 기본값(false)과 맞춰 왕복 diff를 없앤다.
                     craftingPaymentEnabled = false
                 };
@@ -277,6 +281,10 @@ namespace NarrativeFlow.Editor
                     }
                 }
 
+                List<string> problems = new();
+                EpisodeDirectiveRules.CollectProblems(n.directives, n.choices.Count > 0, n.requiresCrafting, problems);
+                foreach (string problem in problems)
+                    report.Warnings.Add($"노드 {n.nodeId}의 연출: {problem}");
                 return n;
             }
 

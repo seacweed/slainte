@@ -112,6 +112,7 @@
 | 잔·도구를 들고 반납 영역(y 350 아래) 안에서 좌클릭 | 그 도구 자리로 반납(`ToolReturnZones`). 얼음 버킷은 반납 시 가득 참 |
 | 들고 바닥(470)과 반납선(350) 사이에서 좌클릭 | 반납하지 않는다. 놓기 처리(`TryResolveRelease`)가 물체를 바닥 위로 올려 놓는다 |
 
+- **에피소드 잠금**: `BusinessBartendingBootstrap.ItemAccess`가 제한 중이면 목록에 없는 슬롯은 모습은 그대로 두고 호버·클릭만 받지 않는다(`ISelectionSlotOwner.IsSlotLocked`). 배송 주문 클릭도 같은 경로라 함께 막힌다. 에피소드가 특정 재료를 놓으라고 할 때는 `ShowCategoryOf`로 그 재료의 대분류를 먼저 보여 준다.
 - 들고 있는 동안에는 물체가 바닥 아래(술장 쪽)로 내려갈 수 있다. 중력으로는 바닥 밑으로 떨어지지 않는다([gpu-crafting-integration.md](../gameplay/gpu-crafting-integration.md#화면과-입력)).
 - 술과 도구는 같은 반납 사각형을 쓴다(`BusinessBartendingBootstrap.ContainsShelfReturnPoint`).
 

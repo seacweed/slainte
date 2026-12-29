@@ -61,6 +61,10 @@ public class EpisodeNode
     public SfxCommand sfxCommand = SfxCommand.None;
     public string sfxClipName;
 
+    [Header("Directions (optional)")]
+    [Tooltip("암전·오버레이·잠금·진행 조건 등 이 노드에 들어올 때 실행할 연출 명령입니다.")]
+    public List<EpisodeDirective> directives = new();
+
     // 모든 선택지에 조건이 걸려 있으면 진행 상황에 따라 고를 수 있는 선택지가 하나도 없을 수 있다.
     public bool HasOnlyConditionalChoices =>
         choices != null && choices.Count > 0 && choices.TrueForAll(c => c != null && c.IsConditional);

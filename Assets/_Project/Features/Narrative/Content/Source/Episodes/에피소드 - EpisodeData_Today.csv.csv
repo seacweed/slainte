@@ -1,6 +1,6 @@
 #META
 episodeId,episodeTitle,firstNodeId,chapterId,day,slot,priority
-Today,오늘,0,Sector0,1,1,1
+Today,오늘,0,Sector0,1,2,1
 
 #TRIGGER
 conditionType,conditionValue

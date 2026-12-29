@@ -15,6 +15,7 @@
   - [NODE_CHARS](#node_chars)
   - [CHOICES](#choices)
   - [NODE_BRANCHES](#node_branches)
+  - [NODE_DIRECTIONS](#node_directions)
 - [특수 표기법](#특수-표기법)
 - [작성 예시](#작성-예시)
 - [영업 일정에 배정](#영업-일정에-배정)
@@ -61,6 +62,9 @@
 ...
 
 #NODE_BRANCHES
+...
+
+#NODE_DIRECTIONS   ← 연출을 쓰는 에피소드에만
 ...
 ```
 
@@ -186,6 +190,8 @@ BGM은 무한 반복 재생되며 새로 재생하면 이전 BGM과 크로스페
 > **레시피 ID vs 맛/분위기 태그**: `craftingOrderTarget`에 뭘 쓰든 별도로 지정할 컬럼은 없습니다 — `EpisodeCraftingBridge.ResolveOrderType()`이 값 자체를 `Assets/Resources/Bartending/Recipes/TasteMoodPalette.asset`(맛/분위기 태그 팔레트)에 대조해서 자동으로 판별합니다. 팔레트에 등록된 태그 문자열(예: `고급스러운`, `씁쓸함`)이면 태그 기반 주문(맛/분위기 조건만 맞으면 통과)으로, 등록 안 된 값이면 레시피 ID(`rec_1019` 등, 정확히 그 레시피여야 통과)로 처리됩니다. 팔레트에 없는 오타 태그를 쓰면 존재하지 않는 레시피 ID로 취급되어 제조가 항상 실패하니, 태그를 쓸 땐 팔레트에 등록된 문자열과 정확히 일치하는지 확인하세요.
 
 **선택지 노드** 작성 시: `nextNodeId`는 비우고 `#CHOICES` 섹션에 선택지를 작성합니다.
+
+**연출 노드** 작성 시: 암전, 안내 그림, 아이템 잠금, "병을 놓으면 진행" 같은 연출은 `#NODES`에 열이 없습니다. 노드는 평소처럼 만들고 [#NODE_DIRECTIONS](#node_directions)에 그 `nodeId`로 명령을 추가합니다.
 
 **분기 노드** 작성 시: `nextNodeId`는 조건이 모두 맞지 않을 때의 기본 이동 노드입니다. 조건 분기는 `#NODE_BRANCHES`에 작성합니다.
 
@@ -345,6 +351,100 @@ nodeId,conditionType,conditionValue,nextNodeId
 
 ---
 
+### NODE_DIRECTIONS
+
+암전·안내 그림·아이템 잠금·조작 대기처럼 대사 외의 연출을 노드에 붙입니다. **쓰지 않으면 섹션을 만들지 않아도 됩니다.** 한 줄이 명령 하나이고, 한 노드에 여러 줄을 쓸 수 있습니다.
+
+| 열 | 설명 |
+|---|---|
+| `nodeId` | 명령을 실행할 노드 |
+| `command` | 아래 표의 명령 이름 |
+| `value` | 명령의 값. 뜻은 명령마다 다름 |
+
+| command | value | 동작 | 유지 |
+|---|---|---|---|
+| `Blackout` | 비움 | 1초 어두워짐 → 2초 검정 → 1초 밝아짐 후 자동으로 다음 노드. **이 노드의 대사는 표시되지 않고**, 건너뛸 수 없음 | 이 노드 |
+| `OverlayImage` | 그림 키 (`bottle`) | 화면 전체에 안내 그림을 겹침. 클릭을 막지 않음 | 이 노드 |
+| `Background` | 배경 키. 비우면 원래 배경 | 바 배경 교체 | 바꿀 때까지 |
+| `AllowItems` | 쓸 수 있는 ID 목록 (`item_1012\|glass_rock`). 비우면 제한 해제 | 목록에 없는 술·잔·도구는 보이지만 호버·클릭이 안 됨. 물·얼음 디스펜서의 ID는 `dispenser` | 바꿀 때까지 |
+| `LockGuides` | 비우면 잠금, `FALSE`면 해제 | 레시피북과 주문서를 열 수 없음 | 바꿀 때까지 |
+| `ShowProp` | 소품 키 (`cake`). 비우면 숨김 | 바 위에 소품 표시 | 바꿀 때까지 |
+| `WaitPlace` | 아이템 ID (`item_1012`, `glass_rock`) | 그 물건을 테이블에 놓아야 진행 | 이 노드 |
+| `WaitPour` | ml (`20`) | 잔 하나에 그만큼 담겨야 진행 | 이 노드 |
+| `WaitServe` | 비움 | 내용물이 있는 잔을 서빙해야 진행 | 이 노드 |
+| `WaitClick` | 소품 키 (`cake`) | 화면에 나온 소품을 클릭해야 진행 | 이 노드 |
+
+- `Wait~` 노드는 클릭·스페이스로 넘길 수 없습니다. 한 노드에 하나만 쓰고, 선택지·제조 노드에는 쓰지 않습니다.
+- `WaitPlace`/`WaitPour`/`WaitServe`는 주문 없이 제조대만 여는 **연습 제조**입니다. 판정·대금이 없고 술 재고도 줄지 않습니다. 놓은 물건은 이어지는 대사 노드에서도 남아 있고, 서빙·암전·선택지·제조 노드에서 치워집니다.
+- `Blackout`과 `AllowItems`·`ShowProp`·`Background`를 같은 노드에 쓰면 화면이 검은 동안 바뀝니다.
+- 유지되는 명령도 에피소드가 끝나면 모두 원래대로 돌아갑니다.
+- `Wait~`로 기다리는 물건은 `AllowItems` 목록에도 있어야 합니다. 빠져 있으면 집을 수 없어 진행이 막힙니다.
+- 이미 테이블에 놓여 있는 물건을 `WaitPlace`로 기다리면 바로 넘어갑니다.
+
+#### `#NODES`의 대사 칸은 어떻게 쓰나
+
+| 노드 | 화자·이름 | `text` |
+|---|---|---|
+| 암전 | 비움 | 비움 (적어도 표시되지 않음) |
+| 조작 안내 (`WaitPlace`/`WaitPour`/`WaitServe`) | 비우면 이름 없이 표시 | 안내 문구 (`[좌클릭]`). 말풍선이 **화면 위쪽**에 뜸. 비우면 말풍선 없음 |
+| `WaitClick`, `OverlayImage`만 있는 노드 | 평소처럼 | 평소 말풍선에 표시. 비우면 말풍선 없음 |
+| `AllowItems`·`ShowProp` 등 상태만 바꾸는 노드 | 평소처럼 | 대사가 있는 노드에 함께 붙이면 됨. 화자·대사를 모두 비우면 명령만 실행하고 바로 다음 노드로 감 |
+
+#### 쓸 수 있는 값
+
+| 종류 | 값 |
+|---|---|
+| 술 | 재고 ID `item_XXXX` ([item-data-table-guide.md](../gameplay/item-data-table-guide.md)) |
+| 잔 | `glass_rock` 락, `glass_martini` 마티니, `glass_highball` 하이볼, `glass_hurricane` 허리케인 |
+| 도구 | `tool_jigger` 지거, `tool_cobbler_shaker` 셰이커, `tool_bar_spoon` 바스푼 |
+| 물·얼음 | `dispenser` (`AllowItems` 전용) |
+| 안내 그림 | `bottle`, `glasses`, `pour` |
+| 소품 | `cake` (임시 사각형) |
+| 배경 | 아직 등록된 것 없음 |
+
+여러 ID는 `|`로 구분합니다.
+
+#### 그림·소품 추가하기
+
+1. 그림을 넣고 Inspector에서 `Texture Type: Sprite`, `Sprite Mode: Single`로 맞춥니다. 안내 그림은 **2560×1440 투명 PNG**로 그리고(화면 전체에 겹침) `Max Size`를 4096으로 합니다.
+2. `Assets/_Project/Features/Business/Content/EpisodeStage/EpisodeStageCatalog.asset`을 열어 `Overlays`(안내 그림) / `Backgrounds`(배경) / `Props`(소품)에 항목을 추가하고 `Key`와 그림을 넣습니다.
+3. CSV의 `value`에 그 `Key`를 적습니다.
+
+소품은 `Position`(화면 아랫변 가운데 기준)과 `Size`도 정합니다. 그림을 비우면 `Color`로 칠한 사각형이 나옵니다. 케이크 그림이 생기면 `cake` 항목의 `Sprite`만 채우면 됩니다.
+
+암전 시간은 `BusinessScene`의 `EpisodeRunner` 오브젝트에 있는 `EpisodeStagePresenter`에서 조정합니다(모든 에피소드 공통).
+
+#### 예시: 병을 꺼내 놓고 암전으로 장면 바꾸기
+
+```csv
+#NODES
+nodeId,speakerKey,overrideSpeakerName,text,nextNodeId
+2,patrick,패트릭,거기 병 좀 집어주련?,3
+3,,,[좌클릭],4
+4,patrick,패트릭,고맙구나.,5
+5,,,,6
+6,eric,에릭,좋은 밤이야.,7
+
+#NODE_DIRECTIONS
+nodeId,command,value
+2,AllowItems,item_1012
+3,OverlayImage,bottle
+3,WaitPlace,item_1012
+4,AllowItems,
+5,Blackout,
+```
+
+1. 2번 대사부터 바하(`item_1012`)만 집을 수 있습니다.
+2. 3번에서 안내 그림과 `[좌클릭]`이 뜨고, 바하를 테이블에 놓으면 4번으로 넘어갑니다.
+3. 4번에서 제한이 풀립니다.
+4. 5번에서 암전되고, 검은 동안 6번의 캐릭터로 바뀐 뒤 밝아집니다.
+
+만든 연출은 `Slainte > Playtest Launcher`의 **Episode** 탭에서 그 에피소드만 골라 확인할 수 있습니다. 잔 놓기 → 따르기 → 서빙 → 소품 클릭까지 이어지는 전체 예시는 `EpisodeData_Memory.csv`(튜토리얼 '기억')를 참고하세요.
+
+> 그래프 에디터에서는 이벤트의 왼쪽 패널에 있는 **연출 명령**에서 같은 내용을 편집합니다 — [narrative-graph-guide.md](narrative-graph-guide.md#연출-명령).
+
+---
+
 ## 특수 표기법
 
 ### 텍스트 서식
@@ -470,4 +570,9 @@ nodeId,conditionType,conditionValue,nextNodeId
 | 분기가 동작하지 않음 | `varChanges` 형식 오류 | `varName+숫자` 또는 `varName-숫자` 형식 확인 |
 | 에피소드가 영업에 안 나옴 | `#META`의 `day`/`slot`이 비어 있음, `chapterId`가 현재 챕터와 다름, 또는 `#TRIGGER` 미충족 | `day`/`slot`/`chapterId`와 등장 조건 확인 |
 | 같은 슬롯의 다른 에피소드가 먼저 나옴 | `priority`가 같거나 반대 | 먼저 확인할 에피소드의 `priority`를 더 크게 |
+| 연출이 전혀 나오지 않음 | `#NODE_DIRECTIONS`의 `command` 오타 또는 없는 `nodeId` | 임포트할 때 Console에 뜨는 `#NODE_DIRECTIONS` 경고 확인 |
+| 안내 그림·소품·배경이 안 보임 | `value`의 키가 카탈로그에 없음 (Console에 "찾지 못했습니다") | `EpisodeStageCatalog`의 `Key`와 맞춤 |
+| 병·잔이 집히지 않아 진행이 막힘 | `Wait~`로 기다리는 물건이 `AllowItems` 목록에 없음 | 목록에 ID를 추가하거나 `AllowItems`를 비워 해제 |
+| 소품을 클릭하지 않아도 넘어감 | `WaitClick` 전에 `ShowProp`으로 소품을 띄우지 않음 | 같은 노드나 앞 노드에 `ShowProp` 추가 |
+| 암전 노드의 대사가 안 나옴 | `Blackout` 노드는 대사를 표시하지 않음 | 대사를 앞이나 뒤 노드로 옮김 |
 | "nodeId가 중복됩니다" 경고 | `#NODES`에 같은 `nodeId`가 두 번 있음 — 뒤쪽 노드는 절대 실행되지 않음 | 하나의 ID를 바꾸고 그 ID를 가리키는 `nextNodeId`도 수정 |

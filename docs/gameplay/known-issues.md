@@ -58,6 +58,11 @@ finalAlpha = A_N / D
 | `TheLittles_3` / `48_2_50` | `tl3_f54` |
 | `Memory` / `56` (작업 중인 에피소드) | `mm_F54` |
 
+## 튜토리얼 '기억'의 누락 아트
+
+- `patrick`(패트릭): `CharacterData`와 이미지가 없어 이름과 대사만 나온다. 노드마다 `[CharacterStage] Key not found in DB: patrick` 경고가 뜬다.
+- 케이크: 그림이 없어 단색 사각형으로 표시한다. `EpisodeStageCatalog`의 `cake` 항목에 스프라이트를 넣으면 바뀐다.
+
 ## 관련 문서
 
 - 병 아트·데이터 연결 누락 현황: [bartending-art-data-mismatches.md](../bartending-art-data-mismatches.md)

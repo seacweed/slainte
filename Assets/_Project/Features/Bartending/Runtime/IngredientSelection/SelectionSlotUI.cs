@@ -12,6 +12,8 @@ namespace Slainte.Bartending
     {
         bool CanHover(Vector2 screenPosition);
         bool HasHeldItem();
+        // 에피소드가 잠근 슬롯인지. 겉모습은 그대로 두고 호버와 클릭만 받지 않는다.
+        bool IsSlotLocked(SelectionSlotUI slot);
         // 이 누름(pressFrame)이 들고 있던 물체를 진열대에 반납하는 데 이미 쓰였는지.
         bool WasPressConsumedByReturn(int pressFrame);
         void OnSlotClicked(SelectionSlotUI slot, Vector2 screenPosition);
@@ -136,7 +138,8 @@ namespace Slainte.Bartending
 
         public void OnPointerEnter(PointerEventData eventData)
         {
-            if (hovered || owner == null || eventData == null || !owner.CanHover(eventData.position))
+            if (hovered || owner == null || eventData == null || owner.IsSlotLocked(this)
+                || !owner.CanHover(eventData.position))
                 return;
 
             SetHovered(true);
@@ -164,7 +167,8 @@ namespace Slainte.Bartending
         {
             if (owner == null
                 || eventData == null
-                || eventData.button != PointerEventData.InputButton.Left)
+                || eventData.button != PointerEventData.InputButton.Left
+                || owner.IsSlotLocked(this))
             {
                 return;
             }

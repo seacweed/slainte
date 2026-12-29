@@ -48,6 +48,7 @@ public class OrderTicketUI : MonoBehaviour
     private Vector2 HiddenPos => _visiblePos + new Vector2(0f, hideOffsetY);
 
     private TicketState _state = TicketState.Closed;
+    private bool         _locked;
     private Coroutine    _slideCo;
 
     void Awake()
@@ -123,6 +124,14 @@ public class OrderTicketUI : MonoBehaviour
 
     public void HideAnimated() => BeginClose();
 
+    // 에피소드가 주문서 표시를 막는 동안 켠다. 제조 진입 같은 자동 열림도 함께 막힌다.
+    public void SetLocked(bool locked)
+    {
+        _locked = locked;
+        if (locked && _state == TicketState.Open)
+            BeginClose();
+    }
+
     // EpisodeMode 진입 시 열려 있으면 닫는다. 다른 모드로 돌아올 때 다시 여는 건 OrderTicketManager 몫이다.
     public void SetInteractable(bool on)
     {
@@ -133,6 +142,7 @@ public class OrderTicketUI : MonoBehaviour
     // Open: fade/raycast in immediately, swap sprite, then slide in
     private void BeginOpen()
     {
+        if (_locked) return;
         _state = TicketState.Open;
         if (canvasGroup) canvasGroup.alpha = 1f;
         SetCanvasInteractable(true);

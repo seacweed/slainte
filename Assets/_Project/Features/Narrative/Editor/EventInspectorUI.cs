@@ -64,6 +64,7 @@ namespace NarrativeFlow.Editor
                     DrawCharacters(container, ev, block, Changed);
                     Divider(container);
                     DrawAudio(container, ev, block, Changed);
+                    DrawDirectives(container, ev, block, Changed);
                     if (ev.Type == EpisodeEventType.Choice)
                     {
                         Divider(container);
@@ -76,6 +77,7 @@ namespace NarrativeFlow.Editor
                     // 제조 노드도 진입 시 캐릭터 표정·BGM을 바꿀 수 있다(제조 화면 전 무대 연출).
                     DrawCharacters(container, ev, block, Changed);
                     DrawAudio(container, ev, block, Changed);
+                    DrawDirectives(container, ev, block, Changed);
                     break;
                 default:
                     container.Add(Hint("더 이상 쓰지 않는 예전 이벤트라 실행에서 무시됩니다. 카드에서 삭제하세요."));
@@ -98,7 +100,8 @@ namespace NarrativeFlow.Editor
             NarrativeBlockModel.GetExecutionOrder(block, unreachable);
             if (unreachable.Contains(ev))
                 problems.Add("선택지·제조 뒤에 있어 실행되지 않습니다. 블록을 나누거나 순서를 바꾸세요.");
-            if (ev.Type == EpisodeEventType.Dialogue && string.IsNullOrWhiteSpace(ev.Text) && string.IsNullOrWhiteSpace(ev.SpeakerKey))
+            if (ev.Type == EpisodeEventType.Dialogue && string.IsNullOrWhiteSpace(ev.Text) && string.IsNullOrWhiteSpace(ev.SpeakerKey)
+                && ev.Directives.Count == 0)
                 problems.Add("화자와 대사가 모두 비어 있어 대화창 없이 바로 넘어갑니다.");
             if (ev.Type == EpisodeEventType.Choice && ev.Choices.Count == 0)
                 problems.Add("선택지가 없습니다.");
@@ -107,6 +110,9 @@ namespace NarrativeFlow.Editor
                 && ev.CraftingOrderType != CocktailOrderType.TasteOrder
                 && ev.CraftingOrderType != CocktailOrderType.MoodOrder)
                 problems.Add("에피소드 제조는 EpisodeOrder / TasteOrder / MoodOrder만 지원합니다.");
+
+            EpisodeDirectiveRules.CollectProblems(ev.Directives,
+                ev.Type == EpisodeEventType.Choice, ev.Type == EpisodeEventType.BusinessStart, problems);
 
             if (problems.Count > 0)
                 container.Add(new HelpBox(string.Join("\n", problems), HelpBoxMessageType.Warning).SetMargin(0, 6));
@@ -273,6 +279,94 @@ namespace NarrativeFlow.Editor
             sfx.Add(new TextField { value = ev.SfxClipName }.SetFlex(1).With(x =>
                 x.RegisterValueChangedCallback(e => { Undo.RecordObject(block, "Set SFX"); ev.SfxClipName = e.newValue; changed(); })));
             container.Add(sfx);
+        }
+
+        // ── 연출 ────────────────────────────────────────────────────────────────
+
+        // 연출 명령 종류의 표시 이름. 노드 카드와 인스펙터가 함께 쓴다.
+        public static string DirectiveName(EpisodeDirectiveType type) => type switch
+        {
+            EpisodeDirectiveType.None => "(선택)",
+            EpisodeDirectiveType.Blackout => "암전",
+            EpisodeDirectiveType.OverlayImage => "이미지 오버레이",
+            EpisodeDirectiveType.Background => "배경 전환",
+            EpisodeDirectiveType.AllowItems => "사용 가능 아이템",
+            EpisodeDirectiveType.LockGuides => "레시피·주문서 잠금",
+            EpisodeDirectiveType.ShowProp => "소품 표시",
+            EpisodeDirectiveType.WaitPlace => "진행: 놓기",
+            EpisodeDirectiveType.WaitPour => "진행: 따르기",
+            EpisodeDirectiveType.WaitServe => "진행: 서빙",
+            EpisodeDirectiveType.WaitClick => "진행: 소품 클릭",
+            _ => type.ToString()
+        };
+
+        private static string DirectiveHint(EpisodeDirectiveType type) => type switch
+        {
+            EpisodeDirectiveType.Blackout => "값 없음. 이 줄의 대사는 표시되지 않음",
+            EpisodeDirectiveType.OverlayImage => "EpisodeStageCatalog의 이미지 키 (예: bottle)",
+            EpisodeDirectiveType.Background => "EpisodeStageCatalog의 배경 키. 비우면 원래 배경",
+            EpisodeDirectiveType.AllowItems => "사용할 수 있는 ID 목록 (예: item_1012|glass_rock). 비우면 제한 해제",
+            EpisodeDirectiveType.LockGuides => "비우면 잠금, FALSE면 해제",
+            EpisodeDirectiveType.ShowProp => "EpisodeStageCatalog의 소품 키 (예: cake). 비우면 숨김",
+            EpisodeDirectiveType.WaitPlace => "테이블에 놓을 아이템 ID (예: item_1012, glass_rock)",
+            EpisodeDirectiveType.WaitPour => "잔에 따라야 하는 양(ml, 예: 20)",
+            EpisodeDirectiveType.WaitServe => "값 없음",
+            EpisodeDirectiveType.WaitClick => "클릭할 소품 키 (예: cake)",
+            _ => "명령 종류를 고르세요"
+        };
+
+        private static void DrawDirectives(VisualElement container, EpisodeEvent ev, EpisodeNodeSO block, Action changed)
+        {
+            container.Add(NarrativeUIHelper.CreateLabel("연출 명령", "field-label").With(l => l.style.width = StyleKeyword.Auto).SetMargin(4, 0));
+            var list = new VisualElement();
+            container.Add(list);
+
+            void Refresh()
+            {
+                list.Clear();
+                List<EpisodeDirectiveType> types = Enum.GetValues(typeof(EpisodeDirectiveType)).Cast<EpisodeDirectiveType>().ToList();
+                for (int i = 0; i < ev.Directives.Count; i++)
+                {
+                    int index = i;
+                    EpisodeDirective directive = ev.Directives[i];
+                    var row = NarrativeUIHelper.CreateRow();
+                    var value = new TextField { value = directive.value, tooltip = DirectiveHint(directive.type) }.SetFlex(1);
+                    value.RegisterValueChangedCallback(e =>
+                    {
+                        Undo.RecordObject(block, "Set Direction Value");
+                        directive.value = e.newValue;
+                        changed();
+                    });
+                    row.Add(new PopupField<EpisodeDirectiveType>(types, directive.type, DirectiveName, DirectiveName).With(x =>
+                    {
+                        x.style.width = 130;
+                        x.RegisterValueChangedCallback(e =>
+                        {
+                            Undo.RecordObject(block, "Set Direction");
+                            directive.type = e.newValue;
+                            value.tooltip = DirectiveHint(e.newValue);
+                            changed();
+                        });
+                    }));
+                    row.Add(value);
+                    row.Add(NarrativeUIHelper.CreateButton("X", () =>
+                    {
+                        Undo.RecordObject(block, "Remove Direction");
+                        ev.Directives.RemoveAt(index);
+                        changed();
+                        Refresh();
+                    }));
+                    list.Add(row);
+                }
+                list.Add(NarrativeUIHelper.CreateButton("+ 연출", () =>
+                {
+                    Undo.RecordObject(block, "Add Direction");
+                    ev.Directives.Add(new EpisodeDirective());
+                    changed();
+                    Refresh();
+                }).SetMargin(2, 4));
+            }
+            Refresh();
         }
 
         // ── 선택지 ──────────────────────────────────────────────────────────────

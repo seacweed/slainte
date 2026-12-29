@@ -125,6 +125,8 @@ Nodes, Edges                                — { BaseNodeGuid, TargetNodeGuid, 
 - 기존 그래프가 있으면 에셋을 지우지 않고 내용만 교체한다(GUID 유지). 블록 첫 이벤트 nodeId가 같은 블록은 위치를 유지하고, 새 블록만 `NarrativeGraphLayout.Arrange` 규칙으로 배치한다 — 시작 블록으로부터의 BFS 깊이 = 열(열 간격 = 카드 폭 340 + 240), 같은 열은 BFS 발견 순서(포트 순서)대로 카드 높이 + 60씩 아래로 쌓는다. 툴바 **자동 정렬**(`NarrativeGraphView.AutoLayout`)도 같은 규칙을 화면에 그려진 실제 카드 높이로 그래프 전체에 적용한다(Undo 지원).
 - 그래프에서 만든 Trigger 노드는 CSV에 분기로 펼쳐져 저장되므로, CSV에서 그래프를 다시 만들면 블록 포트 라벨로 돌아온다(동작은 같음).
 
+- 연출 명령(`EpisodeEvent.Directives`)은 런타임과 같은 `EpisodeDirective` 형식을 그대로 복사한다. 종류를 고르지 않은 줄은 컴파일에서 빠진다. `#NODE_DIRECTIONS`는 명령이 하나라도 있을 때만 CSV에 쓴다.
+
 ## 노드 ID 자동 할당 (`NarrativeNodeIdAssigner`)
 
 그래프를 먼저 컴파일(`Build`)해 실제 런타임 흐름을 얻은 뒤 그 흐름 순서로 번호를 매긴다 — Trigger 인라인, 빈 블록 통과까지 컴파일러와 같게 해석해야 화면의 ID와 CSV의 ID가 어긋나지 않기 때문이다. 이벤트·Trigger 라우터·빈 블록 라우터의 ID를 모두 다시 쓰고, 연결은 GUID 기반이라 따로 고칠 것이 없다.

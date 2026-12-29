@@ -36,6 +36,8 @@ namespace Slainte.Bartending
         internal event Action<FluidExperimentBody> ReturnStarted;
         internal event Action<FluidExperimentBody, bool> ReturnFinished;
         public int DeployedCount => supplies.Count;
+        // 연습 제조에서는 끈다. 병의 남은 양은 줄지만 저장되는 총재고는 그대로 둔다.
+        public bool ConsumesStock { get; set; } = true;
         public float DefaultScale => Mathf.Clamp(settings.deployedScale, 1f, 1.5f);
         public float DeployedScale { get; private set; }
 
@@ -79,6 +81,23 @@ namespace Slainte.Bartending
                 if (!supply.garnish && supply.body != null && supply.definition.InventoryId == definition.InventoryId)
                     return supply;
             return null;
+        }
+
+        // 꺼낸 병·잔·도구가 손에서 떠나 제조대에 있는지. 반납·파손된 것은 놓인 것으로 치지 않는다.
+        public bool IsItemPlaced(string id)
+        {
+            FluidExperimentBody body = null;
+            if (cabinet.TryGetValue(id, out var entry))
+            {
+                if (!entry.Available) body = entry.instance;
+            }
+            else
+            {
+                foreach (var supply in supplies)
+                    if (supply.body != null && string.Equals(supply.definition.InventoryId, id, StringComparison.OrdinalIgnoreCase))
+                        body = supply.body;
+            }
+            return body != null && body.isActiveAndEnabled && !body.IsHeld && !body.IsStored;
         }
 
         public void AddDeliveredBottle(LiquorBottleDef definition)
@@ -343,7 +362,7 @@ namespace Slainte.Bartending
                 supply.remaining = current;
                 if (supply.garnish && current == 0) supply.consumed = true;
                 if (consumed <= 0) continue;
-                if (GameProgress.Instance != null)
+                if (ConsumesStock && GameProgress.Instance != null)
                     GameProgress.Instance.SetBottleAmount(supply.definition.InventoryId,
                         Mathf.Max(0, GetTotalAmount(supply.definition) - consumed));
                 StockChanged?.Invoke(supply.definition.InventoryId);

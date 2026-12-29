@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d81f6408ff5e4da438e03ded89e7bdc3, type: 3}
+  m_Name: EpisodeStageCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::EpisodeStageCatalog
+  overlays:
+  - key: bottle
+    sprite: {fileID: 21300000, guid: 80aa022d26267c441bb05cfe298e0ced, type: 3}
+  - key: glasses
+    sprite: {fileID: 21300000, guid: 373f66ff9873ce44b849d1f92b9c6d92, type: 3}
+  - key: pour
+    sprite: {fileID: 21300000, guid: b037b8e44198bed44a21f6f453611f3c, type: 3}
+  backgrounds: []
+  props:
+  - key: cake
+    sprite: {fileID: 0}
+    color: {r: 1, g: 0.93, b: 0.85, a: 1}
+    position: {x: 0, y: 420}
+    size: {x: 360, y: 260}

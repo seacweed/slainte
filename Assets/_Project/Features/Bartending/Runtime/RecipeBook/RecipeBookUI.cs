@@ -30,9 +30,11 @@ public class RecipeBookUI : MonoBehaviour
     private Coroutine _slideCo;
     private bool _interactable = true;
     private bool _temporarilyBlocked;
+    private bool _locked;
 
     public bool IsOpen => _state == BookState.Open;
     public bool IsTemporarilyBlocked => _temporarilyBlocked;
+    private bool IsBlocked => _temporarilyBlocked || _locked;
     public bool IsSearchFocused => recipeSearchUI != null && recipeSearchUI.IsSearchFocused;
 
     void Awake()
@@ -46,7 +48,7 @@ public class RecipeBookUI : MonoBehaviour
 
     public void Toggle()
     {
-        if (_temporarilyBlocked || _slideCo != null) return;
+        if (IsBlocked || _slideCo != null) return;
 
         if (_state == BookState.Open)
         {
@@ -62,7 +64,7 @@ public class RecipeBookUI : MonoBehaviour
 
     public void Open()
     {
-        if (!_temporarilyBlocked && _state == BookState.Closed) BeginOpen();
+        if (!IsBlocked && _state == BookState.Closed) BeginOpen();
     }
 
     public void Close()
@@ -79,7 +81,7 @@ public class RecipeBookUI : MonoBehaviour
         bool wasDisabled = !_interactable;
         _interactable = on;
 
-        SetButtonInteractable(on && !_temporarilyBlocked);
+        SetButtonInteractable(on && !IsBlocked);
 
         if (!on && _state == BookState.Open)
             BeginClose();
@@ -93,8 +95,16 @@ public class RecipeBookUI : MonoBehaviour
     public void SetTemporarilyBlocked(bool blocked)
     {
         _temporarilyBlocked = blocked;
-        SetButtonInteractable(_interactable && !blocked);
+        SetButtonInteractable(_interactable && !IsBlocked);
         if (blocked) Close();
+    }
+
+    // 에피소드가 도감 사용을 막는 동안 켠다. 술장이 쓰는 임시 차단과 따로 두어 서로의 해제에 풀리지 않게 한다.
+    public void SetLocked(bool locked)
+    {
+        _locked = locked;
+        SetButtonInteractable(_interactable && !IsBlocked);
+        if (locked) Close();
     }
 
     // Open: swap sprite immediately, then slide in
