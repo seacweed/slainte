@@ -356,9 +356,9 @@ namespace NarrativeFlow.Editor
                 changed();
             })));
             container.Add(typeRow);
-            DrawRecipeTargets(container, ev, block, changed);
 
             var payRow = NarrativeUIHelper.CreateRow();
+            DrawRecipeTargets(container, ev, block, changed, typeRow, payRow);
             payRow.Add(NarrativeUIHelper.CreateLabel("가격 지급", "field-label"));
             payRow.Add(new Toggle { value = ev.CraftingPaymentEnabled }.With(x => x.RegisterValueChangedCallback(e =>
             {
@@ -398,12 +398,27 @@ namespace NarrativeFlow.Editor
 
         // ── 공용 ────────────────────────────────────────────────────────────────
 
-        private static void DrawRecipeTargets(VisualElement container, EpisodeEvent ev, EpisodeNodeSO block, Action changed)
+        private static void DrawRecipeTargets(VisualElement container, EpisodeEvent ev, EpisodeNodeSO block, Action changed,
+            VisualElement typeRow, VisualElement payRow)
         {
             var row = TextRow("Order Target", ev.CraftingOrderTarget, v => ev.CraftingOrderTarget = v, block, changed);
             container.Add(row);
             var field = row.Q<TextField>();
-            container.Add(Hint("한 카탈로그에서 정답을 모두 선택하거나 맛·분위기 태그 하나를 입력하세요. 다른 목록으로 바꾸려면 기존 값을 지우세요."));
+            var quests = QuestItemDef.LoadAll().Where(q => q != null && q.canHandOver)
+                .OrderBy(q => q.id, StringComparer.OrdinalIgnoreCase).ToList();
+            var labels = new List<string> { "건네기 없음" };
+            labels.AddRange(quests.Select(q => $"{q.displayName}  ·  {q.id}"));
+            var picker = new PopupField<string>("퀘스트 아이템", labels, 0);
+            picker.RegisterValueChangedCallback(evt =>
+            {
+                int index = labels.IndexOf(evt.newValue);
+                field.value = index > 0 ? quests[index - 1].id : string.Empty;
+            });
+            container.Add(picker);
+            var handoverHint = Hint("건네기에 성공하면 Good 경로로 이동합니다. 주문서, 평가, 대금, Bad 연결은 필요하지 않습니다.");
+            container.Add(handoverHint);
+            var recipeHint = Hint("한 카탈로그에서 정답을 선택하거나 맛·분위기 태그 하나를 입력하세요. 다른 목록이나 퀘스트로 바꾸려면 기존 값을 지우세요.");
+            container.Add(recipeHint);
             var choices = new Foldout { text = "정답 레시피 선택", value = false };
             container.Add(choices);
             var items = ItemDefCatalog.LoadFromResources();
@@ -433,7 +448,20 @@ namespace NarrativeFlow.Editor
             }
             void Refresh()
             {
-                string target = field.value ?? string.Empty;
+                string target = (field.value ?? string.Empty).Trim();
+                bool handover = QuestItemDef.IsQuestId(target);
+                int index = quests.FindIndex(q => string.Equals(q.id, target, StringComparison.OrdinalIgnoreCase));
+                picker.SetValueWithoutNotify(labels[index + 1]);
+                picker.SetEnabled(target.Length == 0 || handover);
+                handoverHint.style.display = handover ? DisplayStyle.Flex : DisplayStyle.None;
+                foreach (var element in new VisualElement[] { typeRow, payRow, recipeHint, choices })
+                    element.style.display = handover ? DisplayStyle.None : DisplayStyle.Flex;
+                if (handover)
+                {
+                    feedback.text = "등록된 퀘스트 아이템 중 전달 가능한 대상 하나를 지정하세요.";
+                    feedback.style.display = index < 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                    return;
+                }
                 var ids = RecipeTargets.Split(target);
                 bool valid = false;
                 foreach (var option in options)

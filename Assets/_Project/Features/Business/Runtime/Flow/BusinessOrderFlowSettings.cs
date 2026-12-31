@@ -72,7 +72,9 @@ namespace Slainte.Business
 
         public bool IsDeliveryUnlocked(GameProgress progress)
         {
-            return IsEpisodeFeatureUnlocked(progress, deliveryUnlockEpisodeId);
+            return progress != null
+                && !string.Equals(progress.CurrentChapterId, "Sector0", System.StringComparison.OrdinalIgnoreCase)
+                && IsEpisodeFeatureUnlocked(progress, deliveryUnlockEpisodeId);
         }
 
         public bool IsTVUnlocked(GameProgress progress)

@@ -271,9 +271,12 @@ public static class EpisodeCsvCodec
             if (string.IsNullOrWhiteSpace(orderTarget))
                 orderTarget = section.Get(row, "craftingRecipeId", -1);
 
-            if (crafting && !EpisodeCraftingBridge.IsValidRecipeList(orderTarget))
+            bool handover = crafting && QuestItemDef.IsQuestId(orderTarget?.Trim());
+            if (crafting && !EpisodeCraftingBridge.IsValidCraftingTarget(orderTarget))
             {
-                result.Error = $"#NODES {nodeId} 제조 정답 오류. 한 카탈로그의 유효한 레시피 ID만 | 로 구분하세요. {orderTarget}";
+                result.Error = handover
+                    ? $"#NODES {nodeId} 건네기 대상 오류. 등록된 전달 가능 아이템 하나를 지정하세요. {orderTarget}"
+                    : $"#NODES {nodeId} 제조 정답 오류. 한 카탈로그의 유효한 레시피 ID만 | 로 구분하세요. {orderTarget}";
                 return nodes;
             }
 
@@ -295,7 +298,7 @@ public static class EpisodeCsvCodec
                 craftingTicketKey = ticketKey,
                 craftingOrderType = ParseEnum(section.Get(row, "craftingOrderType", -1), CocktailOrderType.EpisodeOrder),
                 craftingOrderTarget = orderTarget,
-                craftingPaymentEnabled = ParseBoolean(
+                craftingPaymentEnabled = !handover && ParseBoolean(
                     section.Get(row, "craftingPaymentEnabled", -1),
                     crafting && !string.IsNullOrWhiteSpace(orderTarget)),
                 craftingPaymentCurrency = ParseCurrency(section.Get(row, "craftingPaymentCurrency", -1)),
@@ -551,7 +554,8 @@ public static class EpisodeCsvCodec
     private static void AppendNodeRow(StringBuilder sb, EpisodeNode n)
     {
         bool crafting = n.requiresCrafting;
-        bool defaultPayment = crafting && !string.IsNullOrWhiteSpace(n.craftingOrderTarget);
+        bool handover = crafting && QuestItemDef.IsQuestId(n.craftingOrderTarget?.Trim());
+        bool defaultPayment = crafting && !handover && !string.IsNullOrWhiteSpace(n.craftingOrderTarget);
         float multiplier = BusinessOrderPriceRules.NormalizePaymentMultiplier(n.craftingPaymentMultiplier);
 
         AppendRow(sb, n.nodeId, n.speakerKey, n.overrideSpeakerName, n.text, n.nextNodeId,
@@ -562,7 +566,7 @@ public static class EpisodeCsvCodec
             n.bgmClipName,
             n.sfxCommand != SfxCommand.None ? n.sfxCommand.ToString().ToLowerInvariant() : string.Empty,
             n.sfxClipName,
-            crafting && n.craftingPaymentEnabled != defaultPayment ? Bool(n.craftingPaymentEnabled) : string.Empty,
+            crafting && !handover && n.craftingPaymentEnabled != defaultPayment ? Bool(n.craftingPaymentEnabled) : string.Empty,
             crafting && n.craftingPaymentCurrency != GameCurrency.Money ? n.craftingPaymentCurrency.ToString() : string.Empty,
             crafting && !Mathf.Approximately(multiplier, 1f)
                 ? multiplier.ToString("0.###", CultureInfo.InvariantCulture)

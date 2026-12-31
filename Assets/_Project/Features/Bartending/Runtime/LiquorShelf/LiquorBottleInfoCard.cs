@@ -70,7 +70,8 @@ public class LiquorBottleInfoCard : SceneSingleton<LiquorBottleInfoCard>
         {
             amountText.gameObject.SetActive(showAmount);
             if (showAmount)
-                amountText.text = $"{Mathf.RoundToInt(displayAmount)}/{Mathf.RoundToInt(def.unitVolume)}ml";
+                amountText.text = Slainte.Bartending.SectorShopPolicy.IsUnlimited(def)
+                    ? "무제한" : $"{Mathf.RoundToInt(displayAmount)}/{Mathf.RoundToInt(def.unitVolume)}ml";
         }
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(rect);

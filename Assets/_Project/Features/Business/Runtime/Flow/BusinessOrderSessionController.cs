@@ -27,6 +27,9 @@ namespace Slainte.Business
         private SectorRecipeData sectorData;
         private CocktailRecipeCatalog legacyRecipes;
         private bool? usingSector;
+        private SectorRecipeData supplyPolicy;
+        private QuestItemDef activeQuest;
+        private OrderTicketData handoverTicket;
         private IngredientSelectionUI shelf;
         private RecipeSearchUI book;
         private CocktailOrderEvaluator orderEvaluator;
@@ -146,6 +149,7 @@ namespace Slainte.Business
                 bartending.SessionDestroyed += HandleBartendingSessionDestroyed;
                 bartending.ServeRequested += HandleServeRequested;
                 bartending.CompositionServeRequested += HandleCompositionServeRequested;
+                bartending.QuestHandedOver += HandleQuestHandedOver;
                 bartending.ServeRejected += HandleServeRejected;
             }
 
@@ -154,6 +158,7 @@ namespace Slainte.Business
 
         private void OnDestroy()
         {
+            if (handoverTicket != null) Destroy(handoverTicket);
             if (dialogue != null)
                 dialogue.DialogueClosed -= HandleDialogueClosed;
             if (bartending != null)
@@ -162,6 +167,7 @@ namespace Slainte.Business
                 bartending.SessionDestroyed -= HandleBartendingSessionDestroyed;
                 bartending.ServeRequested -= HandleServeRequested;
                 bartending.CompositionServeRequested -= HandleCompositionServeRequested;
+                bartending.QuestHandedOver -= HandleQuestHandedOver;
                 bartending.ServeRejected -= HandleServeRejected;
             }
         }
@@ -180,15 +186,30 @@ namespace Slainte.Business
             if (State != BusinessOrderSessionState.Idle && State != BusinessOrderSessionState.Completed)
                 return false;
 
+            QuestItemDef quest = null;
+            bool useSector = SectorRecipeData.CurrentChapter;
+            if (QuestItemDef.IsQuestId(request.requestedRecipeId))
+            {
+                quest = QuestItemDef.Load(request.requestedRecipeId);
+                if (quest == null || !quest.canHandOver || IsTagOrder(request.orderType)) return false;
+                currentOrder = new GeneratedCocktailOrder
+                {
+                    orderType = request.orderType,
+                    requestedRecipeId = quest.id,
+                    requestedConditionLabel = quest.displayName,
+                    line = quest.displayName
+                };
+            }
+            else
+            {
+                var generator = SelectGenerator(request.orderType, request.requestedRecipeId, request.requestedTags, out string resolvedId);
+                useSector = generator == sectorGenerator;
+                currentOrder = generator?.GenerateOrder(request.orderType, resolvedId, request.requestedTags, request.requestedConditionLabel);
+            }
+
             currentRequest = request;
             completionCallback = onCompleted;
             completionDispatched = false;
-            var generator = SelectGenerator(request.orderType, request.requestedRecipeId, request.requestedTags, out string resolvedId);
-            currentOrder = generator?.GenerateOrder(
-                currentRequest.orderType,
-                resolvedId,
-                currentRequest.requestedTags,
-                currentRequest.requestedConditionLabel);
             pendingResult = null;
             servingTarget = null;
             submittedComposition = null;
@@ -214,7 +235,7 @@ namespace Slainte.Business
                 return true;
             }
 
-            ApplyMenu(generator == sectorGenerator);
+            ApplyMenu(useSector, quest);
             if (!currentRequest.presentOrder)
             {
                 BeginCrafting();
@@ -296,7 +317,7 @@ namespace Slainte.Business
             CraftingJobResult forcedResult,
             bool presentConfiguredFeedback)
         {
-            if (!HasActiveOrder)
+            if (!HasActiveOrder || activeQuest != null)
                 return false;
 
             dialogue?.HideImmediate();
@@ -374,7 +395,9 @@ namespace Slainte.Business
             if (currentRequest == null)
                 return;
 
-            if (currentRequest.ticketData != null
+            if (activeQuest != null)
+                PrepareHandoverTicket();
+            else if (currentRequest.ticketData != null
                 || !string.IsNullOrWhiteSpace(currentRequest.ticketKey))
                 PrepareCurrentOrderTicket();
 
@@ -393,6 +416,29 @@ namespace Slainte.Business
             StopCraftingPreparationTimeout();
             if (!bartending.IsSessionReady)
                 craftingPreparationRoutine = StartCoroutine(WaitForCraftingPreparation());
+        }
+
+        private void PrepareHandoverTicket()
+        {
+            if (ticketManager == null) return;
+            if (currentRequest.ticketData != null)
+                ticketManager.Prepare(currentRequest.ticketData);
+            else if (!string.IsNullOrWhiteSpace(currentRequest.ticketKey))
+                ticketManager.Prepare(currentRequest.ticketKey);
+            else
+            {
+                // A visit may already have queued the customer's previous drink.
+                string memo = $"[{activeQuest.displayName}]\n손님에게 건네주세요.";
+                if (currentRequest.presentOrder && customerSpawner?.CurrentOrderData != null)
+                    ticketManager.Prepare(customerSpawner.CurrentOrderData.key, memo);
+                else
+                {
+                    handoverTicket = ScriptableObject.CreateInstance<OrderTicketData>();
+                    handoverTicket.customerName = "손님";
+                    handoverTicket.memo = memo;
+                    ticketManager.Prepare(handoverTicket);
+                }
+            }
         }
 
         private void PrepareCurrentOrderTicket()
@@ -430,9 +476,27 @@ namespace Slainte.Business
                 ticketManager.Prepare(currentRequest.ticketKey);
         }
 
+        private void HandleQuestHandedOver(string id)
+        {
+            if (State != BusinessOrderSessionState.Crafting || activeQuest == null
+                || activeQuest.id != id || !activeQuest.canHandOver) return;
+
+            StopCraftingPreparationTimeout();
+            SetState(BusinessOrderSessionState.HandingOver);
+            pendingResult = new BusinessOrderSessionResult
+            {
+                customerOrderKey = currentRequest.customerOrderKey,
+                requestedRecipeId = currentRequest.requestedRecipeId,
+                handedOverItemId = id,
+                outcome = OrderSessionOutcome.Served,
+                accepted = true
+            };
+            PresentPendingResult(false);
+        }
+
         private void SubmitOrder()
         {
-            if (State != BusinessOrderSessionState.Crafting)
+            if (State != BusinessOrderSessionState.Crafting || activeQuest != null)
                 return;
 
             if (servingTarget == null && submittedComposition == null)
@@ -581,13 +645,20 @@ namespace Slainte.Business
                 ? sectorGenerator : orderGenerator;
         }
 
-        private void ApplyMenu(bool useSector)
+        private void ApplyMenu(bool useSector, QuestItemDef quest = null)
         {
-            if (usingSector == useSector) return;
+            // Older episode orders may need the full shelf in Sector0. Only the
+            // chapter's explicitly unlimited supplies stay exempt from stock.
+            var policy = useSector || SectorRecipeData.CurrentChapter ? sectorData : null;
+            if (usingSector == useSector && activeQuest == quest && supplyPolicy == policy) return;
+            bool recipesChanged = usingSector != useSector;
             usingSector = useSector;
+            supplyPolicy = policy;
+            activeQuest = quest;
             orderEvaluator = useSector ? sectorEvaluator : legacyEvaluator;
-            if (shelf != null) shelf.SetSector(useSector ? sectorData : null);
-            if (book != null) book.SetCatalog(useSector ? sectorData.Recipes : legacyRecipes);
+            if (bartending != null) bartending.SetMenu(policy, quest);
+            if (shelf != null) shelf.SetSector(useSector ? sectorData : null, quest, policy);
+            if (book != null && recipesChanged) book.SetCatalog(useSector ? sectorData.Recipes : legacyRecipes);
         }
 
         private void HandleDialogueClosed()
@@ -670,7 +741,7 @@ namespace Slainte.Business
             // 제조는 applyProgressRewards=false로 지갑/평판에 영향을 주지 않으면서도 판정 자체는
             // 동일 경로를 통과한다(호출자가 결과를 보고 자체적으로 보상을 줄 수도 있음).
             GameProgress progress = GameProgress.Instance;
-            if (progress != null && completedRequest != null)
+            if (progress != null && completedRequest != null && activeQuest == null)
             {
                 bool paymentApplied = completedRequest.applyProgressRewards
                     || completedRequest.applyPayment;
@@ -696,6 +767,11 @@ namespace Slainte.Business
             if (completedRequest == null || completedRequest.clearCustomerOnComplete)
                 customerSpawner?.Clear();
             ticketManager?.ClearTicket();
+            if (handoverTicket != null)
+            {
+                Destroy(handoverTicket);
+                handoverTicket = null;
+            }
             SetState(BusinessOrderSessionState.Completed);
             ui?.ShowIdle();
 

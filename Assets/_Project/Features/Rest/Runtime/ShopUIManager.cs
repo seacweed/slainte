@@ -322,7 +322,7 @@ public class ShopUIManager : BaseUIManager
         _strangeItemSlots.Clear();
 
         var result = catalog.bottles.Where(bottle =>
-            bottle != null && (categoryFilter == null || bottle.category == categoryFilter)
+            Slainte.Bartending.SectorShopPolicy.CanSell(bottle) && (categoryFilter == null || bottle.category == categoryFilter)
         ).ToList();
 
         foreach (var bottle in result)
@@ -373,7 +373,7 @@ public class ShopUIManager : BaseUIManager
         _itemSlots.Clear();
 
         var result = catalog.bottles.Where(bottle =>
-            bottle != null && (categoryFilter == null || bottle.category == categoryFilter)
+            Slainte.Bartending.SectorShopPolicy.CanSell(bottle) && (categoryFilter == null || bottle.category == categoryFilter)
         ).ToList();
 
         foreach (var bottle in result)

@@ -952,6 +952,13 @@ namespace Slainte.EditorTools
                             + $"{episode.episodeId}/{node.nodeId}/{node.craftingPaymentCurrency}");
                         Require(EpisodeCraftingBridge.TryBuildRequest(node, "validator_node", out var request),
                             $"에피소드 제조 요청 변환 실패 {episode.episodeId}/{node.nodeId}");
+                        if (QuestItemDef.IsQuestId(request.requestedRecipeId))
+                        {
+                            Require(!request.applyPayment && !request.recordSale && !request.applyProgressRewards
+                                && !request.presentFeedback && !string.IsNullOrWhiteSpace(node.GetNextNodeId(CraftingJobResult.Good)),
+                                $"건네기 노드의 보상 또는 성공 경로가 올바르지 않습니다. {episode.episodeId}/{node.nodeId}");
+                            continue;
+                        }
                         Require(request.applyPayment == node.craftingPaymentEnabled
                                 && request.recordSale == node.craftingPaymentEnabled,
                             $"에피소드 결제/판매 설정이 주문에 전달되지 않았습니다 {episode.episodeId}/{node.nodeId}");
@@ -1029,6 +1036,27 @@ namespace Slainte.EditorTools
 
         private static void ValidateEpisodeCraftingRequestTargets()
         {
+            var handover = new EpisodeNode { requiresCrafting = true, craftingOrderTarget = "quest_bottle", craftingPaymentEnabled = true };
+            Require(EpisodeCraftingBridge.TryBuildRequest(handover, "handover", out var delivery)
+                    && delivery.requestedRecipeId == handover.craftingOrderTarget
+                    && delivery.orderType == CocktailOrderType.EpisodeOrder && delivery.requestedTags.Count == 0
+                    && !delivery.applyPayment && !delivery.recordSale && !delivery.applyProgressRewards
+                    && !delivery.presentFeedback && !delivery.presentOrder,
+                "퀘스트 건네기에 평가 또는 결제 설정이 적용되었습니다.");
+            var delivered = new BusinessOrderSessionResult
+            {
+                owner = OrderSessionOwner.Episode, outcome = OrderSessionOutcome.Served, accepted = true,
+                requestedRecipeId = handover.craftingOrderTarget, handedOverItemId = handover.craftingOrderTarget
+            };
+            Require(EpisodeCraftingResultMapper.Map(delivered) == CraftingJobResult.Good && delivered.evaluation == null,
+                "건네기가 평가 없이 성공 경로로 진행되지 않습니다.");
+            delivered.handedOverItemId = "quest_missing";
+            Require(EpisodeCraftingResultMapper.Map(delivered) == CraftingJobResult.Bad,
+                "주문과 다른 아이템을 건넸는데 에피소드가 진행되었습니다.");
+            handover.craftingOrderTarget = "quest_missing";
+            Require(!EpisodeCraftingBridge.TryBuildRequest(handover, "invalid", out _),
+                "등록되지 않은 건네기 아이템을 허용했습니다.");
+
             OrderTicketData recipeTicket = ScriptableObject.CreateInstance<OrderTicketData>();
             recipeTicket.key = "validator_recipe_ticket";
             EpisodeNode recipeNode = new()

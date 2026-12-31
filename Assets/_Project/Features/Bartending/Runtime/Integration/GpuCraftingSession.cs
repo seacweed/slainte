@@ -22,6 +22,19 @@ namespace Slainte.Bartending
         public string FailureReason { get; private set; }
         public event Action ReadyChanged;
         public event Action<CocktailComposition> Submitted;
+        public event Action<string> QuestHandedOver;
+        private QuestItemDef quest;
+
+        internal void SetMenu(SectorRecipeData policy, QuestItemDef target)
+        {
+            quest = target;
+            Supply.SetMenu(policy, target);
+            overlay.AllowHandoverWithoutPortrait = target != null;
+        }
+
+        private bool CanPresent(FluidExperimentBody held) =>
+            held != null && (quest != null ? Supply.IsHeldQuest(held, quest) : held.kind == LabItemKind.Glass);
+
         public event Action<string> SubmissionRejected;
         private BartendingInteractionOverlay overlay;
         private CraftingDispenserPresentation dispenserPresentation;
@@ -440,7 +453,7 @@ namespace Slainte.Bartending
             Supply?.SynchronizeConsumption();
             var held = Rig.Interactor.Held;
             UpdateReturnPreview(Rig.Interactor.DisplayedPointerScreen, Time.unscaledDeltaTime);
-            overlay?.SetExternalServingHeld(Ready && held != null && held.kind == LabItemKind.Glass);
+            overlay?.SetExternalServingHeld(Ready && CanPresent(held));
         }
 
         // Ice outside vessels already ignores the native table. Retire it after it
@@ -491,7 +504,7 @@ namespace Slainte.Bartending
                 })) return true;
             if (Rig.Interactor.IsPointerBlocked(screen)) return false;
             var held = Rig.Interactor.Held;
-            if (held == null || held.kind != LabItemKind.Glass || overlay == null
+            if (!CanPresent(held) || overlay == null
                 || !overlay.TryGetServeTargetScreenRect(out var rect)
                 || !rect.Contains(BartendingViewport.GetPointerScreenPosition(worldCamera, held.Position))) return false;
             TrySubmit(held, out _);
@@ -514,8 +527,18 @@ namespace Slainte.Bartending
         {
             using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.Submit);
             failure = string.Empty;
-            if (!Ready || submitted || glass == null || glass.World != Rig.World || glass != Rig.Interactor.Held || glass.kind != LabItemKind.Glass
-                || !glass.isActiveAndEnabled || string.IsNullOrEmpty(glass.servingGlassId)
+            if (!Ready || submitted || !CanPresent(glass) || glass.World != Rig.World
+                || glass != Rig.Interactor.Held || !glass.isActiveAndEnabled)
+            { failure = quest != null ? "요청받은 물건을 들어 주세요." : "This glass cannot be submitted."; return false; }
+            if (quest != null)
+            {
+                string id = quest.id;
+                submitted = true;
+                Rig.Interactor.ReleaseWithVelocity(Vector2.zero);
+                QuestHandedOver?.Invoke(id);
+                return true;
+            }
+            if (string.IsNullOrEmpty(glass.servingGlassId)
                 || (glass.TryGetComponent(out FluidExperimentBreakableGlass breakable) && breakable.IsBroken))
             { failure = "This glass cannot be submitted."; return false; }
             if (!Rig.Liquid.TryBuildCocktailComposition(glass, Rig.World.Cocktails.ItemCatalog, out var composition, out failure))

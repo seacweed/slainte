@@ -25,7 +25,8 @@ namespace Slainte.Business
         Crafting,
         Evaluating,
         PresentingFeedback,
-        Completed
+        Completed,
+        HandingOver
     }
 
     public sealed class OrderSessionRequest
@@ -306,6 +307,7 @@ namespace Slainte.Business
         public string servedRecipeId;
         public GameCurrency paymentCurrency = GameCurrency.Money;
         public int listedPrice;
+        public string handedOverItemId;
         public bool accepted;
         public OrderEvaluationGrade grade;
         public CustomerMood customerMood;

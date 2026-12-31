@@ -112,7 +112,7 @@ public class ItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         GameProgress progress = GameProgress.Instance;
         int  price = GetBasePrice();
         bool hasValidPrice = price >= 0;
-        bool isFull = progress != null
+        bool isFull = unlocked && progress != null
             && progress.EnsureBottleAmount(_def.InventoryId, _defaultInventoryAmount) >= _def.MaxAmount;
         bool canAfford = hasValidPrice
             && progress != null
@@ -136,6 +136,7 @@ public class ItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     {
         GameProgress progress = GameProgress.Instance;
         return _def != null
+            && Slainte.Bartending.SectorShopPolicy.CanSell(_def)
             && (string.IsNullOrEmpty(_def.unlockFlagKey)
                 || (progress != null && progress.HasFlag(_def.unlockFlagKey)));
     }

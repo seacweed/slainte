@@ -150,6 +150,8 @@ namespace Slainte.Bartending
         private bool servingTargetAvailable;
         private bool servingTargetVisibilityRequested;
         private bool useFallbackServingTarget;
+        // Episode handovers may follow a dialogue exit with no active portrait.
+        internal bool AllowHandoverWithoutPortrait { get; set; }
         private bool missingTargetWarningShown;
         private float nextContentsRefreshTime;
 
@@ -250,7 +252,7 @@ namespace Slainte.Bartending
                     && screenRect.height > Mathf.Epsilon;
             }
 
-            if (useFallbackServingTarget)
+            if (useFallbackServingTarget || AllowHandoverWithoutPortrait)
             {
                 screenRect = GetFixedServingTargetScreenRect();
                 screenRect = FitRectToSpriteAspect(screenRect, settings.serveTargetSprite);

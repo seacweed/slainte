@@ -3,6 +3,23 @@ using UnityEngine;
 
 namespace Slainte.Bartending
 {
+    // Shop and delivery UI can open without an active crafting session.
+    internal static class SectorShopPolicy
+    {
+        private static SectorRecipeData cached;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Reset() => cached = null;
+
+        public static bool IsUnlimited(LiquorBottleDef definition) =>
+            definition != null && definition is not QuestItemDef && definition is not GarnishDef
+            && SectorRecipeData.CurrentChapter
+            && (cached ??= SectorRecipeData.Load(ItemDefCatalog.LoadFromResources())).IsUnlimited(definition.InventoryId);
+
+        public static bool CanSell(LiquorBottleDef definition) =>
+            definition != null && definition is not QuestItemDef && !IsUnlimited(definition);
+    }
+
     // 술장 슬롯에 표시할 배송 정보. Show가 false면 배송 가격 줄을 숨긴다.
     public readonly struct BottleDeliveryOffer
     {
@@ -58,7 +75,7 @@ namespace Slainte.Bartending
         // 재고가 남아 있거나, 배송이 막혔거나, 가격이 없는 재료(가니쉬 등)는 배송 대상이 아니다.
         public BottleDeliveryOffer GetOffer(LiquorBottleDef definition, bool depleted)
         {
-            if (!depleted || !available)
+            if (!depleted || !available || definition is QuestItemDef || SectorRecipeData.CurrentChapter)
                 return BottleDeliveryOffer.None;
 
             int price = GetPrice(definition);

@@ -22,6 +22,17 @@ namespace Slainte.Bartending
         private ToolSelectionUI toolSelection;
         private IngredientSelectionUI ingredientSelection;
         private GpuCraftingSession session;
+        private SectorRecipeData supplyPolicy;
+        private QuestItemDef quest;
+        public event Action<string> QuestHandedOver;
+
+        public void SetMenu(SectorRecipeData policy, QuestItemDef target)
+        {
+            supplyPolicy = policy;
+            quest = target;
+            session?.SetMenu(policy, target);
+        }
+
         private bool craftingActive;
         private bool orderDialogueWasOpen;
         public bool IsSessionReady => craftingActive && session != null && session.Ready;
@@ -113,6 +124,8 @@ namespace Slainte.Bartending
                 session.Initialize(settings, counter, FindRect("CraftingSpace"), FindRect("CraftingSlotRow"),
                     FindInScene<CharacterStage>(gameObject.scene), GetShelfWorldSize,
                     cameraRig != null ? cameraRig.FrontWorld : null, layout, CanShowDispenser);
+                session.SetMenu(supplyPolicy, quest);
+                session.QuestHandedOver += HandleQuestHandedOver;
                 session.Supply.StockChanged += HandleStockChanged;
                 session.Supply.ToolAvailabilityChanged += HandleToolAvailability;
                 toolSelection.PrewarmSessionVisuals();
@@ -139,6 +152,7 @@ namespace Slainte.Bartending
             toolSelection?.NotifySessionReady();
             SessionReady?.Invoke();
         }
+        private void HandleQuestHandedOver(string id) => QuestHandedOver?.Invoke(id);
         private void HandleSubmitted(CocktailComposition composition) => CompositionServeRequested?.Invoke(composition);
         private void HandleRejected(string reason) => ServeRejected?.Invoke(reason);
         private void HandleStockChanged(string id) => StockChanged?.Invoke(id);
@@ -178,6 +192,7 @@ namespace Slainte.Bartending
             session.Close();
             session.ReadyChanged -= HandleSessionReady;
             session.Submitted -= HandleSubmitted;
+            session.QuestHandedOver -= HandleQuestHandedOver;
             session.SubmissionRejected -= HandleRejected;
             if (session.Supply != null)
             { session.Supply.StockChanged -= HandleStockChanged; session.Supply.ToolAvailabilityChanged -= HandleToolAvailability; }
@@ -217,11 +232,18 @@ namespace Slainte.Bartending
         { failure = "Legacy cabinet objects cannot enter the GPU crafting session."; return false; }
         public bool TryRefillIceBucket(out string failure)
         { failure = "Use the GPU dispenser for ice."; return false; }
-        public float GetShelfAmount(LiquorBottleDef definition) => session?.Supply != null
-            ? session.Supply.GetShelfAmount(definition) : inventoryTotals.GetShelfAmount(definition);
+        public float GetShelfAmount(LiquorBottleDef definition)
+        {
+            if (session?.Supply != null) return session.Supply.GetShelfAmount(definition);
+            if (definition is QuestItemDef) return definition == quest ? 1 : 0;
+            if (definition != null && supplyPolicy?.IsUnlimited(definition.InventoryId) == true)
+                return Mathf.Max(1f, definition.unitVolume);
+            return inventoryTotals.GetShelfAmount(definition);
+        }
         public bool IsBottleDeployed(LiquorBottleDef definition) => session?.Supply?.IsBottleDeployed(definition) ?? false;
         public void AddDeliveredBottle(LiquorBottleDef definition)
         {
+            if (definition == null || definition is QuestItemDef || supplyPolicy?.IsUnlimited(definition.InventoryId) == true) return;
             if (session?.Supply != null) session.Supply.AddDeliveredBottle(definition);
             else inventoryTotals.AddDeliveredBottle(definition);
         }

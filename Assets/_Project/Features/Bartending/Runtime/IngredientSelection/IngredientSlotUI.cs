@@ -38,6 +38,7 @@ namespace Slainte.Bartending
         public LiquorBottleDef Definition { get; private set; }
         public bool IsDepleted { get; private set; }
         public bool IsCheckedOut { get; private set; }
+        public bool IsUnlimited { get; private set; }
         public bool TryGetShelfWorldSize(out Vector2 size, BartendingViewport viewport = null)
             => BartendingViewport.TryGetImageWorldSize(icon, out size, viewport, transform as RectTransform);
 
@@ -102,24 +103,41 @@ namespace Slainte.Bartending
 
             SetLabels(
                 definition != null ? definition.displayName : string.Empty,
-                definition != null ? definition.subCategory : string.Empty,
+                DescribeStock(definition, false),
                 definition != null && definition.category != null
                     ? definition.category.color
                     : (Color?)null);
         }
 
+        private static string DescribeStock(LiquorBottleDef definition, bool unlimited)
+        {
+            if (definition == null) return string.Empty;
+            var quest = definition as QuestItemDef;
+            string category = quest == null || quest.showSubCategory ? definition.subCategory : string.Empty;
+            string detail = quest != null
+                ? (quest.showVolume ? $"{definition.unitVolume:0.#}ml" : string.Empty)
+                : (unlimited ? "무제한" : string.Empty);
+            if (string.IsNullOrWhiteSpace(category)) return detail;
+            return string.IsNullOrEmpty(detail) ? category : $"{category} · {detail}";
+        }
+
         // 병을 꺼내도 전체 재고를 표시한다. 꺼내 둔 빈 병도 배송으로 채울 수 있다.
-        public void SetStock(float shelfAmount, BottleDeliveryOffer offer, bool checkedOut = false)
+        public void SetStock(float shelfAmount, BottleDeliveryOffer offer, bool checkedOut = false, bool unlimited = false)
         {
             EnsureInitialized();
             if (Definition == null)
                 return;
 
-            IsDepleted = shelfAmount <= 0.01f;
+            if (unlimited != IsUnlimited && subCategoryLabel != null)
+                subCategoryLabel.text = DescribeStock(Definition, unlimited);
+            IsUnlimited = unlimited;
+            bool finiteStock = !unlimited && Definition is not QuestItemDef;
+            IsDepleted = finiteStock && shelfAmount <= 0.01f;
             IsCheckedOut = checkedOut;
             ApplyAvailabilityVisual(!IsDepleted && !IsCheckedOut);
-            RefreshStockIcons(shelfAmount);
-            RefreshDeliveryPrice(offer);
+            if (stockIconRow != null) stockIconRow.gameObject.SetActive(finiteStock);
+            if (finiteStock) RefreshStockIcons(shelfAmount);
+            RefreshDeliveryPrice(finiteStock ? offer : BottleDeliveryOffer.None);
         }
 
         // 꺼낸 상태와 재고 없음은 전용 _dis 이미지로 표시한다. 전용 이미지가 없는 재료(가니쉬 등)만

@@ -77,6 +77,16 @@ namespace Slainte.Business
 
         private static TasteMoodTagPaletteDef cachedTagPalette;
 
+        public static bool IsValidCraftingTarget(string target)
+        {
+            if (string.IsNullOrWhiteSpace(target)) return true; // Manual event.
+            target = target.Trim();
+            if (!QuestItemDef.IsQuestId(target)) return IsValidRecipeList(target);
+            if (target.Contains('|')) return false;
+            QuestItemDef item = QuestItemDef.Load(target);
+            return item != null && item.canHandOver;
+        }
+
         // A compound target is always a list of recipes. Do not normalize it as a
         // taste tag (tag normalization strips everything following an underscore).
         public static bool IsValidRecipeList(string target)
@@ -103,10 +113,11 @@ namespace Slainte.Business
                 return false;
 
             string target = node.craftingOrderTarget.Trim();
-            bool multiple = target.Contains('|');
-            if (multiple && !IsValidRecipeList(target)) return false;
-            string normalizedTag = multiple ? string.Empty : CocktailOrderTagRules.Normalize(target);
-            CocktailOrderType orderType = multiple ? CocktailOrderType.EpisodeOrder : ResolveOrderType(normalizedTag);
+            if (!IsValidCraftingTarget(target)) return false;
+            bool handover = QuestItemDef.IsQuestId(target);
+            bool explicitTarget = handover || target.Contains('|');
+            string normalizedTag = explicitTarget ? string.Empty : CocktailOrderTagRules.Normalize(target);
+            CocktailOrderType orderType = explicitTarget ? CocktailOrderType.EpisodeOrder : ResolveOrderType(normalizedTag);
             bool tagOrder = orderType == CocktailOrderType.TasteOrder
                 || orderType == CocktailOrderType.MoodOrder;
 
@@ -131,8 +142,8 @@ namespace Slainte.Business
                 presentOrder = false,
                 presentFeedback = false,
                 applyProgressRewards = false,
-                applyPayment = node.craftingPaymentEnabled,
-                recordSale = node.craftingPaymentEnabled,
+                applyPayment = !handover && node.craftingPaymentEnabled,
+                recordSale = !handover && node.craftingPaymentEnabled,
                 clearCustomerOnComplete = false
             };
             return true;
@@ -192,6 +203,18 @@ namespace Slainte.Business
     {
         public static CraftingJobResult Map(BusinessOrderSessionResult result)
         {
+            // Only this bridge interprets a handover as the success port. It is never
+            // a scored drink and must not affect the shared customer evaluation.
+            if (result != null && (QuestItemDef.IsQuestId(result.requestedRecipeId)
+                || !string.IsNullOrWhiteSpace(result.handedOverItemId)))
+            {
+                return result.accepted && !result.technicalFailure && result.evaluation == null
+                    && result.outcome == OrderSessionOutcome.Served
+                    && QuestItemDef.IsQuestId(result.handedOverItemId)
+                    && (string.IsNullOrWhiteSpace(result.requestedRecipeId)
+                        || string.Equals(result.requestedRecipeId, result.handedOverItemId, StringComparison.OrdinalIgnoreCase))
+                    ? CraftingJobResult.Good : CraftingJobResult.Bad;
+            }
             return CraftingResultMapper.Map(result);
         }
     }

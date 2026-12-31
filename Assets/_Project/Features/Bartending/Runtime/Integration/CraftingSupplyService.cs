@@ -16,6 +16,7 @@ namespace Slainte.Bartending
             public float remaining;
             public bool garnish;
             public bool consumed;
+            public bool unlimited;
         }
 
         private sealed class CabinetEntry
@@ -25,6 +26,9 @@ namespace Slainte.Bartending
             public FluidExperimentBreakableGlass glass;
             public bool Available => instance == null || instance.IsStored || (glass != null && glass.IsBroken);
         }
+
+        private SectorRecipeData sector;
+        private QuestItemDef quest;
 
         private readonly FluidExperimentRuntimeRig rig;
         private readonly GpuCraftingSettings settings;
@@ -48,9 +52,30 @@ namespace Slainte.Bartending
             shelfWorldSize = getShelfWorldSize;
         }
 
+        public void SetMenu(SectorRecipeData sector, QuestItemDef quest)
+        {
+            this.sector = sector;
+            this.quest = quest;
+        }
+
+        private bool Unlimited(LiquorBottleDef definition) =>
+            definition != null && definition is not GarnishDef && definition is not QuestItemDef
+            && sector?.IsUnlimited(definition.InventoryId) == true;
+
+        public bool IsHeldQuest(FluidExperimentBody body, QuestItemDef target)
+        {
+            if (target == null || quest != target || !target.canHandOver || body == null
+                || body.kind != LabItemKind.QuestItem || !body.IsHeld || rig.Interactor.Held != body) return false;
+            int index = FindHeldSupplyIndex();
+            return index >= 0 && supplies[index].definition == target;
+        }
+
         public float GetTotalAmount(LiquorBottleDef definition)
         {
             if (definition == null) return 0;
+            if (definition is QuestItemDef) return definition == quest ? 1 : 0;
+            if (Unlimited(definition)) return float.IsFinite(definition.unitVolume) && definition.unitVolume > 0
+                ? definition.unitVolume : 700f;
             return GameProgress.Instance != null
                 ? GameProgress.Instance.EnsureBottleAmount(definition.InventoryId, definition.DefaultAmount)
                 : Mathf.Max(0, definition.DefaultAmount);
@@ -83,7 +108,8 @@ namespace Slainte.Bartending
 
         public void AddDeliveredBottle(LiquorBottleDef definition)
         {
-            if (definition == null || GameProgress.Instance == null) return;
+            if (definition == null || definition is QuestItemDef || Unlimited(definition)
+                || GameProgress.Instance == null) return;
             SynchronizeConsumption();
             float before = GetTotalAmount(definition);
             float after = Mathf.Min(definition.MaxAmount, before + Mathf.Max(0, definition.unitVolume));
@@ -104,14 +130,25 @@ namespace Slainte.Bartending
             if (definition == null || HasHeldItem()) { failure = "The ingredient is missing or another item is held."; return false; }
             // 슬롯이 이미 꺼낸 상태로 표시되므로 정상적인 클릭이다. 경고 없이 무시되도록 사유를 비워 둔다.
             if (IsBottleDeployed(definition)) return false;
-            FluidExperimentBody prefab = FindIngredientPrefab(definition);
-            if (prefab == null) { failure = "No GPU prefab is mapped to " + definition.InventoryId; return false; }
+            var prop = definition as QuestItemDef;
+            if (prop != null && (prop != quest || prop.item != null)) { failure = "This quest item is not available."; return false; }
+            FluidExperimentBody prefab = prop == null ? FindIngredientPrefab(definition) : null;
+            if (prop == null && prefab == null) { failure = "No GPU prefab is mapped to " + definition.InventoryId; return false; }
             bool garnish = definition is GarnishDef;
             float shelf = GetShelfAmount(definition);
             float amount = garnish ? (shelf >= 1 ? 1 : 0) : shelf;
             if (amount <= 0) { failure = "This ingredient is out of stock."; return false; }
-            var body = garnish ? rig.Spawn(prefab, position) : SpawnSized(prefab, definition.InventoryId, position);
-            if (!garnish) body.ResetSupply(amount, body.iceStock);
+            FluidExperimentBody body;
+            if (prop != null)
+            {
+                body = SpawnQuest(prop, position);
+                if (body == null) { failure = "Invalid quest item sprite, height or collider."; return false; }
+            }
+            else
+            {
+                body = garnish ? rig.Spawn(prefab, position) : SpawnSized(prefab, definition.InventoryId, position);
+                if (!garnish) body.ResetSupply(amount, body.iceStock);
+            }
             if (pickUp && !rig.Interactor.Pick(body, position))
             {
                 body.gameObject.SetActive(false);
@@ -119,11 +156,49 @@ namespace Slainte.Bartending
                 failure = "The GPU item could not be picked up.";
                 return false;
             }
-            supplies.Add(new Supply { body = body, definition = definition, remaining = amount, garnish = garnish });
+            supplies.Add(new Supply
+            {
+                body = body, definition = definition, remaining = amount,
+                garnish = garnish, unlimited = Unlimited(definition)
+            });
             body.SupplyChanged += HandleSupplyChanged;
             body.Placed += HandleSupplyChanged;
             StockChanged?.Invoke(definition.InventoryId);
             return true;
+        }
+
+        private FluidExperimentBody SpawnQuest(QuestItemDef prop, Vector2 position)
+        {
+            Sprite sprite = prop.GetBarSprite() ?? prop.GetShelfSprite();
+            Rect area = prop.colliderNormalized;
+            if (sprite == null || sprite.bounds.size.y <= 0 || !float.IsFinite(prop.worldHeight)
+                || prop.worldHeight <= 0 || !(area.width > 0 && area.height > 0
+                && area.xMin >= 0 && area.yMin >= 0 && area.xMax <= 1 && area.yMax <= 1)) return null;
+
+            // Configure the template before Awake. Spawn handles layer assignment,
+            // world registration and cleanup on an order reset just like other items.
+            var template = new GameObject("Quest " + prop.InventoryId);
+            template.SetActive(false);
+            try
+            {
+                template.AddComponent<SpriteRenderer>().sprite = sprite;
+                var box = template.AddComponent<BoxCollider2D>();
+                Vector2 extent = sprite.bounds.size;
+                box.offset = (Vector2)sprite.bounds.min + Vector2.Scale(extent, area.center);
+                box.size = Vector2.Scale(extent, area.size);
+                var body = template.AddComponent<FluidExperimentBody>();
+                body.kind = LabItemKind.QuestItem;
+                body.displayName = prop.displayName;
+                body.remainingMl = body.capacityMl = body.pourMlPerSecond = 0;
+                body.iceStock = 0;
+                body.pickCollider = box;
+                body.solidColliders = new Collider2D[] { box };
+                Vector2 min = box.offset - box.size * .5f, max = box.offset + box.size * .5f;
+                body.wallClosed = true;
+                body.liquidWall = new[] { min, new Vector2(max.x, min.y), max, new Vector2(min.x, max.y) };
+                return rig.Spawn(body, position, scale: prop.worldHeight / extent.y);
+            }
+            finally { UnityEngine.Object.Destroy(template); }
         }
 
         // Size the complete instance once. Restoring a stored tool must not scale it again.
@@ -305,11 +380,11 @@ namespace Slainte.Bartending
         public bool TryReturnIngredient(out string failure)
         {
             failure = string.Empty;
+            SynchronizeConsumption();
             int index = FindHeldSupplyIndex();
             if (index < 0) return false;
             var held = rig.Interactor.Held;
             var supply = supplies[index];
-            SynchronizeConsumption();
             supplies.RemoveAt(index); // 반환용 해제는 가니쉬 사용으로 집계하지 않는다.
             held.SupplyChanged -= HandleSupplyChanged;
             held.Placed -= HandleSupplyChanged;
@@ -335,7 +410,14 @@ namespace Slainte.Bartending
             }
             foreach (var supply in supplies)
             {
-                if (supply.consumed) continue;
+                if (supply.consumed || supply.definition is QuestItemDef) continue;
+                if (supply.unlimited)
+                {
+                    // SupplyChanged runs just after emission. Do not reset the stream,
+                    // pour credit, or the player's saved stock between physics ticks.
+                    supply.body.remainingMl = supply.remaining;
+                    continue;
+                }
                 float current = supply.garnish
                     ? (supply.body != null && supply.body.CanBePicked ? 1 : 0)
                     : Mathf.Max(0, supply.body.remainingMl);

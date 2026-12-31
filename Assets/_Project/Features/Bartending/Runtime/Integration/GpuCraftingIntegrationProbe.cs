@@ -135,7 +135,20 @@ namespace Slainte.Bartending
                 applyProgressRewards = true, recordSale = true, clearCustomerOnComplete = true
             };
             bool sectorCheck = Array.IndexOf(Environment.GetCommandLineArgs(), "-sectorCheck") >= 0;
-            if (sectorCheck) request.requestedRecipeId = "rec_001|rec_005";
+            bool questCheck = Array.IndexOf(Environment.GetCommandLineArgs(), "-questCheck") >= 0;
+            if (sectorCheck)
+            {
+                GameProgress.Instance.SetCurrentChapter("Sector0");
+                request.requestedRecipeId = "rec_001|rec_005";
+            }
+            else if (questCheck)
+                request.requestedRecipeId = "quest_bottle";
+            else if (!manualInspection)
+            {
+                // This suite needs the complete finite-stock shelf, including tropical juice.
+                // Do not inherit a player's Sector0 chapter in this isolated legacy fixture.
+                GameProgress.Instance.SetCurrentChapter(string.Empty);
+            }
             int moneyBefore = GameProgress.Instance.CurrentMoney;
             int salesBefore = GameProgress.Instance.DayDrinkSalesCount;
             measuringEntry = !manualInspection;
@@ -150,6 +163,12 @@ namespace Slainte.Bartending
             Require(bootstrap.IsSessionReady, "GPU session did not become ready.");
             Checks.Add("authored customer arrival/order dialogue enters GPU crafting");
             var session = bootstrap.ActiveSession;
+            if (questCheck)
+            {
+                var checks = CheckHandover(bootstrap, () => result, moneyBefore, salesBefore);
+                while (checks.MoveNext()) yield return checks.Current;
+                yield break;
+            }
             if (sectorCheck)
             {
                 var checks = CheckSectorOrder(session, () => result, moneyBefore, salesBefore);

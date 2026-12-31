@@ -145,7 +145,7 @@ public class DeliveryItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
         int  basePrice = GetBasePrice();
         int  price = CalculatePrice(basePrice, _priceMultiplier);
         bool hasValidPrice = basePrice >= 0;
-        bool isFull = progress != null
+        bool isFull = unlocked && progress != null
             && progress.EnsureBottleAmount(_def.InventoryId, _defaultInventoryAmount) >= _def.MaxAmount;
         bool canAfford = hasValidPrice
             && progress != null
@@ -179,6 +179,7 @@ public class DeliveryItemSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerE
     {
         GameProgress progress = GameProgress.Instance;
         return _def != null
+            && !Slainte.Bartending.SectorRecipeData.CurrentChapter && _def is not QuestItemDef
             && (string.IsNullOrEmpty(_def.unlockFlagKey)
                 || (progress != null && progress.HasFlag(_def.unlockFlagKey)));
     }

@@ -255,10 +255,16 @@ namespace Slainte.Bartending
         }
 
         private SectorRecipeData sector;
-        public void SetSector(SectorRecipeData data)
+        private SectorRecipeData supplyPolicy;
+        private QuestItemDef questItem;
+
+        public void SetSector(SectorRecipeData data, QuestItemDef quest = null, SectorRecipeData supplyPolicy = null)
         {
-            if (sector == data) return;
+            var policy = supplyPolicy ?? data;
+            if (sector == data && questItem == quest && this.supplyPolicy == policy) return;
             sector = data;
+            questItem = quest;
+            this.supplyPolicy = policy;
             if (!initialized) return;
             RebuildRowsIfUnlockChanged();
             RefreshAllAvailability();
@@ -267,6 +273,8 @@ namespace Slainte.Bartending
         private void CollectUnlockedDefinitions(List<LiquorBottleDef> result)
         {
             result.Clear();
+            if (questItem != null && questItem.category != null)
+                result.Add(questItem);
             if (catalog == null || catalog.bottles == null)
                 return;
 
@@ -274,7 +282,7 @@ namespace Slainte.Bartending
             for (int i = 0; i < catalog.bottles.Count; i++)
             {
                 LiquorBottleDef definition = catalog.bottles[i];
-                if (definition == null || definition.category == null)
+                if (definition == null || definition is QuestItemDef || definition.category == null)
                     continue;
 
                 if (sector != null && !sector.ContainsItem(definition.InventoryId)) continue;
@@ -307,7 +315,8 @@ namespace Slainte.Bartending
         private void BuildRows()
         {
             FinishCategorySlide();
-            LiquorCategoryDef previousCategory = currentRowIndex >= 0 && currentRowIndex < rows.Count
+            LiquorCategoryDef previousCategory = questItem != null ? questItem.category
+                : currentRowIndex >= 0 && currentRowIndex < rows.Count
                 ? rows[currentRowIndex].Category
                 : null;
 
@@ -362,7 +371,11 @@ namespace Slainte.Bartending
             }
 
             if (order.Count > 0)
+            {
+                if (questItem != null && questItem.category != null && !order.Contains(questItem.category))
+                    order.Add(questItem.category);
                 return order;
+            }
 
             for (int i = 0; i < unlockedSignature.Count; i++)
             {
@@ -520,8 +533,17 @@ namespace Slainte.Bartending
                 return;
 
             LiquorBottleDef definition = slot.Definition;
+            bool checkedOut = bartending != null && bartending.IsBottleCheckedOut(definition);
+            bool unlimited = supplyPolicy != null ? supplyPolicy.IsUnlimited(definition.InventoryId)
+                : SectorShopPolicy.IsUnlimited(definition);
+            if (definition is QuestItemDef || unlimited)
+            {
+                slot.SetStock(Mathf.Max(1f, definition.unitVolume), BottleDeliveryOffer.None, checkedOut, unlimited);
+                return;
+            }
+
             float shelfAmount;
-            if (bartending != null)
+            if (bartending != null && bartending.IsSessionReady)
             {
                 shelfAmount = bartending.GetShelfAmount(definition);
             }
@@ -529,12 +551,11 @@ namespace Slainte.Bartending
             {
                 GameProgress progress = GameProgress.Instance;
                 shelfAmount = progress != null
-                    ? progress.EnsureBottleAmount(definition.InventoryId, definition.DefaultAmount)
+                    ? progress.GetBottleAmount(definition.InventoryId, definition.DefaultAmount)
                     : definition.DefaultAmount;
             }
 
             bool depleted = shelfAmount <= 0.01f;
-            bool checkedOut = bartending != null && bartending.IsBottleCheckedOut(definition);
             slot.SetStock(shelfAmount, delivery.GetOffer(definition, depleted), checkedOut);
         }
 

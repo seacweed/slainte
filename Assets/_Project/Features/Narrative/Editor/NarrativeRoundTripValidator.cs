@@ -45,8 +45,37 @@ namespace NarrativeFlow.Editor
             }
             passed &= ValidateRecipeList(out string recipeReport);
             sb.AppendLine(recipeReport);
+            passed &= ValidateQuestHandover(out string handoverReport);
+            sb.AppendLine(handoverReport);
             report = sb.ToString();
             return passed;
+        }
+
+        private static bool ValidateQuestHandover(out string line)
+        {
+            const string csv = "#META\nepisodeId,episodeTitle,firstNodeId,chapterId\nhandover,Test,1,Sector0\n"
+                + "#NODES\nnodeId,speakerKey,overrideSpeakerName,text,nextNodeId,requiresCrafting,craftingTicketKey,craftingOrderTarget,craftingPaymentEnabled\n"
+                + "1,,,,,true,,quest_bottle,true\n2,,,delivered,,,,,\n"
+                + "#NODE_CRAFTING_BRANCHES\nnodeId,result,nextNodeId,flag,varChanges\n1,Good,2,delivered,\n";
+            foreach (string id in new[] { "quest_missing", "quest_bottle|rec_001", "rec_001|quest_bottle" })
+            {
+                var invalid = EpisodeCsvCodec.Read(csv.Replace("quest_bottle", id));
+                if (!invalid.Succeeded) continue;
+                UnityEngine.Object.DestroyImmediate(invalid.Data);
+                line = "FAIL 잘못된 건네기 대상 허용 " + id;
+                return false;
+            }
+            var valid = EpisodeCsvCodec.Read(csv);
+            bool unpaid = valid.Succeeded && valid.Data.nodes.Count == 2
+                && !valid.Data.nodes[0].craftingPaymentEnabled
+                && valid.Data.nodes[0].GetNextNodeId(CraftingJobResult.Good) == "2";
+            if (valid.Data != null) UnityEngine.Object.DestroyImmediate(valid.Data);
+            if (!unpaid)
+            {
+                line = "FAIL 퀘스트 아이템 건네기 주문의 지급 설정 또는 성공 경로 오류 " + valid.Error;
+                return false;
+            }
+            return ValidateCsv("handover", csv, out line);
         }
 
         private static bool ValidateRecipeList(out string line)

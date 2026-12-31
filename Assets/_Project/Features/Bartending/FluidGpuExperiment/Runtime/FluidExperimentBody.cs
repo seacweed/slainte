@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Slainte.Bartending.FluidGpuExperiment
 {
-    public enum LabItemKind { Bottle, Glass, Jigger, Shaker, Spoon, IceBucket, Ice, Garnish, Dispenser }
+    public enum LabItemKind { Bottle, Glass, Jigger, Shaker, Spoon, IceBucket, Ice, Garnish, Dispenser, QuestItem }
     [Serializable]
     public sealed class FluidExperimentHull { public Vector2[] points = Array.Empty<Vector2>(); }
 
