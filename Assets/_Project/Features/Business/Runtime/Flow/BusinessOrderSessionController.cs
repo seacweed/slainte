@@ -310,6 +310,8 @@ namespace Slainte.Business
                 CraftingJobResult.MidGlass => CocktailOrderEvaluationOutcome.MidGlass,
                 CraftingJobResult.MidIceGlass => CocktailOrderEvaluationOutcome.MidIceGlass,
                 CraftingJobResult.MidWrongMenu => CocktailOrderEvaluationOutcome.MidWrongMenu,
+                CraftingJobResult.Over => CocktailOrderEvaluationOutcome.Over,
+                CraftingJobResult.Under => CocktailOrderEvaluationOutcome.Under,
                 _ => CocktailOrderEvaluationOutcome.Bad
             };
             CocktailOrderEvaluationResult evaluation = new()
@@ -323,9 +325,9 @@ namespace Slainte.Business
                 failureReason = $"에디터 디버그 도구에서 {forcedResult} 결과로 넘겼습니다."
             };
             OrderEvaluationGrade grade = OrderEvaluationGrader.Resolve(evaluation, settings);
-            GameCurrency paymentCurrency = currentRequest.paymentCurrency;
+            GameCurrency paymentCurrency = usingSector == true ? GameCurrency.Money : currentRequest.paymentCurrency;
             int listedPrice = BusinessOrderPriceRules.ApplyPaymentMultiplier(
-                GetListedPrice(paymentCurrency),
+                GetListedPrice(paymentCurrency, evaluation, true),
                 currentRequest.paymentMultiplier);
             BusinessOrderReward reward = BusinessOrderRewardCalculator.Calculate(
                 grade,
@@ -342,6 +344,7 @@ namespace Slainte.Business
                 customerOrderKey = currentRequest.customerOrderKey,
                 customerVisitKey = currentRequest.customerVisitKey,
                 requestedRecipeId = currentRequest.requestedRecipeId,
+                servedRecipeId = ResolveListedRecipe(currentOrder, evaluation)?.id,
                 paymentCurrency = paymentCurrency,
                 listedPrice = listedPrice,
                 accepted = true,
@@ -451,7 +454,7 @@ namespace Slainte.Business
             }
 
             OrderEvaluationGrade grade = OrderEvaluationGrader.Resolve(evaluation, settings);
-            GameCurrency paymentCurrency = currentRequest.paymentCurrency;
+            GameCurrency paymentCurrency = usingSector == true ? GameCurrency.Money : currentRequest.paymentCurrency;
             int listedPrice = BusinessOrderPriceRules.ApplyPaymentMultiplier(
                 GetListedPrice(paymentCurrency, evaluation),
                 currentRequest.paymentMultiplier);
@@ -470,6 +473,7 @@ namespace Slainte.Business
                 customerOrderKey = currentRequest.customerOrderKey,
                 customerVisitKey = currentRequest.customerVisitKey,
                 requestedRecipeId = currentRequest.requestedRecipeId,
+                servedRecipeId = ResolveListedRecipe(currentOrder, evaluation)?.id,
                 paymentCurrency = paymentCurrency,
                 listedPrice = listedPrice,
                 accepted = true,
@@ -603,7 +607,7 @@ namespace Slainte.Business
             if (State != BusinessOrderSessionState.Crafting)
                 return;
 
-            bartending.SetRecipeTechniques(currentOrder?.requestedRecipe?.requiredTechnique ?? CocktailTechnique.None);
+            bartending.SetRecipeTechniques(currentOrder?.RequiredTechniques ?? CocktailTechnique.None);
             StopCraftingPreparationTimeout();
         }
 
@@ -709,9 +713,12 @@ namespace Slainte.Business
 
         private int GetListedPrice(
             GameCurrency currency,
-            CocktailOrderEvaluationResult evaluation = null)
+            CocktailOrderEvaluationResult evaluation,
+            bool forced = false)
         {
-            CocktailRecipe recipe = ResolveListedRecipe(currentOrder, evaluation);
+            if (usingSector == true)
+                return Mathf.Max(0, settings.GetMoneyReward(OrderEvaluationGrader.Resolve(evaluation, settings)));
+            CocktailRecipe recipe = ResolveListedRecipe(currentOrder, forced ? null : evaluation);
             if (recipe != null)
                 return recipe.GetPrice(currency);
 
@@ -741,7 +748,9 @@ namespace Slainte.Business
             CocktailEvaluationResult requested = evaluation.requestedRecipeResult;
             if (requested != null
                 && requested.matchedRecipe != null
-                && (requested.isSuccess || requested.coreValid))
+                && (requested.isSuccess || requested.coreValid
+                    || evaluation.outcome == CocktailOrderEvaluationOutcome.Over
+                    || evaluation.outcome == CocktailOrderEvaluationOutcome.Under))
             {
                 return requested.matchedRecipe;
             }

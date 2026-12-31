@@ -8,7 +8,7 @@ namespace NarrativeFlow.Editor
     {
         Branches, // 마지막 이벤트가 대사(또는 이벤트 없음) — 포트 = 사용자가 정한 조건 라벨 목록
         Choice,   // 마지막 이벤트가 선택지 — 포트 = 선택지 버튼
-        Crafting  // 마지막 이벤트가 제조 — 포트 = 제조 결과 6종(CraftingJobResultPorts.Order)
+        Crafting  // 마지막 이벤트가 제조 — 포트 = 제조 결과 8종(CraftingJobResultPorts.Order)
     }
 
     // 그래프 블록(EpisodeNodeSO) 하나의 해석 규칙을 한 곳에 모은 클래스. 컴파일러·임포터·노드 뷰·검증이

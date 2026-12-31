@@ -261,6 +261,8 @@ namespace NarrativeFlow.Editor
                     n.craftingTicketKey = ev.CraftingTicketKey;
                     n.craftingOrderType = ev.CraftingOrderType;
                     n.craftingOrderTarget = ev.CraftingOrderTarget;
+                    if (!EpisodeCraftingBridge.IsValidRecipeList(n.craftingOrderTarget))
+                        report.Errors.Add($"제조 노드 {n.nodeId}의 정답 목록을 확인하세요. 서로 다른 카탈로그, 없는 ID, 중복 항목은 사용할 수 없습니다.");
                     n.craftingPaymentEnabled = ev.CraftingPaymentEnabled;
                     n.craftingPaymentCurrency = ev.CraftingPaymentCurrency;
                     n.craftingPaymentMultiplier = BusinessOrderPriceRules.NormalizePaymentMultiplier(ev.CraftingPaymentMultiplier);

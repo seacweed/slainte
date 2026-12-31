@@ -23,7 +23,9 @@ namespace Slainte.Bartending
 
         public bool CanGenerateOrder(string requestedRecipeId)
         {
-            return ResolveRecipe(requestedRecipeId) != null;
+            return string.IsNullOrWhiteSpace(requestedRecipeId)
+                ? recipeCatalog != null && recipeCatalog.OrderableCount > 0
+                : RecipeTargets.TryResolve(recipeCatalog, requestedRecipeId, out _);
         }
 
         public bool CanGenerateOrder(
@@ -44,7 +46,11 @@ namespace Slainte.Bartending
             string requestedConditionLabel = null)
         {
             bool tagOrder = IsTagOrder(orderType);
-            CocktailRecipe recipe = tagOrder ? null : ResolveRecipe(requestedRecipeId);
+            var answers = System.Array.Empty<CocktailRecipe>();
+            if (!tagOrder && !string.IsNullOrWhiteSpace(requestedRecipeId)
+                && !RecipeTargets.TryResolve(recipeCatalog, requestedRecipeId, out answers)) return null;
+            CocktailRecipe recipe = tagOrder ? null : answers.Length > 0 ? answers[0]
+                : recipeCatalog != null ? PickRecipe() : null;
             string requestedTag = string.Empty;
             if (!tagOrder && recipe == null)
                 return null;
@@ -68,13 +74,15 @@ namespace Slainte.Bartending
             {
                 id = CreateGeneratedId(recipe, template, conditionLabel),
                 orderType = orderType,
-                line = FormatLine(lineTemplate, recipe, conditionLabel),
-                requestedRecipeId = recipe != null ? recipe.id : string.Empty,
+                acceptedRecipes = answers,
+                requestedRecipeId = answers.Length > 1 ? string.Join("|", System.Array.ConvertAll(answers, r => r.id))
+                    : recipe != null ? recipe.id : string.Empty,
                 requestedConditionLabel = conditionLabel,
                 requestedRecipe = recipe,
                 sourceTemplate = template
             };
 
+            order.line = FormatLine(lineTemplate, recipe, conditionLabel, order);
             if (orderType == CocktailOrderType.TasteOrder)
                 order.requiredTasteTags.Add(requestedTag);
             else if (orderType == CocktailOrderType.MoodOrder)
@@ -87,20 +95,6 @@ namespace Slainte.Bartending
         {
             return orderType == CocktailOrderType.TasteOrder
                 || orderType == CocktailOrderType.MoodOrder;
-        }
-
-        private CocktailRecipe ResolveRecipe(string requestedRecipeId)
-        {
-            if (recipeCatalog == null || recipeCatalog.Count == 0)
-                return null;
-
-            if (!string.IsNullOrWhiteSpace(requestedRecipeId))
-                return recipeCatalog.TryGet(requestedRecipeId, out CocktailRecipe requestedRecipe)
-                    && requestedRecipe.isOrderable
-                    ? requestedRecipe
-                    : null;
-
-            return PickRecipe();
         }
 
         private CocktailRecipe PickRecipe()
@@ -152,12 +146,13 @@ namespace Slainte.Bartending
         private static string FormatLine(
             string lineTemplate,
             CocktailRecipe recipe,
-            string conditionLabel)
+            string conditionLabel,
+            GeneratedCocktailOrder order)
         {
-            string recipeName = GetRecipeName(recipe);
+            string recipeName = order.acceptedRecipes.Length > 1 ? order.RequestedRecipeName : GetRecipeName(recipe);
             return (string.IsNullOrWhiteSpace(lineTemplate) ? "{recipeName} 한 잔 부탁하네." : lineTemplate)
                 .Replace("{recipeName}", recipeName)
-                .Replace("{recipeId}", recipe != null ? recipe.id : string.Empty)
+                .Replace("{recipeId}", order.requestedRecipeId)
                 .Replace("{condition}", conditionLabel ?? string.Empty)
                 .Replace("{tasteTag}", conditionLabel ?? string.Empty)
                 .Replace("{moodTag}", conditionLabel ?? string.Empty);

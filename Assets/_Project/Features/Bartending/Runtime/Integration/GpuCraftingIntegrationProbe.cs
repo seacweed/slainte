@@ -135,7 +135,7 @@ namespace Slainte.Bartending
                 applyProgressRewards = true, recordSale = true, clearCustomerOnComplete = true
             };
             bool sectorCheck = Array.IndexOf(Environment.GetCommandLineArgs(), "-sectorCheck") >= 0;
-            if (sectorCheck) request.requestedRecipeId = "rec_001";
+            if (sectorCheck) request.requestedRecipeId = "rec_001|rec_005";
             int moneyBefore = GameProgress.Instance.CurrentMoney;
             int salesBefore = GameProgress.Instance.DayDrinkSalesCount;
             measuringEntry = !manualInspection;
@@ -152,7 +152,7 @@ namespace Slainte.Bartending
             var session = bootstrap.ActiveSession;
             if (sectorCheck)
             {
-                var checks = CheckSectorOrder(session);
+                var checks = CheckSectorOrder(session, () => result, moneyBefore, salesBefore);
                 while (checks.MoveNext()) yield return checks.Current;
                 yield break;
             }

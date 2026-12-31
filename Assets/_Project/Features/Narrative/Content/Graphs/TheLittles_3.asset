@@ -1256,7 +1256,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
-    CraftingOrderTicket: {fileID: 0}
+    CraftingOrderTicket: {fileID: 11400000, guid: 4463637aefd340689f9df58097aa8727, type: 2}
     CraftingTicketKey: tl3_f54
     CraftingOrderType: 6
     CraftingOrderTarget: rec_1018
@@ -8486,7 +8486,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
-    CraftingOrderTicket: {fileID: 0}
+    CraftingOrderTicket: {fileID: 11400000, guid: fb48187d91af4d2c97467f73ce20f432, type: 2}
     CraftingTicketKey: tl3_sally
     CraftingOrderType: 6
     CraftingOrderTarget: "\uB2EC\uD070\uD568"

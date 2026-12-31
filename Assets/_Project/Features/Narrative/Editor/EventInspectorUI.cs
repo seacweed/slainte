@@ -356,8 +356,7 @@ namespace NarrativeFlow.Editor
                 changed();
             })));
             container.Add(typeRow);
-            container.Add(TextRow("Order Target", ev.CraftingOrderTarget, v => ev.CraftingOrderTarget = v, block, changed));
-            container.Add(Hint("레시피 ID(rec_XXXX) 또는 맛/분위기 태그. 태그면 자동으로 맛/분위기 주문이 됩니다."));
+            DrawRecipeTargets(container, ev, block, changed);
 
             var payRow = NarrativeUIHelper.CreateRow();
             payRow.Add(NarrativeUIHelper.CreateLabel("가격 지급", "field-label"));
@@ -398,6 +397,63 @@ namespace NarrativeFlow.Editor
         }
 
         // ── 공용 ────────────────────────────────────────────────────────────────
+
+        private static void DrawRecipeTargets(VisualElement container, EpisodeEvent ev, EpisodeNodeSO block, Action changed)
+        {
+            var row = TextRow("Order Target", ev.CraftingOrderTarget, v => ev.CraftingOrderTarget = v, block, changed);
+            container.Add(row);
+            var field = row.Q<TextField>();
+            container.Add(Hint("한 카탈로그에서 정답을 모두 선택하거나 맛·분위기 태그 하나를 입력하세요. 다른 목록으로 바꾸려면 기존 값을 지우세요."));
+            var choices = new Foldout { text = "정답 레시피 선택", value = false };
+            container.Add(choices);
+            var items = ItemDefCatalog.LoadFromResources();
+            var sector = SectorRecipeData.Load(items).Recipes;
+            var legacy = CocktailRecipeDataLoader.LoadDefault(items);
+            var options = new List<(Toggle box, CocktailRecipeCatalog catalog, string id)>();
+            var feedback = new HelpBox("", HelpBoxMessageType.Warning);
+            container.Add(feedback);
+
+            void AddGroup(string label, CocktailRecipeCatalog catalog)
+            {
+                var group = new Foldout { text = label, value = catalog == sector };
+                choices.Add(group);
+                foreach (var recipe in catalog.OrderableRecipes.OrderBy(r => r.id))
+                {
+                    var toggle = new Toggle($"{recipe.displayName}  ·  {recipe.id}");
+                    options.Add((toggle, catalog, recipe.id));
+                    group.Add(toggle);
+                    toggle.RegisterValueChangedCallback(evt =>
+                    {
+                        var ids = RecipeTargets.Split(field.value).ToList();
+                        ids.RemoveAll(id => string.Equals(id, recipe.id, StringComparison.OrdinalIgnoreCase));
+                        if (evt.newValue) ids.Add(recipe.id);
+                        field.value = string.Join("|", ids); // TextRow owns Undo, dirty state and graph refresh.
+                    });
+                }
+            }
+            void Refresh()
+            {
+                string target = field.value ?? string.Empty;
+                var ids = RecipeTargets.Split(target);
+                bool valid = false;
+                foreach (var option in options)
+                {
+                    bool selected = ids.Contains(option.id, StringComparer.OrdinalIgnoreCase);
+                    option.box.SetValueWithoutNotify(selected);
+                    option.box.SetEnabled(selected || ids.All(id => option.catalog.TryGet(id, out _)));
+                    valid |= selected;
+                }
+                bool malformed = target.Contains('|') && (!valid || ids.Distinct(StringComparer.OrdinalIgnoreCase).Count() != ids.Length
+                    || !(RecipeTargets.TryResolve(sector, target, out _) || RecipeTargets.TryResolve(legacy, target, out _)));
+                choices.text = valid ? $"정답 레시피 선택 ({ids.Length})" : "정답 레시피 선택";
+                feedback.text = "목록을 확인하세요. 미등록·중복 ID, 서로 다른 카탈로그 또는 태그와 레시피를 함께 사용할 수 없습니다.";
+                feedback.style.display = malformed ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            AddGroup("섹터 0", sector);
+            AddGroup("기존 레시피", legacy);
+            field.RegisterValueChangedCallback(_ => Refresh());
+            Refresh();
+        }
 
         private static void DrawStringList(VisualElement container, string label, List<string> list, EpisodeNodeSO block, Action changed)
         {

@@ -61,6 +61,8 @@ namespace Slainte.Business
         public string missingMidGlassFeedbackText = "midjob_glass_result_dummy";
         public string missingMidIceGlassFeedbackText = "midjob_ice_glass_result_dummy";
         public string missingMidWrongMenuFeedbackText = "midjob_wrongmenu_result_dummy";
+        public string missingOverFeedbackText = "주문한 양보다 많이 따르셨네요.";
+        public string missingUnderFeedbackText = "주문한 양보다 적게 따르셨네요.";
         public string missingBadFeedbackText = "badjob_result_dummy";
 
         public static BusinessOrderFlowSettings LoadDefault()
@@ -158,6 +160,8 @@ namespace Slainte.Business
                 CraftingJobResult.MidGlass => missingMidGlassFeedbackText,
                 CraftingJobResult.MidIceGlass => missingMidIceGlassFeedbackText,
                 CraftingJobResult.MidWrongMenu => missingMidWrongMenuFeedbackText,
+                CraftingJobResult.Over => missingOverFeedbackText,
+                CraftingJobResult.Under => missingUnderFeedbackText,
                 _ => missingBadFeedbackText
             };
         }

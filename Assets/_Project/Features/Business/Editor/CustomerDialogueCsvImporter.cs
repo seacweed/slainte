@@ -158,7 +158,19 @@ namespace Slainte.EditorTools
             Dictionary<string, CharacterData> characters = LoadAssetsByKey<CharacterData>(
                 "Assets",
                 character => character.key);
-            Dictionary<string, CocktailRecipeDef> recipes = BuildRecipeNameMap(report);
+            var recipes = new CustomerRecipeOptions(report.errors);
+            foreach (var visit in visits)
+            {
+                if (visit?.plannedOrderNames == null) continue;
+                foreach (string value in visit.plannedOrderNames)
+                    if (value?.Contains('|') == true && !recipes.TryParse(value, out _, out _))
+                        report.errors.Add($"{visit.visitKey}: 복수 정답의 ID와 목록을 확인하세요. {value}");
+            }
+            if (report.errors.Count > 0)
+            {
+                Finish(report, showDialog);
+                return report;
+            }
             HashSet<string> usedOrderKeys = new(StringComparer.OrdinalIgnoreCase);
             List<OrderTicketData> generatedTickets = new();
 
@@ -209,7 +221,7 @@ namespace Slainte.EditorTools
         private static void UpdateVisit(
             CustomerVisitData visit,
             IReadOnlyDictionary<string, DialogueProfile> profiles,
-            IReadOnlyDictionary<string, CocktailRecipeDef> recipes,
+            CustomerRecipeOptions recipes,
             IReadOnlyDictionary<string, CharacterData> characters,
             IDictionary<string, CustomerOrderData> orders,
             IDictionary<string, OrderTicketData> tickets,
@@ -248,12 +260,7 @@ namespace Slainte.EditorTools
                 for (int i = 0; i < visit.plannedOrderNames.Count; i++)
                 {
                     string plannedName = visit.plannedOrderNames[i];
-                    string recipeName = NormalizeOrderName(
-                        CocktailOrderType.RecipeOrder,
-                        plannedName);
-                    if (!recipes.TryGetValue(recipeName, out CocktailRecipeDef recipe)
-                        || recipe == null
-                        || !recipe.isOrderable)
+                    if (!recipes.TryParse(plannedName, out string recipeIds, out string displayLabel))
                     {
                         report.errors.Add(
                             $"{visit.visitKey}: 주문 레시피를 찾을 수 없습니다: {plannedName}");
@@ -266,8 +273,8 @@ namespace Slainte.EditorTools
                     AddOrder(
                         visit,
                         CocktailOrderType.RecipeOrder,
-                        recipe.id,
-                        recipe.displayName,
+                        recipeIds,
+                        displayLabel,
                         null,
                         entry,
                         intentionallyBlank,
@@ -379,7 +386,7 @@ namespace Slainte.EditorTools
             {
                 CocktailOrderType.TasteOrder => "taste",
                 CocktailOrderType.MoodOrder => "mood",
-                _ => recipeId.ToLowerInvariant()
+                _ => CustomerRecipeOptions.KeySuffix(recipeId)
             };
             string orderKey = visit.visitKey + "_" + suffix;
             bool created = !orders.TryGetValue(orderKey, out CustomerOrderData order)
@@ -502,6 +509,10 @@ namespace Slainte.EditorTools
                 DialogueColumn.Bad,
                 identity,
                 report);
+            order.feedbackLinesOver = BuildFeedbackLines(order, CustomerOrderFeedbackMask.Over,
+                entry, DialogueColumn.Over, identity, report);
+            order.feedbackLinesUnder = BuildFeedbackLines(order, CustomerOrderFeedbackMask.Under,
+                entry, DialogueColumn.Under, identity, report);
             order.feedbackLinesMid ??= new List<DialogueLine>();
             order.feedbackLinesMid.Clear();
         }
@@ -519,6 +530,8 @@ namespace Slainte.EditorTools
             order.feedbackLinesMidGlass = new List<DialogueLine>();
             order.feedbackLinesMidIceGlass = new List<DialogueLine>();
             order.feedbackLinesMidWrongMenu = new List<DialogueLine>();
+            order.feedbackLinesOver = new List<DialogueLine>();
+            order.feedbackLinesUnder = new List<DialogueLine>();
         }
 
         private static List<DialogueLine> BuildFeedbackLines(
@@ -560,7 +573,7 @@ namespace Slainte.EditorTools
                 .Where(line => line.Length > 0)
                 .ToArray();
             string speakerSequence = null;
-            if (string.Equals(
+            if (column != DialogueColumn.Over && column != DialogueColumn.Under && string.Equals(
                     entry.profileKey,
                     ValentinoBerryProfile,
                     StringComparison.OrdinalIgnoreCase))
@@ -757,7 +770,11 @@ namespace Slainte.EditorTools
                             GetCell(row, 5),
                             GetCell(row, 6),
                             GetCell(row, 7),
-                            GetCell(row, 8)
+                            GetCell(row, 8),
+                            GetCell(row, Array.FindIndex(header, name =>
+                                string.Equals(name.Trim(), "Over", StringComparison.OrdinalIgnoreCase))),
+                            GetCell(row, Array.FindIndex(header, name =>
+                                string.Equals(name.Trim(), "Under", StringComparison.OrdinalIgnoreCase)))
                         }
                     };
                     string entryKey = DialogueProfile.EntryKey(orderType, orderName);
@@ -828,38 +845,6 @@ namespace Slainte.EditorTools
                 rows.Add(fields.ToArray());
             }
             return rows;
-        }
-
-        private static Dictionary<string, CocktailRecipeDef> BuildRecipeNameMap(
-            CustomerDialogueImportReport report)
-        {
-            Dictionary<string, CocktailRecipeDef> recipes = new(
-                StringComparer.OrdinalIgnoreCase);
-            CocktailRecipeDef[] definitions = Resources.LoadAll<CocktailRecipeDef>(
-                ProjectResourcePaths.BartendingRecipes);
-            for (int i = 0; i < definitions.Length; i++)
-            {
-                CocktailRecipeDef definition = definitions[i];
-                if (definition == null
-                    || string.IsNullOrWhiteSpace(definition.displayName))
-                {
-                    continue;
-                }
-
-                string key = NormalizeOrderName(
-                    CocktailOrderType.RecipeOrder,
-                    definition.displayName);
-                if (recipes.TryGetValue(key, out CocktailRecipeDef duplicate)
-                    && duplicate != definition)
-                {
-                    report.errors.Add($"중복 레시피 표시 이름입니다: {definition.displayName}");
-                }
-                else
-                {
-                    recipes[key] = definition;
-                }
-            }
-            return recipes;
         }
 
         private static DialogueIdentity ResolveIdentity(
@@ -952,6 +937,8 @@ namespace Slainte.EditorTools
             string value)
         {
             string normalized = NormalizeKey(value);
+            if (orderType == CocktailOrderType.RecipeOrder && normalized.Contains('|'))
+                return string.Join("|", RecipeTargets.Split(normalized).Select(name => NormalizeOrderName(orderType, name)));
             if (orderType == CocktailOrderType.RecipeOrder
                 && RecipeNameAliases.TryGetValue(normalized, out string alias))
             {
@@ -1017,7 +1004,9 @@ namespace Slainte.EditorTools
             MidGlass,
             MidIceGlass,
             MidWrongMenu,
-            Bad
+            Bad,
+            Over,
+            Under
         }
 
         private readonly struct DialogueIdentity

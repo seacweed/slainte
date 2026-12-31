@@ -63,6 +63,17 @@ namespace Slainte.Bartending
         public string requestedRecipeId;
         public string requestedConditionLabel;
         public CocktailRecipe requestedRecipe;
+        public CocktailRecipe[] acceptedRecipes = System.Array.Empty<CocktailRecipe>();
+
+        public CocktailTechnique RequiredTechniques
+        {
+            get
+            {
+                var techniques = requestedRecipe?.requiredTechnique ?? CocktailTechnique.None;
+                foreach (var recipe in acceptedRecipes) techniques |= recipe.requiredTechnique;
+                return techniques;
+            }
+        }
         public CocktailOrderTemplate sourceTemplate;
         public readonly HashSet<string> requiredTasteTags = new(System.StringComparer.OrdinalIgnoreCase);
         public readonly HashSet<string> requiredMoodTags = new(System.StringComparer.OrdinalIgnoreCase);
@@ -71,6 +82,9 @@ namespace Slainte.Bartending
         {
             get
             {
+                if (acceptedRecipes.Length > 1)
+                    return string.Join(" / ", System.Array.ConvertAll(acceptedRecipes,
+                        r => string.IsNullOrWhiteSpace(r.displayName) ? r.id : r.displayName));
                 if (requestedRecipe == null)
                     return !string.IsNullOrWhiteSpace(requestedConditionLabel)
                         ? requestedConditionLabel

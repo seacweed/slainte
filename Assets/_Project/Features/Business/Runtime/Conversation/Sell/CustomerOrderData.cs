@@ -14,7 +14,9 @@ public enum CustomerOrderFeedbackMask
     MidIceGlass = 1 << 3,
     MidWrongMenu = 1 << 4,
     Bad = 1 << 5,
-    All = Good | MidIce | MidGlass | MidIceGlass | MidWrongMenu | Bad
+    Over = 1 << 6,
+    Under = 1 << 7,
+    All = Good | MidIce | MidGlass | MidIceGlass | MidWrongMenu | Bad | Over | Under
 }
 
 [CreateAssetMenu(menuName = "Slainte/손님 주문 데이터", fileName = "CustomerOrderData_")]
@@ -25,6 +27,7 @@ public class CustomerOrderData : ScriptableObject
 
     [Header("주문 칵테일")]
     [InspectorName("판정 레시피 ID")]
+    [Tooltip("한 카탈로그에서 정답을 선택하거나 ID를 | 로 구분하세요. 예) rec_001|rec_005")]
     public string requestedRecipeId;
     [InspectorName("주문 유형")]
     public CocktailOrderType orderType = CocktailOrderType.RecipeOrder;
@@ -58,6 +61,8 @@ public class CustomerOrderData : ScriptableObject
     public List<DialogueLine> feedbackLinesMidGlass = new();
     public List<DialogueLine> feedbackLinesMidIceGlass = new();
     public List<DialogueLine> feedbackLinesMidWrongMenu = new();
+    public List<DialogueLine> feedbackLinesOver = new();
+    public List<DialogueLine> feedbackLinesUnder = new();
 
     public bool TryGetAuthoredFeedback(
         CraftingJobResult result,
@@ -88,6 +93,8 @@ public class CustomerOrderData : ScriptableObject
             CraftingJobResult.MidGlass => CustomerOrderFeedbackMask.MidGlass,
             CraftingJobResult.MidIceGlass => CustomerOrderFeedbackMask.MidIceGlass,
             CraftingJobResult.MidWrongMenu => CustomerOrderFeedbackMask.MidWrongMenu,
+            CraftingJobResult.Over => CustomerOrderFeedbackMask.Over,
+            CraftingJobResult.Under => CustomerOrderFeedbackMask.Under,
             _ => CustomerOrderFeedbackMask.Bad
         };
     }
@@ -101,6 +108,8 @@ public class CustomerOrderData : ScriptableObject
             CraftingJobResult.MidGlass => feedbackLinesMidGlass,
             CraftingJobResult.MidIceGlass => feedbackLinesMidIceGlass,
             CraftingJobResult.MidWrongMenu => feedbackLinesMidWrongMenu,
+            CraftingJobResult.Over => feedbackLinesOver,
+            CraftingJobResult.Under => feedbackLinesUnder,
             _ => feedbackLinesBad
         };
     }

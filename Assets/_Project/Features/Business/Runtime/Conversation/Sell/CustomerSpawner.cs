@@ -160,6 +160,10 @@ public class CustomerSpawner : MonoBehaviour
             return CustomerDialoguePresentation.Played;
         }
 
+        // An amount-specific fallback is provided by the session for these results.
+        if (result == CraftingJobResult.Over || result == CraftingJobResult.Under)
+            return CustomerDialoguePresentation.Missing;
+
         List<DialogueLine> legacyLines = grade switch
         {
             OrderEvaluationGrade.Good => _currentOrderData.feedbackLinesGood,

@@ -3472,7 +3472,7 @@ MonoBehaviour:
       expressionKey: mid
       slotIndex: 2
     requiresCrafting: 1
-    craftingOrderTicket: {fileID: 0}
+    craftingOrderTicket: {fileID: 11400000, guid: fb48187d91af4d2c97467f73ce20f432, type: 2}
     craftingTicketKey: tl3_sally
     craftingOrderType: 6
     craftingOrderTarget: "\uB2EC\uD070\uD568"
@@ -7783,7 +7783,7 @@ MonoBehaviour:
       expressionKey: mid
       slotIndex: 3
     requiresCrafting: 1
-    craftingOrderTicket: {fileID: 0}
+    craftingOrderTicket: {fileID: 11400000, guid: 4463637aefd340689f9df58097aa8727, type: 2}
     craftingTicketKey: tl3_f54
     craftingOrderType: 6
     craftingOrderTarget: rec_1018

@@ -139,9 +139,15 @@ namespace Slainte.Bartending
             if (type == CocktailOrderType.MoodOrder || type == CocktailOrderType.TasteOrder)
                 return inSector && CocktailOrderTagRules.TryGetSingleTag(tags, out string tag)
                     && Recipes.Recipes.Any(r => (type == CocktailOrderType.MoodOrder ? r.moodTags : r.tasteTags).Contains(tag));
-            if (Recipes.TryGet(id, out _)) return true;
-            if (!inSector || string.IsNullOrWhiteSpace(id) || !aliases.TryGetValue(id.Trim(), out string mapped)) return false;
-            target = mapped;
+            var ids = RecipeTargets.Split(id);
+            if (ids.Length == 0) return false;
+            for (int i = 0; i < ids.Length; i++)
+            {
+                if (Recipes.TryGet(ids[i], out _)) continue;
+                if (!inSector || !aliases.TryGetValue(ids[i], out string mapped)) return false;
+                ids[i] = mapped;
+            }
+            target = string.Join("|", ids);
             return true;
         }
     }

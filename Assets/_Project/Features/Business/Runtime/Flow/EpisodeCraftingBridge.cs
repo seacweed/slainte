@@ -77,18 +77,36 @@ namespace Slainte.Business
 
         private static TasteMoodTagPaletteDef cachedTagPalette;
 
+        // A compound target is always a list of recipes. Do not normalize it as a
+        // taste tag (tag normalization strips everything following an underscore).
+        public static bool IsValidRecipeList(string target)
+        {
+            if (string.IsNullOrWhiteSpace(target) || !target.Contains('|')) return true;
+            var parts = RecipeTargets.Split(target);
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var part in parts)
+                if (string.IsNullOrWhiteSpace(part) || !seen.Add(part.Trim())) return false;
+            var items = ItemDefCatalog.LoadFromResources();
+            return RecipeTargets.TryResolve(SectorRecipeData.Load(items).Recipes, target, out _)
+                || RecipeTargets.TryResolve(CocktailRecipeDataLoader.LoadDefault(items), target, out _);
+        }
+
         public static bool TryBuildRequest(
             EpisodeNode node,
             string sessionId,
             out OrderSessionRequest request)
         {
             request = null;
-            if (node == null || string.IsNullOrWhiteSpace(node.craftingOrderTarget))
+            if (node == null || string.IsNullOrWhiteSpace(node.craftingOrderTarget)
+                || node.craftingOrderType is not (CocktailOrderType.EpisodeOrder or CocktailOrderType.RecipeOrder
+                    or CocktailOrderType.MoodOrder or CocktailOrderType.TasteOrder))
                 return false;
 
             string target = node.craftingOrderTarget.Trim();
-            string normalizedTag = CocktailOrderTagRules.Normalize(target);
-            CocktailOrderType orderType = ResolveOrderType(normalizedTag);
+            bool multiple = target.Contains('|');
+            if (multiple && !IsValidRecipeList(target)) return false;
+            string normalizedTag = multiple ? string.Empty : CocktailOrderTagRules.Normalize(target);
+            CocktailOrderType orderType = multiple ? CocktailOrderType.EpisodeOrder : ResolveOrderType(normalizedTag);
             bool tagOrder = orderType == CocktailOrderType.TasteOrder
                 || orderType == CocktailOrderType.MoodOrder;
 
@@ -163,6 +181,8 @@ namespace Slainte.Business
                 CocktailOrderEvaluationOutcome.MidGlass => CraftingJobResult.MidGlass,
                 CocktailOrderEvaluationOutcome.MidIceGlass => CraftingJobResult.MidIceGlass,
                 CocktailOrderEvaluationOutcome.MidWrongMenu => CraftingJobResult.MidWrongMenu,
+                CocktailOrderEvaluationOutcome.Over => CraftingJobResult.Over,
+                CocktailOrderEvaluationOutcome.Under => CraftingJobResult.Under,
                 _ => CraftingJobResult.Bad
             };
         }

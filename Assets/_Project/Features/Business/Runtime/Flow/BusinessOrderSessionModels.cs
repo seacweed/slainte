@@ -255,6 +255,7 @@ namespace Slainte.Business
         public string customerOrderKey;
         public string customerVisitKey;
         public string requestedRecipeId;
+        public string servedRecipeId;
         public GameCurrency paymentCurrency = GameCurrency.Money;
         public int listedPrice;
         public OrderEvaluationGrade grade;
@@ -288,6 +289,7 @@ namespace Slainte.Business
                 CocktailOrderEvaluationOutcome.MidGlass => OrderEvaluationGrade.Mid,
                 CocktailOrderEvaluationOutcome.MidIceGlass => OrderEvaluationGrade.Mid,
                 CocktailOrderEvaluationOutcome.MidWrongMenu => OrderEvaluationGrade.Mid,
+                CocktailOrderEvaluationOutcome.Over or CocktailOrderEvaluationOutcome.Under => OrderEvaluationGrade.Mid,
                 _ => OrderEvaluationGrade.Bad
             };
         }
@@ -301,6 +303,7 @@ namespace Slainte.Business
         public string customerOrderKey;
         public string customerVisitKey;
         public string requestedRecipeId;
+        public string servedRecipeId;
         public GameCurrency paymentCurrency = GameCurrency.Money;
         public int listedPrice;
         public bool accepted;
@@ -328,6 +331,7 @@ namespace Slainte.Business
                 customerOrderKey = customerOrderKey,
                 customerVisitKey = customerVisitKey,
                 requestedRecipeId = requestedRecipeId,
+                servedRecipeId = servedRecipeId,
                 paymentCurrency = paymentCurrency,
                 listedPrice = listedPrice,
                 grade = grade,

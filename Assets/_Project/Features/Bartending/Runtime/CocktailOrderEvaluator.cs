@@ -9,7 +9,9 @@ namespace Slainte.Bartending
         MidIce,
         MidGlass,
         MidIceGlass,
-        Good
+        Good,
+        Over,
+        Under
     }
 
     public sealed class CocktailOrderEvaluationResult
@@ -73,10 +75,7 @@ namespace Slainte.Bartending
         }
     }
 
-    // CocktailEvaluator의 단순 성공/실패 판정을 "이번 주문" 맥락에서 Good/MidGlass/MidIce/
-    // MidIceGlass/MidWrongMenu/Bad 여섯 등급으로 재분류한다(HANDOFF.md 문서에 정리된 등급 정의와
-    // 동일). 등급별 파생 레시피 에셋은 없으며, 이 클래스가 요청 레시피 대비 판정 결과만으로
-    // 등급을 계산한다(ClassifyRequestedOutcome).
+    // Resolve each accepted answer before comparing a different detected menu.
     public sealed class CocktailOrderEvaluator
     {
         private readonly CocktailEvaluator cocktailEvaluator;
@@ -194,31 +193,72 @@ namespace Slainte.Bartending
             CocktailComposition composition,
             CocktailEvaluationResult detectedRecipeResult)
         {
-            CocktailEvaluationResult requestedRecipeResult = cocktailEvaluator != null
-                ? cocktailEvaluator.EvaluateRecipe(order.requestedRecipeId, composition)
-                : null;
-
-            // 요청 레시피 기준으로는 Bad(요청 레시피 자체가 안 맞음)여도, 조성이 요청과 다른
-            // "다른 기본 레시피"를 정확히 만족한다면 완전 실패가 아니라 MidWrongMenu로 승격한다.
-            CocktailOrderEvaluationOutcome outcome = ClassifyRequestedOutcome(requestedRecipeResult);
-            if (outcome == CocktailOrderEvaluationOutcome.Bad
-                && IsDifferentDetectedMenu(order, detectedRecipeResult))
+            CocktailEvaluationResult best = null;
+            var outcome = CocktailOrderEvaluationOutcome.Bad;
+            int rank = -1;
+            float distance = float.MaxValue;
+            var candidates = order.acceptedRecipes;
+            int count = candidates.Length;
+            for (int i = 0; i < System.Math.Max(1, count); i++)
             {
-                outcome = CocktailOrderEvaluationOutcome.MidWrongMenu;
+                string id = count == 0 ? order.requestedRecipeId : candidates[i].id;
+                var result = cocktailEvaluator?.EvaluateRecipe(id, composition);
+                var candidate = ClassifyRequestedOutcome(result);
+                int priority = candidate switch
+                {
+                    CocktailOrderEvaluationOutcome.Good => 4,
+                    CocktailOrderEvaluationOutcome.MidIceGlass => 2,
+                    CocktailOrderEvaluationOutcome.Bad => 0,
+                    _ => 3
+                };
+                float delta = float.MaxValue;
+                if (candidate == CocktailOrderEvaluationOutcome.Bad && HasOnlyVolumeError(result))
+                {
+                    float error = result.ingredients[0].deltaMl;
+                    candidate = error > 0 ? CocktailOrderEvaluationOutcome.Over : CocktailOrderEvaluationOutcome.Under;
+                    priority = 1;
+                    delta = System.Math.Abs(error);
+                }
+                if (priority < rank || (priority == rank && delta >= distance)) continue;
+                best = result;
+                outcome = candidate;
+                rank = priority;
+                distance = delta;
+                if (outcome == CocktailOrderEvaluationOutcome.Good) break;
             }
+
+            // A double is still a real menu for other orders. Exclude only this answer's
+            // explicit twin from the wrong-menu fallback and only during this evaluation.
+            var detected = detectedRecipeResult?.matchedRecipe;
+            if (rank <= 1 && detectedRecipeResult?.isSuccess == true && detected != null
+                && !string.Equals(detected.id, best?.matchedRecipe?.pairedRecipeId, System.StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(detected.id, best?.matchedRecipe?.id, System.StringComparison.OrdinalIgnoreCase))
+                outcome = CocktailOrderEvaluationOutcome.MidWrongMenu;
 
             bool success = IsRequestedOrderSuccess(outcome);
             return new CocktailOrderEvaluationResult
             {
                 order = order,
                 detectedRecipeResult = detectedRecipeResult,
-                requestedRecipeResult = requestedRecipeResult,
+                requestedRecipeResult = best,
                 outcome = outcome,
                 isSuccess = success,
-                failureReason = success
-                    ? string.Empty
-                    : BuildRecipeOrderFailure(order, detectedRecipeResult, requestedRecipeResult)
+                failureReason = success ? string.Empty : outcome switch
+                {
+                    CocktailOrderEvaluationOutcome.Over => "주문량보다 많이 따랐습니다.",
+                    CocktailOrderEvaluationOutcome.Under => "주문량보다 적게 따랐습니다.",
+                    _ => BuildRecipeOrderFailure(order, detectedRecipeResult, best)
+                }
             };
+        }
+
+        private static bool HasOnlyVolumeError(CocktailEvaluationResult result)
+        {
+            if (result?.matchedRecipe == null || result.ingredients.Count != 1
+                || !result.glassValid || !result.iceValid || !result.shakeIceValid || !result.techniqueValid
+                || !result.extrasValid || result.extraIngredients.Count != 0) return false;
+            var part = result.ingredients[0];
+            return part.isResolved && !part.isWithinTolerance && part.actualMl > 0 && float.IsFinite(part.actualMl);
         }
 
         // coreValid(배합·기법·추가재료 조건)가 이미 깨졌다면 잔/얼음을 볼 것도 없이 Bad다.
@@ -273,25 +313,6 @@ namespace Slainte.Bartending
             }
 
             return true;
-        }
-
-        private static bool IsDifferentDetectedMenu(
-            GeneratedCocktailOrder order,
-            CocktailEvaluationResult detectedRecipeResult)
-        {
-            if (order == null
-                || detectedRecipeResult == null
-                || !detectedRecipeResult.isSuccess
-                || detectedRecipeResult.matchedRecipe == null)
-            {
-                return false;
-            }
-
-            CocktailRecipe detected = detectedRecipeResult.matchedRecipe;
-            return !string.Equals(
-                    detected.id,
-                    order.requestedRecipeId,
-                    System.StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool IsRequestedOrderSuccess(CocktailOrderEvaluationOutcome outcome)

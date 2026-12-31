@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Slainte.EditorTools;
+using Slainte.Business;
 using UnityEditor;
 using UnityEngine;
 
@@ -38,18 +39,47 @@ namespace NarrativeFlow.Editor
             bool passed = true;
             foreach (string path in Directory.GetFiles(NarrativeAssetPaths.EpisodeSourceRoot, "*.csv"))
             {
-                bool ok = ValidateFile(path, out string line);
+                bool ok = ValidateCsv(Path.GetFileName(path), File.ReadAllText(path, Encoding.UTF8), out string line);
                 passed &= ok;
                 sb.AppendLine(line);
             }
+            passed &= ValidateRecipeList(out string recipeReport);
+            sb.AppendLine(recipeReport);
             report = sb.ToString();
             return passed;
         }
 
-        private static bool ValidateFile(string path, out string line)
+        private static bool ValidateRecipeList(out string line)
         {
-            string name = Path.GetFileName(path);
-            EpisodeCsvCodec.ReadResult read = EpisodeCsvCodec.Read(File.ReadAllText(path, Encoding.UTF8));
+            const string target = "rec_001|rec_005";
+            const string csv = "#META\nepisodeId,episodeTitle,firstNodeId,chapterId\nanswers,Test,1,Sector0\n"
+                + "#NODES\nnodeId,speakerKey,overrideSpeakerName,text,nextNodeId,requiresCrafting,craftingTicketKey,craftingOrderTarget\n"
+                + "1,,,,,true,," + target + "\n2,,,over,,,,\n3,,,under,,,,\n"
+                + "#NODE_CRAFTING_BRANCHES\nnodeId,result,nextNodeId,flag,varChanges\n"
+                + "1,Over,2,tooMuch,\n1,Under,3,tooLittle,\n";
+            var node = new EpisodeNode { requiresCrafting = true, craftingOrderTarget = target };
+            node.SetNextNodeId(CraftingJobResult.MidWrongMenu, "mid");
+            if (!EpisodeCraftingBridge.TryBuildRequest(node, "answers", out var request)
+                || request.requestedRecipeId != target || request.requestedTags.Count != 0
+                || node.GetNextNodeId(CraftingJobResult.Over) != "mid")
+            {
+                line = "FAIL 복수 정답 주문 또는 기존 분기 대체 오류";
+                return false;
+            }
+            foreach (string invalid in new[] { "rec_001|rec_1001", "rec_001|", "rec_001|rec_001", "rec_001|씁쓸함" })
+            {
+                var rejected = EpisodeCsvCodec.Read(csv.Replace(target, invalid));
+                if (!rejected.Succeeded) continue;
+                UnityEngine.Object.DestroyImmediate(rejected.Data);
+                line = "FAIL 잘못된 정답 허용 " + invalid;
+                return false;
+            }
+            return ValidateCsv("answers", csv, out line);
+        }
+
+        private static bool ValidateCsv(string name, string csv, out string line)
+        {
+            EpisodeCsvCodec.ReadResult read = EpisodeCsvCodec.Read(csv);
             if (!read.Succeeded)
             {
                 line = $"FAIL {name}: {read.Error}";

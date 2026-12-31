@@ -73,6 +73,11 @@ public static class EpisodeCsvCodec
         data.triggerCondition = ReadTrigger(sections, result);
         data.settlementRewards = ReadSettlementRewards(sections);
         data.nodes = ReadNodes(sections, result);
+        if (!string.IsNullOrEmpty(result.Error))
+        {
+            UnityEngine.Object.DestroyImmediate(data);
+            return result;
+        }
         result.Data = data;
         return result;
     }
@@ -265,6 +270,12 @@ public static class EpisodeCsvCodec
             string orderTarget = section.Get(row, "craftingOrderTarget", -1);
             if (string.IsNullOrWhiteSpace(orderTarget))
                 orderTarget = section.Get(row, "craftingRecipeId", -1);
+
+            if (crafting && !EpisodeCraftingBridge.IsValidRecipeList(orderTarget))
+            {
+                result.Error = $"#NODES {nodeId} 제조 정답 오류. 한 카탈로그의 유효한 레시피 ID만 | 로 구분하세요. {orderTarget}";
+                return nodes;
+            }
 
             if (!string.IsNullOrWhiteSpace(ticketKey) && ticketDatabase == null)
                 ticketDatabase = AssetDatabase.LoadAssetAtPath<OrderTicketDatabase>(

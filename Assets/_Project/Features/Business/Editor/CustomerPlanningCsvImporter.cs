@@ -50,12 +50,6 @@ namespace Slainte.EditorTools
             + ".asset";
         private const string OrderDatabasePath = BusinessAssetPaths.CustomerOrderDatabase;
 
-        private static readonly Dictionary<string, string> RecipeNameAliases =
-            new(StringComparer.OrdinalIgnoreCase)
-            {
-                { "갓 레이디", "갓레이디" }
-            };
-
         private static readonly Dictionary<string, string> CharacterKeyAliases =
             new(StringComparer.OrdinalIgnoreCase)
             {
@@ -140,7 +134,11 @@ namespace Slainte.EditorTools
                     : asset.visitKey);
             Dictionary<string, CustomerOrderData> orders = LoadAssetsByKey<CustomerOrderData>(
                 asset => asset.key);
-            Dictionary<string, CocktailRecipeDef> recipes = BuildRecipeNameMap(report);
+            var recipes = new CustomerRecipeOptions(report.errors);
+            foreach (var row in rows)
+                foreach (string value in row.orderNames)
+                    if (value.Contains('|') && !recipes.TryParse(value, out _, out _))
+                        report.errors.Add($"{row.sourceId}: 복수 정답의 ID와 목록을 확인하세요. {value}");
             if (report.errors.Count > 0)
             {
                 Finish(report, showDialog);
@@ -308,10 +306,7 @@ namespace Slainte.EditorTools
                 return errors;
             }
 
-            ItemDefCatalog items = ItemDefCatalog.LoadFromResources(
-                ProjectResourcePaths.BartendingItems,
-                null);
-            CocktailRecipeCatalog recipes = CocktailRecipeDataLoader.LoadDefault(items);
+            var recipes = new CustomerRecipeOptions(errors);
             bool hasNightPatrol = false;
             Dictionary<string, CustomerOrderData> ordersByKey =
                 new(StringComparer.OrdinalIgnoreCase);
@@ -404,9 +399,7 @@ namespace Slainte.EditorTools
                                 $"{visit.visitKey}: 조건 주문에는 정확히 하나의 태그가 필요합니다.");
                         }
                     }
-                    else if (!recipes.TryGet(order.requestedRecipeId, out CocktailRecipe recipe)
-                        || recipe == null
-                        || !recipe.isOrderable)
+                    else if (!recipes.IsValid(order.requestedRecipeId))
                     {
                         errors.Add($"{visit.visitKey}: 주문 레시피 연결이 유효하지 않습니다.");
                     }
@@ -757,7 +750,7 @@ namespace Slainte.EditorTools
             SourceCustomerRow row,
             CustomerVisitData visit,
             Dictionary<string, CustomerOrderData> orders,
-            Dictionary<string, CocktailRecipeDef> recipes,
+            CustomerRecipeOptions recipes,
             CustomerCsvImportReport report)
         {
             Dictionary<string, CustomerVisitOrderOption> existingOptions = new(
@@ -776,21 +769,14 @@ namespace Slainte.EditorTools
             for (int i = 0; i < row.orderNames.Count; i++)
             {
                 string sourceOrderName = row.orderNames[i];
-                string lookupName = RecipeNameAliases.TryGetValue(
-                    sourceOrderName,
-                    out string alias)
-                        ? alias
-                        : sourceOrderName;
-                if (!recipes.TryGetValue(lookupName, out CocktailRecipeDef recipe)
-                    || recipe == null
-                    || !recipe.isOrderable)
+                if (!recipes.TryParse(sourceOrderName, out string ids, out _))
                 {
-                    report.warnings.Add(
-                        $"{row.sourceId}: 레시피가 없어 주문명을 원문으로만 보존합니다: {sourceOrderName}");
+                    var issues = sourceOrderName.Contains('|') ? report.errors : report.warnings;
+                    issues.Add($"{row.sourceId}: 같은 목록에서 모든 주문 레시피를 찾을 수 없습니다. {sourceOrderName}");
                     continue;
                 }
 
-                string orderKey = row.visitKey + "_" + recipe.id.ToLowerInvariant();
+                string orderKey = row.visitKey + "_" + CustomerRecipeOptions.KeySuffix(ids);
                 bool isNew = !orders.TryGetValue(orderKey, out CustomerOrderData order)
                     || order == null;
                 if (isNew)
@@ -809,7 +795,7 @@ namespace Slainte.EditorTools
                 }
 
                 order.key = orderKey;
-                order.requestedRecipeId = recipe.id;
+                order.requestedRecipeId = ids;
                 order.orderType = CocktailOrderType.RecipeOrder;
                 order.characterKey = row.characterKey;
                 order.paymentCurrency = RequiresStrangeCoinPayment(row.attribute)
@@ -850,36 +836,6 @@ namespace Slainte.EditorTools
             return string.Equals(attribute, "아무개들", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(attribute, "F72", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(attribute, "셀리", StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static Dictionary<string, CocktailRecipeDef> BuildRecipeNameMap(
-            CustomerCsvImportReport report)
-        {
-            Dictionary<string, CocktailRecipeDef> recipes =
-                new(StringComparer.OrdinalIgnoreCase);
-            CocktailRecipeDef[] definitions = Resources.LoadAll<CocktailRecipeDef>(
-                ProjectResourcePaths.BartendingRecipes);
-            for (int i = 0; i < definitions.Length; i++)
-            {
-                CocktailRecipeDef definition = definitions[i];
-                if (definition == null
-                    || string.IsNullOrWhiteSpace(definition.displayName))
-                {
-                    continue;
-                }
-
-                string name = definition.displayName.Trim();
-                if (recipes.TryGetValue(name, out CocktailRecipeDef existing)
-                    && existing != definition)
-                {
-                    report.errors.Add($"중복 레시피 표시명: {name}");
-                    continue;
-                }
-
-                recipes[name] = definition;
-            }
-
-            return recipes;
         }
 
         private static Dictionary<string, T> LoadAssetsByKey<T>(Func<T, string> getKey)
