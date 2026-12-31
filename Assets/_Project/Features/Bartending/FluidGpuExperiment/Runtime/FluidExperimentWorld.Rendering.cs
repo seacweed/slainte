@@ -23,7 +23,14 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private readonly Dictionary<SpriteRenderer, AuthoredSorting> authoredSorting = new Dictionary<SpriteRenderer, AuthoredSorting>();
         private readonly Dictionary<Component, VisualGroup> visualGroups = new Dictionary<Component, VisualGroup>();
         private readonly List<VisualGroup> activeVisualGroups = new List<VisualGroup>();
-        private readonly List<SpriteRenderer> activeVisualRenderers = new List<SpriteRenderer>();
+        private readonly List<(SpriteRenderer renderer, Component entity)> activeVisualRenderers = new();
+        // Only reuse list storage. Each sort must see changes to parenting, pickups and storage immediately.
+        private readonly List<SpriteRenderer> rendererScratch = new();
+        private readonly List<FluidExperimentShakerPart> worldShakerParts = new();
+        private readonly List<FluidExperimentGarnishSource> worldGarnishSources = new();
+        // Group creation and parent lookup can run inside the child loops above.
+        private readonly List<SpriteRenderer> groupRendererScratch = new();
+        private readonly List<FluidExperimentShakerPart> rendererParents = new();
         private readonly Dictionary<FluidExperimentBody, FluidExperimentBody> visualContainers = new Dictionary<FluidExperimentBody, FluidExperimentBody>();
         private long visualBirth, visualForeground = 1000000000;
         private bool appliedVisualSorting;
@@ -42,15 +49,22 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 savedAuthoredSorting.Add(new SavedAuthoredSorting { renderer = renderer, order = original.order, layer = original.layer });
             }
         }
-        private void RememberVisualItem(FluidExperimentBody body)
+        private List<SpriteRenderer> RememberVisualItem(FluidExperimentBody body)
         {
-            foreach (var renderer in body.GetComponentsInChildren<SpriteRenderer>(true)) RememberVisualRenderer(renderer);
+            body.GetComponentsInChildren(true, rendererScratch);
+            foreach (var renderer in rendererScratch) RememberVisualRenderer(renderer);
+            return rendererScratch;
         }
-        private VisualGroup EnsureVisualGroup(Component owner)
+        private VisualGroup EnsureVisualGroup(Component owner, List<SpriteRenderer> renderers = null)
         {
             if (visualGroups.TryGetValue(owner, out var group)) return group;
+            if (renderers == null)
+            {
+                owner.GetComponentsInChildren(true, groupRendererScratch);
+                renderers = groupRendererScratch;
+            }
             int initialOrder = -100, layer = 0;
-            foreach (var renderer in owner.GetComponentsInChildren<SpriteRenderer>(true))
+            foreach (var renderer in renderers)
             {
                 RememberVisualRenderer(renderer);
                 var authored = authoredSorting[renderer];
@@ -61,10 +75,10 @@ namespace Slainte.Bartending.FluidGpuExperiment
             visualGroups.Add(owner, group);
             return group;
         }
-        private void AddVisualOwner(Component owner, bool held)
+        private void AddVisualOwner(Component owner, bool held, List<SpriteRenderer> renderers = null)
         {
             if (owner == null) return;
-            var group = EnsureVisualGroup(owner);
+            var group = EnsureVisualGroup(owner, renderers);
             if (activeVisualGroups.Contains(group)) return;
             if (held && !group.wasHeld) group.sequence = ++visualForeground;
             group.wasHeld = held;
@@ -72,7 +86,8 @@ namespace Slainte.Bartending.FluidGpuExperiment
         }
         private Component RendererEntity(SpriteRenderer renderer)
         {
-            foreach (var part in renderer.GetComponentsInParent<FluidExperimentShakerPart>(true))
+            renderer.GetComponentsInParent(true, rendererParents);
+            foreach (var part in rendererParents)
                 if (!part.IsAttached) return part;
             var body = renderer.GetComponentInParent<FluidExperimentBody>();
             if (body != null) return body;
@@ -134,6 +149,16 @@ namespace Slainte.Bartending.FluidGpuExperiment
             maskedSpoons.Clear();
         }
 
+        private void CollectActiveRenderers(Component owner)
+        {
+            owner.GetComponentsInChildren(false, rendererScratch);
+            foreach (var renderer in rendererScratch)
+            {
+                RememberVisualRenderer(renderer);
+                activeVisualRenderers.Add((renderer, RendererEntity(renderer)));
+            }
+        }
+
         public void UpdateVisualSorting()
         {
             if (!ObjectSortingActive)
@@ -148,7 +173,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             foreach (var body in items)
             {
                 if (body == null || !body.isActiveAndEnabled) continue;
-                RememberVisualItem(body);
+                var renderers = RememberVisualItem(body);
                 if (body.IsLooseSolid && !body.IsHeld && body.ContainingVessel != null)
                     visualContainers[body] = body.ContainingVessel;
                 else if (body.kind == LabItemKind.Spoon)
@@ -157,43 +182,42 @@ namespace Slainte.Bartending.FluidGpuExperiment
                     if (container != null) visualContainers[body] = container;
                 }
                 Component owner = DisplayOwner(body);
-                AddVisualOwner(owner, owner is FluidExperimentBody ownerBody && ownerBody.IsHeld);
-                foreach (var renderer in body.GetComponentsInChildren<SpriteRenderer>(true))
+                AddVisualOwner(owner, owner is FluidExperimentBody ownerBody && ownerBody.IsHeld, owner == body ? renderers : null);
+                foreach (var renderer in renderers)
                 {
                     if (!renderer.gameObject.activeInHierarchy) continue;
                     var entity = RendererEntity(renderer);
                     if (entity is FluidExperimentShakerPart part) AddVisualOwner(part, part.IsHeld);
-                    activeVisualRenderers.Add(renderer);
+                    activeVisualRenderers.Add((renderer, entity));
                 }
             }
             // Detached parts live beside their owner, and a strainer can carry its attached cap.
-            foreach (var part in GetComponentsInChildren<FluidExperimentShakerPart>())
+            GetComponentsInChildren(false, worldShakerParts);
+            foreach (var part in worldShakerParts)
             {
                 if (part.IsAttached) continue;
                 AddVisualOwner(part, part.IsHeld);
-                foreach (var renderer in part.GetComponentsInChildren<SpriteRenderer>())
-                { RememberVisualRenderer(renderer); activeVisualRenderers.Add(renderer); }
+                CollectActiveRenderers(part);
             }
-            foreach (var source in GetComponentsInChildren<FluidExperimentGarnishSource>())
+            GetComponentsInChildren(false, worldGarnishSources);
+            foreach (var source in worldGarnishSources)
             {
                 AddVisualOwner(source, false);
-                foreach (var renderer in source.GetComponentsInChildren<SpriteRenderer>())
-                { RememberVisualRenderer(renderer); activeVisualRenderers.Add(renderer); }
+                CollectActiveRenderers(source);
             }
             foreach (var shard in glassShards)
             {
                 if (shard == null || !shard.isActiveAndEnabled) continue;
                 AddVisualOwner(shard, false);
-                foreach (var renderer in shard.GetComponentsInChildren<SpriteRenderer>())
-                { RememberVisualRenderer(renderer); activeVisualRenderers.Add(renderer); }
+                CollectActiveRenderers(shard);
             }
             activeVisualGroups.Sort((a, b) => a.sequence.CompareTo(b.sequence));
             int ordinary = 0, foreground = 0;
             foreach (var group in activeVisualGroups)
                 group.order = group.wasHeld ? 28000 + Mathf.Min(200, foreground++) * 16 : 100 + Mathf.Min(1600, ordinary++) * 16;
-            foreach (var renderer in activeVisualRenderers)
+            foreach (var (renderer, entity) in activeVisualRenderers)
             {
-                var entity = RendererEntity(renderer); var owner = DisplayOwner(entity);
+                var owner = DisplayOwner(entity);
                 if (owner == null || !visualGroups.TryGetValue(owner, out var group)) continue;
                 renderer.sortingLayerID = group.layer;
                 renderer.sortingOrder = group.order + RendererVisualOffset(renderer, entity, owner);
@@ -203,7 +227,8 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private int RendererVisualOffset(SpriteRenderer renderer, Component entity, Component owner)
         {
             if (entity != owner) return ContentsVisualOffset;
-            string sprite = renderer.sprite != null ? renderer.sprite.name : string.Empty;
+            var artwork = renderer.sprite;
+            string sprite = artwork != null ? artwork.name : string.Empty;
             if (sprite.Contains("_back")) return sprite.Contains("line") ? 1 : 0;
             if (sprite.Contains("_front")) return sprite.Contains("line") || sprite.Contains("white") ? 9 : 8;
             if (sprite.Contains("strainer")) return 10;
@@ -225,7 +250,8 @@ namespace Slainte.Bartending.FluidGpuExperiment
         {
             long best = long.MinValue;
             if (candidate == null) return best;
-            foreach (var renderer in candidate.GetComponentsInChildren<SpriteRenderer>())
+            candidate.GetComponentsInChildren(false, rendererScratch);
+            foreach (var renderer in rendererScratch)
             {
                 if (!renderer.enabled || (!(candidate is FluidExperimentShakerPart) && RendererEntity(renderer) != candidate)) continue;
                 long key = (long)SortingLayer.GetLayerValueFromID(renderer.sortingLayerID) * 65536L + renderer.sortingOrder + 32768L;

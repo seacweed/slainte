@@ -1545,12 +1545,6 @@ void CalculateConservativeMixWeights(uint3 dispatchId : SV_DispatchThreadID)
     uint i = dispatchId.x;
     if (i >= (uint)_ParticleCapacity) return;
     LiquidParticle p = _Particles[i];
-    // Outside a vessel, preserve the original stream mixing scale.
-    if (p.vesselId == 0u)
-    {
-        _ConservativeMixWeights[i] = FREE_STREAM_NORMALIZATION;
-        return;
-    }
     float sum = 0.0;
     if (p.active != 0u && p.volumeMl > 0.0)
     {
@@ -1562,14 +1556,40 @@ void CalculateConservativeMixWeights(uint3 dispatchId : SV_DispatchThreadID)
             int j = _GridHeads[GetCellIndex(cell)], guard = 0;
             while (j >= 0 && guard++ < _ParticleCapacity)
             {
-                if (j != (int)i) sum += ContactMass(i, (uint)j, p, _Particles[j]) / p.volumeMl;
+                if (j != (int)i)
+                {
+                    LiquidParticle q = _Particles[j];
+                    sum += (p.vesselId == 0u ? ConservativeExchange(i, (uint)j, p, q)
+                        : ContactMass(i, (uint)j, p, q)) / p.volumeMl;
+                }
                 j = _GridNext[j];
             }
         }
     }
     // Normalize by actual contact, not a fixed neighbour count. A shared divisor
     // bounds both endpoints by the per-step rate without transferring technique flags.
-    _ConservativeMixWeights[i] = max(1.0, sum);
+    // A free stream keeps its original scale, including the dense-stream cap.
+    _ConservativeMixWeights[i] = p.vesselId == 0u
+        ? max(FREE_STREAM_NORMALIZATION, sum / max(1e-5, _MaximumMixPerSubstep))
+        : max(1.0, sum);
+}
+
+// Share a neighbour walk between up to four ingredients. The GPU buffers are
+// tightly packed floats with a configurable row stride (including odd widths).
+// Duplicate the last valid read in a short block and never write its spare lanes.
+float4 ReadMixture(uint first, uint lanes)
+{
+    uint last = first + lanes - 1u;
+    return float4(_CompositionRead[first], _CompositionRead[min(first + 1u, last)],
+        _CompositionRead[min(first + 2u, last)], _CompositionRead[last]);
+}
+
+void WriteMixture(uint first, uint lanes, float4 values)
+{
+    _CompositionWrite[first] = values.x;
+    if (lanes > 1u) _CompositionWrite[first + 1u] = values.y;
+    if (lanes > 2u) _CompositionWrite[first + 2u] = values.z;
+    if (lanes > 3u) _CompositionWrite[first + 3u] = values.w;
 }
 
 [numthreads(THREAD_GROUP_SIZE, 1, 1)]
@@ -1580,9 +1600,11 @@ void MixCompositionConservative(uint3 dispatchId : SV_DispatchThreadID)
     LiquidParticle p = _Particles[i];
     uint offset = i * (uint)_MaximumIngredients;
     // Reset and spawn initialise both buffers. Unregistered channels stay zero.
-    for (int ingredient = 0; ingredient < _IngredientCount; ingredient++)
+    for (uint ingredient = 0; ingredient < (uint)_IngredientCount; ingredient += 4u)
     {
-        float ratio = _CompositionRead[offset + ingredient], delta = 0.0;
+        uint lanes = min(4u, (uint)_IngredientCount - ingredient);
+        float4 ratio = ReadMixture(offset + ingredient, lanes);
+        float4 delta = 0.0;
         if (p.active != 0u && p.volumeMl > 0.0)
         {
             int2 origin = GetCell(p.position);
@@ -1596,16 +1618,19 @@ void MixCompositionConservative(uint3 dispatchId : SV_DispatchThreadID)
                     if (j != (int)i)
                     {
                         float exchange = ConservativeExchange(i, (uint)j, p, _Particles[j]);
-                        exchange /= max(_ConservativeMixWeights[i], _ConservativeMixWeights[j]);
-                        delta += exchange / p.volumeMl
-                            * (_CompositionRead[j * _MaximumIngredients + ingredient] - ratio);
+                        if (exchange > 0.0)
+                        {
+                            exchange /= max(_ConservativeMixWeights[i], _ConservativeMixWeights[j]);
+                            uint neighbor = (uint)j * (uint)_MaximumIngredients + ingredient;
+                            delta += exchange / p.volumeMl * (ReadMixture(neighbor, lanes) - ratio);
+                        }
                     }
                     j = _GridNext[j];
                 }
             }
         }
         // No independent clamp/renormalization: either would change the global ingredient amount.
-        _CompositionWrite[offset + ingredient] = ratio + delta;
+        WriteMixture(offset + ingredient, lanes, ratio + delta);
     }
 }
 
@@ -1688,9 +1713,11 @@ void ApplySpoonMixture(uint3 id : SV_DispatchThreadID)
     float2 weights = _SpoonWeights[i];
     _SpoonHistory[i] = uint2(asuint(weights.x), p.vesselId);
     uint offset = i * (uint)_MaximumIngredients;
-    for (int ingredient = 0; ingredient < _IngredientCount; ++ingredient)
+    for (uint ingredient = 0; ingredient < (uint)_IngredientCount; ingredient += 4u)
     {
-        float ratio = _CompositionRead[offset + ingredient], delta = 0;
+        uint lanes = min(4u, (uint)_IngredientCount - ingredient);
+        float4 ratio = ReadMixture(offset + ingredient, lanes);
+        float4 delta = 0.0;
         if (weights.y > 0)
         {
             int2 origin = GetCell(p.position);
@@ -1706,13 +1733,17 @@ void ApplySpoonMixture(uint3 id : SV_DispatchThreadID)
                         LiquidParticle q = _Particles[j];
                         // Both endpoints use the same rate, so their ml changes cancel even for unequal drops.
                         float rate = SpoonPairWeight(p, q) * min(weights.y, _SpoonWeights[j].y);
-                        delta += rate * q.volumeMl * (_CompositionRead[j * _MaximumIngredients + ingredient] - ratio);
+                        if (rate > 0.0)
+                        {
+                            uint neighbor = (uint)j * (uint)_MaximumIngredients + ingredient;
+                            delta += rate * q.volumeMl * (ReadMixture(neighbor, lanes) - ratio);
+                        }
                     }
                     j = _GridNext[j];
                 }
             }
         }
-        _CompositionWrite[offset + ingredient] = ratio + delta;
+        WriteMixture(offset + ingredient, lanes, ratio + delta);
     }
 }
 

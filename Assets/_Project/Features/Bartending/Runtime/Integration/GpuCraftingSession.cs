@@ -47,6 +47,7 @@ namespace Slainte.Bartending
         private int sourceCameraMask;
         private bool closing, submitted, suspended, modulesReady, activeForCrafting;
         private readonly Dictionary<Rigidbody2D, bool> simulatedBodies = new Dictionary<Rigidbody2D, bool>();
+        private readonly List<Rigidbody2D> suspensionScratch = new List<Rigidbody2D>();
         private readonly List<Collider2D> pointerHits = new List<Collider2D>();
         // 페이드 첫 프레임의 제조 진입 끊김이 연출 시간을 한 번에 소모하지 않게 한다.
         private const float MaxFadeDeltaSeconds = .05f;
@@ -450,10 +451,7 @@ namespace Slainte.Bartending
             if (!canShow && Rig.Interactor.HeldDispenser != null)
                 Rig.Interactor.ReleaseWithVelocity(Vector2.zero);
             CleanupFallenIce();
-            if (suspended)
-                foreach (var body in Rig.GetComponentsInChildren<Rigidbody2D>())
-                    if (!simulatedBodies.ContainsKey(body))
-                    { simulatedBodies.Add(body, body.simulated); body.simulated = false; }
+            if (suspended) SuspendNewBodies();
             Supply?.SynchronizeConsumption();
             var held = Rig.Interactor.Held;
             UpdateReturnPreview(Rig.Interactor.DisplayedPointerScreen, Time.unscaledDeltaTime);
@@ -569,6 +567,15 @@ namespace Slainte.Bartending
             return false;
         }
 
+        private void SuspendNewBodies()
+        {
+            // Bodies can be added while suspended. Capture their initial state only once.
+            Rig.GetComponentsInChildren(false, suspensionScratch);
+            foreach (var body in suspensionScratch)
+                if (!simulatedBodies.ContainsKey(body))
+                { simulatedBodies.Add(body, body.simulated); body.simulated = false; }
+        }
+
         public void SetSuspended(bool value)
         {
             using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.Suspend);
@@ -580,13 +587,13 @@ namespace Slainte.Bartending
             if (value)
             {
                 simulatedBodies.Clear();
-                foreach (var body in Rig.GetComponentsInChildren<Rigidbody2D>())
-                { simulatedBodies[body] = body.simulated; body.simulated = false; }
+                SuspendNewBodies();
             }
             else
             {
                 foreach (var pair in simulatedBodies) if (pair.Key != null) pair.Key.simulated = pair.Value;
                 simulatedBodies.Clear();
+                suspensionScratch.Clear();
                 Rig.Interactor.RebaseAfterViewTransition();
             }
         }

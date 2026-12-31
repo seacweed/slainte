@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Slainte.Bartending.FluidGpuExperiment;
 using UnityEngine;
@@ -26,6 +27,7 @@ namespace Slainte.Bartending
             var bottom = rig.environment.table.bounds.max.y + left.Position.y - left.SolidBounds.min.y + .02f;
             var origin = new Vector2(area.center.x, bottom);
             var suspended = world.SimulationSuspended;
+            var temporaryItems = new List<ItemDef>();
 
             void Step(int n)
             {
@@ -114,6 +116,25 @@ namespace Slainte.Bartending
 
             try
             {
+                world.SimulationSuspended = false;
+                gpu.ResetSimulation();
+                long surfaceFrames = gpu.RenderedSurfaceFrames;
+                Step(3);
+                gpu.ReadbackNow();
+                yield return null;
+                yield return null;
+                Require(gpu.ActiveCount == 0 && gpu.SnapshotTotalMl == 0 && gpu.Ledger.Total.ConservationErrorMl == 0
+                    && gpu.LastSubsteps == Mathf.Clamp(gpu.settings.gpuLiquidSubsteps, 1, 16)
+                    && gpu.RenderedSurfaceFrames == surfaceFrames, "Unexpected work or stale liquid after reset.");
+                bool simulated = right.Body.simulated;
+                session.SetSuspended(true);
+                try
+                {
+                    Require(!right.Body.simulated && world.SimulationSuspended, "Suspended glass still simulated.");
+                }
+                finally { session.SetSuspended(false); }
+                Require(right.Body.simulated == simulated && !world.SimulationSuspended, "Glass did not resume.");
+                Checks.Add("No empty composites before first emission; empty readback, substeps and pause/resume intact");
                 Require(input.Pick(spoon, spoon.LocalToWorld(spoon.SpoonTipLocal)), "Spoon not picked.");
                 foreach (var scenario in new[] { "plain", "stirred", "transfer", "bothStirred", "stirShake" })
                 {
@@ -163,11 +184,90 @@ namespace Slainte.Bartending
                     world.SimulationSuspended = true;
                     yield return null;
                 }
+
+                // ResetSimulation clears particles but retains the registered channel order.
+                // Inspect it in this editor-only probe so a preloaded channel cannot silently
+                // turn the three-channel tail test into a four-channel test.
+                var registered = gpu.RegisteredIngredients;
+                Require(registered.Count <= 3, "Unexpected initial GPU channel registry.");
+                int stride = gpu.IngredientStride;
+                var items = registered.Concat(world.Cocktails.ItemCatalog.ItemsById.Values.OrderBy(item => item.id))
+                    .Distinct().Take(stride).ToList();
+                while (items.Count < stride)
+                {
+                    var clone = Instantiate(juice);
+                    temporaryItems.Add(clone);
+                    clone.id = $"mix_qa_{items.Count}";
+                    clone.hideFlags = HideFlags.HideAndDontSave;
+                    items.Add(clone);
+                }
+                foreach (int count in new[] { 3, 4, 5, 8, stride }.Where(n => n <= stride).Distinct())
+                {
+                    world.SimulationSuspended = false;
+                    gpu.ResetSimulation();
+                    var expected = new double[count];
+                    var scale = right.transform.lossyScale;
+                    float dx = gpu.Radius * 1.75f / Mathf.Abs(scale.x), dy = gpu.Radius * 1.75f / Mathf.Abs(scale.y);
+                    int drops = 0;
+                    // Seed separated patches once, using the production fill spacing.
+                    // Unequal masses catch asymmetric exchanges even when ratios sum to one.
+                    foreach (Rect region in right.contentRegions)
+                    for (float y = region.yMin + dy; y < region.yMax - dy && drops < 128; y += dy)
+                    for (float x = region.xMin + dx; x < region.xMax - dx && drops < 128; x += dx)
+                    {
+                        var point = new Vector2(x, y);
+                        if (!right.ContainsLiquidDisk(point, gpu.Radius)) continue;
+                        int channel = (drops / 4) % count;
+                        float ml = drops % 7 == 0 ? .25f : .5f;
+                        Require(gpu.TryEmit(right.LocalToWorld(point), Vector2.zero, items[channel], ml, right.Id),
+                            $"Mix {count} could not emit channel {channel}.");
+                        expected[channel] += ml;
+                        drops++;
+                    }
+                    Require(drops == 128 && registered.Count == count && expected.All(ml => ml > 0),
+                        $"Mix channel coverage {registered.Count}/{count}, drops={drops}.");
+                    double CheckChannels(string phase)
+                    {
+                        gpu.ReadbackNow();
+                        double error = expected.Select((ml, c) => Math.Abs(gpu.IngredientVolumeIn(right.Id, items[c]) - ml)).Max();
+                        Require(Math.Abs(gpu.VolumeIn(right.Id) - expected.Sum()) < .001 && error < .001
+                            && Math.Abs(gpu.Ledger.Total.ConservationErrorMl) < .01,
+                            $"Mix {count} {phase}: volume={gpu.VolumeIn(right.Id)}, max channel error={error} ml.");
+                        for (int i = 0; i < gpu.Snapshot.Length; ++i)
+                        {
+                            if (gpu.Snapshot[i].Active == 0 || gpu.Snapshot[i].VesselId != right.Id) continue;
+                            double sum = 0;
+                            for (int c = 0; c < stride; ++c)
+                            {
+                                float ratio = gpu.CompositionSnapshot[i * stride + c];
+                                Require(ratio >= -.00001f && (c < count || ratio == 0f),
+                                    $"Mix {count} {phase}: invalid slot {i}, channel {c}={ratio}.");
+                                sum += ratio;
+                            }
+                            Require(Math.Abs(sum - 1) < .001, $"Mix {count} {phase}: slot {i} sum={sum}.");
+                        }
+                        return error;
+                    }
+                    Step(1);
+                    gpu.ReadbackNow();
+                    Require(gpu.VolumeIn(right.Id) > 0 && !gpu.CocktailMixtureUniform(right, .08f),
+                        $"Mix {count}: missing initial separation.");
+                    Step(54);
+                    double restingError = CheckChannels("passive");
+                    Stir(right, 145);
+                    double finalError = CheckChannels("stirred");
+                    Require(gpu.CocktailMixtureUniform(right, .08f), $"Mix {count}: not uniform after stirring.");
+                    Checks.Add($"mix channels={count}/{stride}, 0.25+0.5 ml drops, total={expected.Sum()} ml, "
+                        + $"max ml error passive={restingError:G4} stirred={finalError:G4}, uniform, unused lanes zero");
+                    world.SimulationSuspended = true;
+                    yield return null;
+                }
             }
             finally
             {
                 input.ReleaseWithVelocity(Vector2.zero);
                 gpu.ResetSimulation();
+                foreach (var item in temporaryItems) Destroy(item);
                 foreach (var body in new[] { left, right, spoon })
                 {
                     body.gameObject.SetActive(false);

@@ -52,7 +52,10 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private readonly Dictionary<ItemDef, int> ingredientIndices = new Dictionary<ItemDef, int>();
         private readonly List<ItemDef> ingredients = new List<ItemDef>();
         private int availableSlots;
+        // Counts all accepted spawns since reset. Unlike asynchronous snapshots this
+        // cannot report empty between emitting a drop and the first GPU readback.
         private long reservations;
+        private bool BeforeFirstEmission => reservations == 0 && pendingSpawnCount == 0;
         private float nextReadback;
         private bool readbackInFlight;
         private int generation;
@@ -69,6 +72,9 @@ namespace Slainte.Bartending.FluidGpuExperiment
         public GpuLiquidParticle[] Snapshot => snapshotParticles;
         public float[] CompositionSnapshot => snapshotComposition;
         public int IngredientStride => maximumIngredients;
+#if UNITY_EDITOR
+        internal IReadOnlyList<ItemDef> RegisteredIngredients => ingredients;
+#endif
 
         public void Initialize(FluidExperimentWorld owner)
         {
@@ -168,6 +174,15 @@ namespace Slainte.Bartending.FluidGpuExperiment
         private void StepMeasured(float dt)
         {
             liquidStateVersion++;
+            LastSubsteps = Mathf.Clamp(settings.gpuLiquidSubsteps, 1, 16);
+            if (BeforeFirstEmission)
+            {
+                // Prewarm once. The first real step captures the spawn endpoints itself.
+                if (improvedSurfaceProgram == null) EnsureImprovedSurfaceResources();
+                MaximumIceContactSpeed = 0;
+                FinishTick(dt);
+                return;
+            }
             if (pendingSpawnCount > 0)
             {
                 for (int i = 0; i < pendingSpawnCount; i++)
@@ -184,8 +199,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             BeginImprovedSurfaceTick(dt);
             // Fluid time integration is independent of every object's movement and selection state.
             // Fast boundaries are handled by particle-local continuous collision detection instead.
-            int steps = Mathf.Clamp(settings.gpuLiquidSubsteps, 1, 16);
-            LastSubsteps = steps;
+            int steps = LastSubsteps;
             float subDt = dt / steps;
             simulationShader.SetFloat("_DeltaTime", subDt);
             simulationShader.SetVector("_Gravity", Physics2D.gravity);
@@ -206,6 +220,11 @@ namespace Slainte.Bartending.FluidGpuExperiment
             DispatchSpoonMix(dt);
             BindCurrentComposition(colorKernel); DispatchForCount(colorKernel, particleCapacity);
             EndImprovedSurfaceTick(dt);
+            FinishTick(dt);
+        }
+
+        private void FinishTick(float dt)
+        {
             simulationTime += dt;
             if (automaticReadback && Time.unscaledTime >= nextReadback) RequestReadback();
         }
@@ -537,6 +556,11 @@ namespace Slainte.Bartending.FluidGpuExperiment
             HideOwnedLiquidLayers();
             if (!IsOperational || !renderParticles || drawMaterial == null || camera != outputCamera) return;
             world.UpdateVisualSorting();
+            if (BeforeFirstEmission && fadingLiquidLayers.Count == 0)
+            {
+                if (useSurfaceRendering && surfaceRenderer == null) EnsureSurfaceResources(camera);
+                return;
+            }
             if (useSurfaceRendering && DrawLiquidSurface(context, camera)) return;
             Graphics.DrawProcedural(drawMaterial, new Bounds(Vector3.zero, Vector3.one * 100), MeshTopology.Triangles,
                 6, particleCapacity, outputCamera, properties, ShadowCastingMode.Off, false, world.itemLayer);
