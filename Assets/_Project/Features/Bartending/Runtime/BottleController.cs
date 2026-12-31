@@ -255,7 +255,7 @@ namespace Slainte.Bartending
                 return;
             }
 
-            Bounds spriteBounds = spriteRenderer.sprite.bounds;
+            Bounds spriteBounds = BartendingArtFrame.ReferenceBounds(spriteRenderer.sprite);
             bool useConfiguredLiquidSpawn = bottleData.overrideBottleGeometry
                 || bottleData.overrideBottleLiquidSpawn;
             if (useConfiguredLiquidSpawn && liquidSpawnPoint != null)

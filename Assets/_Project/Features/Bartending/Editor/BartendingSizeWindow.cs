@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Slainte.Bartending.EditorTools
 {
     // The window owns the temporary target. Only the explicit save button writes to the asset.
-    public sealed class BartendingSizeWindow : EditorWindow
+    public sealed partial class BartendingSizeWindow : EditorWindow
     {
         private const string Root = "Assets/_Project/Features/Bartending/";
         private const string SettingsPath = Root + "Content/GpuCraftingSettings.asset";
@@ -20,11 +20,18 @@ namespace Slainte.Bartending.EditorTools
         private int savedPercent;
         private Vector2 scroll;
 
+        [MenuItem("Slainte/Bartending/술장 및 테이블 편집기")]
+        public static void OpenCabinet() => ShowTab(0);
+
         [MenuItem("Slainte/Bartending/아이템 크기")]
-        public static void Open()
+        public static void Open() => ShowTab(1);
+
+        private static void ShowTab(int page)
         {
-            var window = GetWindow<BartendingSizeWindow>("아이템 크기");
-            window.minSize = new Vector2(420, 360);
+            var window = GetWindow<BartendingSizeWindow>("바텐딩 배치");
+            window.minSize = new Vector2(520, 440);
+            window.tab = page;
+            window.Repaint();
         }
 
         private static int Percent(float multiplier) =>
@@ -32,14 +39,19 @@ namespace Slainte.Bartending.EditorTools
 
         private void OnEnable()
         {
-            Undo.undoRedoPerformed += ReadDefault;
+            Undo.undoRedoPerformed += RefreshUndo;
             EditorApplication.playModeStateChanged += HandlePlayMode;
+            SceneView.duringSceneGui += DrawFloorGuide;
             ReadDefault();
+            if (!hasDraft) ResetDraft();
+            else RefreshUndo();
         }
 
         private void OnDisable()
         {
-            Undo.undoRedoPerformed -= ReadDefault;
+            Undo.undoRedoPerformed -= RefreshUndo;
+            SceneView.duringSceneGui -= DrawFloorGuide;
+            EndLayoutPreview();
             EditorApplication.playModeStateChanged -= HandlePlayMode;
         }
 
@@ -49,6 +61,8 @@ namespace Slainte.Bartending.EditorTools
                 return;
             temporary = false;
             session = null;
+            previewSession = null;
+            layoutChanged = true;
             percent = 0;
             ReadDefault();
         }
@@ -66,6 +80,7 @@ namespace Slainte.Bartending.EditorTools
         private void OnProjectChange()
         {
             examples = null;
+            catalogItems = null;
             ReadDefault();
         }
 
@@ -73,6 +88,7 @@ namespace Slainte.Bartending.EditorTools
         {
             if (!EditorApplication.isPlaying) return;
             ApplyPreview();
+            PreviewLayout();
             Repaint();
         }
 
@@ -111,13 +127,26 @@ namespace Slainte.Bartending.EditorTools
                 return;
             }
 
+            int newTab = GUILayout.Toolbar(tab, new[] { "술장 진열", "꺼낸 아이템", "테이블 바닥" }, GUILayout.Height(25));
+            if (newTab != tab)
+            {
+                GUI.FocusControl(null);
+                tab = newTab;
+                SceneView.RepaintAll();
+                PreviewLayout();
+            }
+            if (tab != 1)
+            {
+                DrawLayoutPage();
+                return;
+            }
             scroll = EditorGUILayout.BeginScrollView(scroll);
             using (new EditorGUILayout.VerticalScope(EditorStyles.inspectorDefaultMargins))
             {
                 EditorGUILayout.Space(8);
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    GUILayout.Label("꺼낸 아이템 크기", EditorStyles.largeLabel);
+                    GUILayout.Label("꺼낸 아이템 공통 배율", EditorStyles.largeLabel);
                     GUILayout.FlexibleSpace();
                     GUILayout.Label($"저장된 기본값   {savedPercent}%", EditorStyles.boldLabel);
                 }
@@ -223,7 +252,7 @@ namespace Slainte.Bartending.EditorTools
             float floor = rect.yMax - 12;
             EditorGUI.DrawRect(new Rect(rect.x + 8, floor, rect.width - 16, 2), new Color(.62f, .48f, .33f));
             float cell = (rect.width - 16) / examples.Length;
-            float height = Mathf.Min(rect.height - 44, cell * 590 / 310) / 1.5f * (deployed ? percent / 100f : 1);
+            float height = Mathf.Min(rect.height - 44, cell / examples.Max(e => e.Shelf != null ? e.Shelf.rect.width / e.Shelf.rect.height : 1f)) / 1.5f * (deployed ? percent / 100f : 1);
             for (int i = 0; i < examples.Length; i++)
             {
                 float center = rect.x + 8 + cell * (i + .5f);
@@ -271,10 +300,23 @@ namespace Slainte.Bartending.EditorTools
                 Undo.PerformUndo();
                 if (!Mathf.Approximately(copy.deployedScale, original))
                     throw new InvalidOperationException("Size undo failed.");
+                string before = JsonUtility.ToJson(source);
+                var placement = new ShelfPlacement("glass_rock")
+                    { scale = 1.35f, offset = new Vector2(-13f, 24f), gapAfter = 16f };
+                Undo.IncrementCurrentGroup();
+                SaveLayout(copy, new[] { placement, new ShelfPlacement("glass_martini") }, 52f);
+                Undo.FlushUndoRecordObjects();
+                if (EditorUtility.IsDirty(copy) || copy.shelfLayout.Length != 1
+                    || !copy.shelfLayout[0].Equals(placement) || copy.tableFloorOffsetPixels != 52f
+                    || copy.deployedScale != original)
+                    throw new InvalidOperationException("Shelf layout or table height did not save independently.");
+                Undo.PerformUndo();
                 AssetDatabase.SaveAssetIfDirty(copy);
-                if (!Mathf.Approximately(source.deployedScale, original))
-                    throw new InvalidOperationException("Source value changed.");
-                Debug.Log($"[BartendingSize] PASS. 3 preview pairs, saved {testValue}%, undo restored {Percent(original)}%.");
+                if (Fingerprint(copy.shelfLayout) != Fingerprint(source.shelfLayout)
+                    || copy.tableFloorOffsetPixels != source.tableFloorOffsetPixels
+                    || JsonUtility.ToJson(source) != before || source.deployedScale != original)
+                    throw new InvalidOperationException("Layout undo failed or source settings changed.");
+                Debug.Log($"[BartendingSize] PASS. 3 preview pairs, {testValue}%, independent shelf and table settings, undo restored {Percent(original)}%.");
             }
             finally
             {

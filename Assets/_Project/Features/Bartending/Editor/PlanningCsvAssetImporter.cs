@@ -1777,14 +1777,22 @@ namespace Slainte.EditorTools
                     return false;
                 }
 
+                // ItemDef persists click coordinates relative to the original frame.
+                // A different silhouette needs its own profile, not a silent rescale.
+                Rect anchors = BartendingArtFrame.ReferenceRect(spriteRect);
+                if (minX < anchors.xMin || maxX + 1f > anchors.xMax)
+                {
+                    failure = $"기존 형상 범위보다 넓은 병입니다. 클릭 영역과 충돌 프로필을 확인하세요. {assetPath}";
+                    return false;
+                }
                 minX = Mathf.Max(rectMinX, minX - PaddingPixels);
                 minY = Mathf.Max(rectMinY, minY - PaddingPixels);
                 maxX = Mathf.Min(rectMaxX, maxX + PaddingPixels);
                 maxY = Mathf.Min(rectMaxY, maxY + PaddingPixels);
 
-                float normalizedMinX = (minX - spriteRect.xMin) / spriteRect.width;
+                float normalizedMinX = Mathf.Max(0f, (minX - anchors.xMin) / anchors.width);
                 float normalizedMinY = (minY - spriteRect.yMin) / spriteRect.height;
-                float normalizedMaxX = (maxX + 1f - spriteRect.xMin) / spriteRect.width;
+                float normalizedMaxX = Mathf.Min(1f, (maxX + 1f - anchors.xMin) / anchors.width);
                 float normalizedMaxY = (maxY + 1f - spriteRect.yMin) / spriteRect.height;
                 centerNormalized = new Vector2(
                     (normalizedMinX + normalizedMaxX) * 0.5f,

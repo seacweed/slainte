@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Slainte.Bartending;
 using UnityEditor;
 using UnityEngine;
 
@@ -26,7 +27,7 @@ namespace Slainte.Editor
             TextureImporter importer = (TextureImporter)assetImporter;
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsPerUnit = 100f;
+            importer.spritePixelsPerUnit = BartendingArtFrame.PixelsPerUnit;
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
             importer.isReadable = false;
@@ -35,7 +36,7 @@ namespace Slainte.Editor
             importer.filterMode = FilterMode.Bilinear;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.crunchedCompression = false;
-            int maxTextureSize = IsToolCabinetBackground(assetPath) ? 4096 : 2048;
+            int maxTextureSize = IsToolCabinetBackground(assetPath) ? 4096 : BartendingArtFrame.MaximumWidth;
             importer.maxTextureSize = maxTextureSize;
 
             TextureImporterSettings spriteSettings = new TextureImporterSettings();
@@ -91,8 +92,6 @@ namespace Slainte.Editor
 
     public static class BartendingArtContractValidator
     {
-        private const int ExpectedWidth = 310;
-        private const int ExpectedHeight = 590;
         // base, _blank, _in, _dis
         private const int BottleVariantsPerName = 4;
 
@@ -120,28 +119,48 @@ namespace Slainte.Editor
             "cocktail_back_white.png",
             "cocktail_front_line.png",
             "cocktail_front_white.png",
+            "cocktail_in.png",
+            "cocktail_dis.png",
             "highball_back_line.png",
             "highball_back_white.png",
             "highball_front_color.png",
             "highball_front_white.png",
+            "highball_in.png",
+            "highball_dis.png",
             "hurricane_back_line.png",
             "hurricane_back_white.png",
             "hurricane_front_line.png",
             "hurricane_front_white.png",
+            "hurricane_in.png",
+            "hurricane_dis.png",
             "rock_back_line.png",
             "rock_back_white.png",
             "rock_front_line.png",
-            "rock_front_white.png"
+            "rock_front_white.png",
+            "rock_in.png",
+            "rock_dis.png"
+        };
+
+        private static readonly string[] ToolFiles =
+        {
+            "barspoon.png", "barspoon_in.png", "barspoon_dis.png",
+            "jigger_back.png", "jigger_front.png", "jigger_in.png", "jigger_dis.png",
+            "cobbler_cup_back_line.png", "cobbler_cup_back_white.png",
+            "cobbler_cup_front_line.png", "cobbler_cup_front_white.png",
+            "cobbler_strainer.png", "cobbler_lid.png", "cobbler_in.png", "cobbler_dis.png",
+            "bucket_back.png", "bucket_front_0.png", "bucket_front_1.png", "bucket_front_2.png",
+            "bucket_front_3.png", "bucket_front_4.png", "bucket_front_5.png", "bucket_front_6.png"
         };
 
         private static int ExpectedTextureCount =>
-            BottleTriplets.Length * BottleVariantsPerName + GlassFiles.Length;
+            BottleTriplets.Length * BottleVariantsPerName + GlassFiles.Length + ToolFiles.Length;
 
         [MenuItem("Tools/Slainte/Validate Bartending Art Contract")]
         public static void ValidateFromMenu()
         {
             ValidateAllOrThrow();
-            Debug.Log($"[BartendingArt] {BottleTriplets.Length * BottleVariantsPerName} bottle and {GlassFiles.Length} layered-glass textures preserve the 310x590 source contract.");
+            Debug.Log($"[BartendingArt] {ExpectedTextureCount} full sprites validated, including shelf art. "
+                + "Changing a silhouette also requires a separate collision profile check.");
         }
 
         public static void ValidateAllOrThrow()
@@ -165,12 +184,7 @@ namespace Slainte.Editor
                     failures);
             }
 
-            foreach (string file in GlassFiles)
-            {
-                validated += ValidateTexture(
-                    BartendingArtImportPostprocessor.GlassRoot + file,
-                    failures);
-            }
+            validated += ValidateCabinetSprites(failures);
 
             if (validated != ExpectedTextureCount)
                 failures.Add($"Expected {ExpectedTextureCount} textures but validated {validated}.");
@@ -178,6 +192,16 @@ namespace Slainte.Editor
             if (failures.Count > 0)
                 throw new InvalidOperationException(
                     "Bartending art contract failed:\n- " + string.Join("\n- ", failures));
+        }
+
+        internal static int ValidateCabinetSprites(List<string> failures)
+        {
+            int validated = 0;
+            foreach (string file in GlassFiles)
+                validated += ValidateTexture(BartendingAssetPaths.GlassArtRoot + file, failures);
+            foreach (string file in ToolFiles)
+                validated += ValidateTexture(BartendingAssetPaths.ToolArtRoot + file, failures);
+            return validated;
         }
 
         private static int ValidateTexture(string path, List<string> failures)
@@ -198,14 +222,16 @@ namespace Slainte.Editor
                 return 0;
             }
 
-            if (texture.width != ExpectedWidth || texture.height != ExpectedHeight)
-                failures.Add($"{path} imported as {texture.width}x{texture.height}, expected 310x590.");
-
-            if (Mathf.RoundToInt(sprite.rect.width) != ExpectedWidth
-                || Mathf.RoundToInt(sprite.rect.height) != ExpectedHeight)
-            {
-                failures.Add(path + " is cropped or sliced instead of using the full source rectangle.");
-            }
+            importer.GetSourceTextureWidthAndHeight(out int width, out int height);
+            if (!BartendingArtFrame.IsSupported(new Vector2(width, height)))
+                failures.Add($"{path} is {width}x{height}. Expected {BartendingArtFrame.Width}–"
+                    + $"{BartendingArtFrame.MaximumWidth} pixels wide and {BartendingArtFrame.Height} high.");
+            if (texture.width != width || texture.height != height
+                || sprite.rect != new Rect(0f, 0f, width, height) || sprite.textureRect != sprite.rect)
+                failures.Add(path + " is resized, cropped or sliced instead of preserving the complete source.");
+            if (sprite.pivot != sprite.rect.size * .5f
+                || !Mathf.Approximately(sprite.pixelsPerUnit, BartendingArtFrame.PixelsPerUnit))
+                failures.Add(path + " must retain its centered pivot and 100 pixels per unit.");
 
             TextureImporterSettings spriteSettings = new TextureImporterSettings();
             importer.ReadTextureSettings(spriteSettings);

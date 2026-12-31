@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Slainte.Bartending;
 using UnityEditor;
 using UnityEngine;
 
@@ -211,11 +212,16 @@ namespace Slainte.EditorTools
             }
 
             Rect drawRect = FitSpriteRect(canvas, sprite.rect.size, 24f);
+            // Saved mouth anchors are normalized inside the original 310 px,
+            // even when the artwork has more horizontal room.
+            Rect anchors = drawRect;
+            anchors.width *= BartendingArtFrame.ReferenceRect(sprite.rect).width / sprite.rect.width;
+            anchors.center = drawRect.center;
             Rect textureCoordinates = GetTextureCoordinates(sprite);
             Matrix4x4 previousMatrix = GUI.matrix;
             GUIUtility.RotateAroundPivot(previewRotation, drawRect.center);
             GUI.DrawTextureWithTexCoords(drawRect, sprite.texture, textureCoordinates, true);
-            DrawAnchor(item, sprite, drawRect);
+            DrawAnchor(item, sprite, anchors);
             GUI.matrix = previousMatrix;
 
             Event current = Event.current;
@@ -228,10 +234,16 @@ namespace Slainte.EditorTools
                 -previewRotation);
             if (!drawRect.Contains(unrotatedMouse))
                 return;
+            if (!anchors.Contains(unrotatedMouse))
+            {
+                ShowNotification(new GUIContent("기존 병 형상 범위 밖입니다. 입구 위치와 형상 프로필을 확인하세요."));
+                current.Use();
+                return;
+            }
 
             Vector2 normalized = new Vector2(
-                Mathf.InverseLerp(drawRect.xMin, drawRect.xMax, unrotatedMouse.x),
-                Mathf.InverseLerp(drawRect.yMax, drawRect.yMin, unrotatedMouse.y));
+                Mathf.InverseLerp(anchors.xMin, anchors.xMax, unrotatedMouse.x),
+                Mathf.InverseLerp(anchors.yMax, anchors.yMin, unrotatedMouse.y));
             float outward = item.liquidSpawnOutwardPixels > 0f
                 ? item.liquidSpawnOutwardPixels
                 : DefaultOutwardPixels;
@@ -577,8 +589,14 @@ namespace Slainte.EditorTools
                 }
 
                 float mouthX = (float)(weightedX / sampleCount);
+                Rect anchors = BartendingArtFrame.ReferenceRect(spriteRect);
+                if (mouthX < anchors.xMin || mouthX > anchors.xMax)
+                {
+                    failure = "입구가 기존 병 형상 범위 밖에 있습니다. 프로필을 먼저 조정하세요.";
+                    return false;
+                }
                 normalized = ClampNormalized(new Vector2(
-                    (mouthX - spriteRect.xMin) / spriteRect.width,
+                    (mouthX - anchors.xMin) / anchors.width,
                     (visibleTop + 1f - spriteRect.yMin) / spriteRect.height));
                 return true;
             }

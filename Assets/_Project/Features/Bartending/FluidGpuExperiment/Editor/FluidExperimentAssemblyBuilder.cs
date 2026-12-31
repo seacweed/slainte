@@ -272,9 +272,9 @@ namespace Slainte.Bartending.FluidGpuExperiment.Editor
                 if (art == null || art.sprite == null)
                     return new Vector2(Mathf.Lerp(fallback.xMin, fallback.xMax, (pixel.x - 53f) / 203f),
                         Mathf.Lerp(fallback.yMin, fallback.yMax, (pixel.y - 271f) / 162f));
-                Bounds bounds = art.sprite.bounds;
-                Vector3 local = new Vector3(Mathf.Lerp(bounds.min.x, bounds.max.x, pixel.x / 310f),
-                    Mathf.Lerp(bounds.min.y, bounds.max.y, pixel.y / 590f), 0);
+                Bounds bounds = BartendingArtFrame.ReferenceBounds(art.sprite);
+                Vector3 local = new Vector3(Mathf.Lerp(bounds.min.x, bounds.max.x, pixel.x / BartendingArtFrame.Width),
+                    Mathf.Lerp(bounds.min.y, bounds.max.y, pixel.y / BartendingArtFrame.Height), 0);
                 return body.transform.InverseTransformPoint(art.transform.TransformPoint(local));
             }
             Rect PartRect(SpriteRenderer art, Rect pixel, Rect fallback)

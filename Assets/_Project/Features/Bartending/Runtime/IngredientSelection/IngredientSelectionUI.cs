@@ -364,7 +364,7 @@ namespace Slainte.Bartending
             GameObject rowObject = new GameObject(
                 "IngredientRow_" + (category != null ? category.name : "None"),
                 typeof(RectTransform),
-                typeof(HorizontalLayoutGroup));
+                typeof(ShelfLayoutRow));
             RectTransform rect = (RectTransform)rowObject.transform;
             rect.SetParent(rowViewport, false);
             rect.anchorMin = Vector2.zero;
@@ -373,7 +373,7 @@ namespace Slainte.Bartending
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
 
-            HorizontalLayoutGroup layout = rowObject.GetComponent<HorizontalLayoutGroup>();
+            var layout = rowObject.GetComponent<ShelfLayoutRow>();
             layout.childAlignment = rowAlignment;
             layout.spacing = slotSpacing;
             layout.childControlWidth = false;
@@ -401,6 +401,7 @@ namespace Slainte.Bartending
                 slots.Add(slot);
             }
 
+            layout.LoadPlacements();
             return row;
         }
 

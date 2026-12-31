@@ -45,7 +45,7 @@ namespace Slainte.Bartending
         public bool TryGetShelfWorldSize(out Vector2 size, BartendingViewport viewport = null)
         {
             size = default;
-            return layerImages.Count > 0 && BartendingViewport.TryGetImageWorldSize(layerImages[0], out size, viewport);
+            return layerImages.Count > 0 && BartendingViewport.TryGetImageWorldSize(layerImages[0], out size, viewport, transform as RectTransform);
         }
 
         // The slot extends behind the countertop. Intersect its fixed hit rect with

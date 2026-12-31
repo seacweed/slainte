@@ -342,9 +342,9 @@ namespace Slainte.Bartending
             float rimX,
             Vector2[] sourcePixels)
         {
-            const float sourceWidth = 310f;
-            const float sourceHeight = 590f;
-            Bounds bounds = renderer.sprite.bounds;
+            const float sourceWidth = BartendingArtFrame.Width;
+            const float sourceHeight = BartendingArtFrame.Height;
+            Bounds bounds = BartendingArtFrame.ReferenceBounds(renderer.sprite);
             Vector2[] points = new Vector2[sourcePixels.Length + 1];
             points[0] = new Vector2(rimX, shakerTop);
 

@@ -72,9 +72,9 @@ namespace Slainte.Bartending.FluidGpuExperiment
 
         private Vector2 SpritePoint(SpriteRenderer renderer, Vector2 pixel)
         {
-            Bounds bounds = renderer.sprite.bounds;
-            Vector3 local = new Vector3(Mathf.Lerp(bounds.min.x, bounds.max.x, pixel.x / 310f),
-                Mathf.Lerp(bounds.min.y, bounds.max.y, pixel.y / 590f), 0);
+            Bounds bounds = BartendingArtFrame.ReferenceBounds(renderer.sprite);
+            Vector3 local = new Vector3(Mathf.Lerp(bounds.min.x, bounds.max.x, pixel.x / BartendingArtFrame.Width),
+                Mathf.Lerp(bounds.min.y, bounds.max.y, pixel.y / BartendingArtFrame.Height), 0);
             return transform.InverseTransformPoint(renderer.transform.TransformPoint(local));
         }
 

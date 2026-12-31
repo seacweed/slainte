@@ -49,7 +49,7 @@ namespace Slainte.Editor
             Require(profile.IsValid(out string error), error);
             Require(
                 profile.SourcePixelSize == JiggerCollisionProfiles.SourcePixelSize,
-                "Jigger profile must retain the 310 x 590 source canvas.");
+                "Jigger profile must retain the 310 x 590 collision reference frame.");
             Require(
                 Mathf.Approximately(
                     profile.CapacityMl,
@@ -60,10 +60,11 @@ namespace Slainte.Editor
             Require(sprite != null && sprite.texture != null,
                 "Jigger collision reference sprite is missing: " + SpritePath);
             Require(
-                sprite.texture.width == profile.SourcePixelSize.x
-                    && sprite.texture.height == profile.SourcePixelSize.y
-                    && sprite.rect.size == profile.SourcePixelSize,
-                "Jigger collision reference must retain the full 310 x 590 canvas.");
+                BartendingArtFrame.IsSupported(sprite.rect.size)
+                    && sprite.rect == new Rect(0f, 0f, sprite.texture.width, sprite.texture.height)
+                    && sprite.textureRect == sprite.rect
+                    && Mathf.Approximately(sprite.pixelsPerUnit, BartendingArtFrame.PixelsPerUnit),
+                "Jigger collision reference must retain the complete source at 100 pixels per unit.");
 
             ValidateEdgeAgainstSourcePixels(profile);
             for (int i = 0; i < profile.ContentTriggerPixels.Count; i++)
@@ -289,6 +290,7 @@ namespace Slainte.Editor
                 Require(source.LoadImage(bytes, false),
                     "Jigger source pixels could not be decoded.");
                 Color32[] pixels = source.GetPixels32();
+                float padding = (source.width - profile.SourcePixelSize.x) * .5f;
                 IReadOnlyList<Vector2> edge = profile.EdgePathPixels;
                 for (int segment = 0; segment < edge.Count - 1; segment++)
                 {
@@ -302,7 +304,7 @@ namespace Slainte.Editor
                                 pixels,
                                 source.width,
                                 source.height,
-                                sample,
+                                sample + Vector2.right * padding,
                                 3f),
                             "Jigger collision edge is more than 3 px from its sprite near "
                                 + sample + ".");
@@ -377,7 +379,7 @@ namespace Slainte.Editor
             Sprite sprite,
             Vector2 pixel)
         {
-            Bounds bounds = sprite.bounds;
+            Bounds bounds = BartendingArtFrame.ReferenceBounds(sprite);
             return new Vector2(
                 Mathf.Lerp(
                     bounds.min.x,

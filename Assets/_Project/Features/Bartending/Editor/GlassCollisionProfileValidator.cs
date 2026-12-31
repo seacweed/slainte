@@ -84,7 +84,7 @@ namespace Slainte.Editor
                 profile.SourceSpriteName + " has the wrong capacity: " + profile.CapacityMl);
             Require(
                 profile.SourcePixelSize == GlassCollisionProfiles.SourcePixelSize,
-                profile.SourceSpriteName + " must retain the 310 x 590 source dimensions.");
+                profile.SourceSpriteName + " must retain the 310 x 590 collision reference frame.");
 
             IReadOnlyList<Vector2> edge = profile.EdgePathPixels;
             Require(
@@ -109,21 +109,9 @@ namespace Slainte.Editor
             Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
             Require(sprite != null, "Layered glass reference sprite is not imported: " + assetPath);
             Require(sprite.texture != null, "Layered glass reference sprite has no source texture: " + assetPath);
-            Require(
-                sprite.texture.width == profile.SourcePixelSize.x
-                    && sprite.texture.height == profile.SourcePixelSize.y,
-                profile.SourceSpriteName + " source image dimensions changed from 310 x 590.");
-            Require(
-                Mathf.Approximately(sprite.rect.x, 0f)
-                    && Mathf.Approximately(sprite.rect.y, 0f)
-                    && Mathf.Approximately(sprite.rect.width, profile.SourcePixelSize.x)
-                    && Mathf.Approximately(sprite.rect.height, profile.SourcePixelSize.y),
-                profile.SourceSpriteName + " sprite rectangle was trimmed from the full canvas.");
-            Require(
-                Mathf.Approximately(sprite.textureRect.x, 0f)
-                    && Mathf.Approximately(sprite.textureRect.y, 0f)
-                    && Mathf.Approximately(sprite.textureRect.width, profile.SourcePixelSize.x)
-                    && Mathf.Approximately(sprite.textureRect.height, profile.SourcePixelSize.y),
+            Require(BartendingArtFrame.IsSupported(sprite.rect.size)
+                    && sprite.rect == new Rect(0f, 0f, sprite.texture.width, sprite.texture.height)
+                    && sprite.textureRect == sprite.rect,
                 profile.SourceSpriteName + " texture rectangle was trimmed from the full canvas.");
 
             TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
@@ -334,7 +322,7 @@ namespace Slainte.Editor
                         profile.SourceSpriteName + " could not advance its isolated physics scene.");
 
                 Vector3 spriteLocal = visual.transform.InverseTransformPoint(body.position);
-                Bounds spriteBounds = visual.sprite.bounds;
+                Bounds spriteBounds = BartendingArtFrame.ReferenceBounds(visual.sprite);
                 Vector2 normalized = new Vector2(
                     Mathf.InverseLerp(spriteBounds.min.x, spriteBounds.max.x, spriteLocal.x),
                     Mathf.InverseLerp(spriteBounds.min.y, spriteBounds.max.y, spriteLocal.y));
@@ -594,8 +582,8 @@ namespace Slainte.Editor
                             path + " has a missing cabinet layer at index " + layerIndex + ".");
                         Require(worldLayers[layerIndex] != null,
                             path + " has a missing world layer at index " + layerIndex + ".");
-                        Require(worldLayers[layerIndex].rect.size == GlassCollisionProfiles.SourcePixelSize,
-                            path + " world layer " + layerIndex + " does not use the 310x590 canvas.");
+                        Require(BartendingArtFrame.IsSupported(worldLayers[layerIndex].rect.size),
+                            path + " world layer " + layerIndex + " has unsupported canvas dimensions.");
                     }
 
                     GlassController glass = ToolCabinetWorldFactory.CreateGlass(
@@ -689,6 +677,7 @@ namespace Slainte.Editor
                     profile.SourceSpriteName + " source pixels could not be decoded.");
                 Color32[] pixels = source.GetPixels32();
                 const float maximumDistancePixels = 3f;
+                float padding = (source.width - profile.SourcePixelSize.x) * .5f;
                 IReadOnlyList<Vector2> edge = profile.EdgePathPixels;
                 for (int segment = 0; segment < edge.Count - 1; segment++)
                 {
@@ -703,7 +692,7 @@ namespace Slainte.Editor
                                 pixels,
                                 source.width,
                                 source.height,
-                                sample,
+                                sample + Vector2.right * padding,
                                 maximumDistancePixels),
                             profile.SourceSpriteName + " collision edge is more than "
                                 + maximumDistancePixels + " px from the drawn outline near "

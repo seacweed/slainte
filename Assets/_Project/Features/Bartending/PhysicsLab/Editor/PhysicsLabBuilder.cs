@@ -120,8 +120,12 @@ namespace Slainte.Bartending.PhysicsLab.Editor
             var shapes = new List<PhysicsLabHull>(body.extraSolidHulls) { new PhysicsLabHull { points = path } };
             body.extraSolidHulls = shapes.ToArray();
         }
-        private static Vector2 Pixel(Sprite sprite, float x, float y, float scale) =>
-            ((Vector2)sprite.bounds.min + Vector2.Scale(sprite.bounds.size, new Vector2(x / 310, y / 590))) * scale;
+        private static Vector2 Pixel(Sprite sprite, float x, float y, float scale)
+        {
+            Bounds bounds = BartendingArtFrame.ReferenceBounds(sprite);
+            return ((Vector2)bounds.min + Vector2.Scale(bounds.size,
+                new Vector2(x / BartendingArtFrame.Width, y / BartendingArtFrame.Height))) * scale;
+        }
         private static Vector2[] ClipBelow(Vector2[] path, float y)
         {
             var clipped = new List<Vector2>();
@@ -165,7 +169,7 @@ namespace Slainte.Bartending.PhysicsLab.Editor
             Sprite sprite = item.icon;
             float scale = 3.4f / sprite.bounds.size.y;
             Visual(body, sprite, "BottleArt", scale, Vector2.zero, 3);
-            Bounds bounds = sprite.bounds;
+            Bounds bounds = BartendingArtFrame.ReferenceBounds(sprite);
             Vector2 size = (Vector2)bounds.size * scale;
             Vector2 minimum = (Vector2)bounds.min * scale;
             bool configured = item.overrideBottleGeometry || item.overrideBottleClickCollider;

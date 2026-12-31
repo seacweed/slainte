@@ -168,7 +168,7 @@ namespace Slainte.Bartending
 
         private Vector2 PixelToSpriteLocal(Sprite sprite, Vector2 pixel)
         {
-            Bounds bounds = sprite.bounds;
+            Bounds bounds = BartendingArtFrame.ReferenceBounds(sprite);
             float normalizedX = pixel.x / SourcePixelSize.x;
             float normalizedY = pixel.y / SourcePixelSize.y;
             return new Vector2(
@@ -206,7 +206,7 @@ namespace Slainte.Bartending
 
     public static class GlassCollisionProfiles
     {
-        public static readonly Vector2Int SourcePixelSize = new(310, 590);
+        public static readonly Vector2Int SourcePixelSize = new(BartendingArtFrame.Width, BartendingArtFrame.Height);
 
         private static readonly GlassCollisionProfileDefinition[] profiles =
         {

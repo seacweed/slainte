@@ -51,8 +51,11 @@ namespace Slainte.Bartending
         private int pressFrame = -1;
         private bool pressConsumedByDrop;
         private Coroutine slideRoutine;
+        private ShelfHoverLabelAnchor labelAnchor;
 
         protected ISelectionSlotOwner Owner => owner;
+        internal RectTransform HoverLabels => labelAnchor != null ? labelAnchor.Labels
+            : hoverLabelRoot != null ? hoverLabelRoot.transform as RectTransform : null;
 
         protected virtual void Awake()
         {
@@ -177,6 +180,8 @@ namespace Slainte.Bartending
                 return;
 
             owner.OnSlotClicked(this, eventData.position);
+            if (hovered && owner.HasHeldItem())
+                SetHovered(false);
         }
 
         private void SetHovered(bool value)
@@ -221,8 +226,17 @@ namespace Slainte.Bartending
         {
             if (hoverOutline != null)
                 hoverOutline.enabled = visible;
-            if (hoverLabelRoot != null)
-                hoverLabelRoot.SetActive(visible);
+            if (hoverLabelRoot == null)
+                return;
+
+            // 처음 가리킨 슬롯만 라벨을 옮긴다. 슬롯은 이후에도 이 기준점을 배치하면 된다.
+            if (visible && labelAnchor == null && Application.isPlaying && owner is Component controller
+                && controller.transform.parent is RectTransform shelf && hoverLabelRoot.transform is RectTransform labels)
+            {
+                labelAnchor = ShelfHoverLabelAnchor.Create(labels, shelf);
+                hoverLabelRoot = labelAnchor.gameObject;
+            }
+            hoverLabelRoot.SetActive(visible);
         }
     }
 }

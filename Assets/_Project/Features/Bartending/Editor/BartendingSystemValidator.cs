@@ -138,7 +138,7 @@ public static class BartendingSystemValidator
             bottleItem.colliderSizeNormalized = new Vector2(0.8f, 0.7f);
             bottle.Init(bottleItem);
 
-            Bounds bounds = sprite.bounds;
+            Bounds bounds = BartendingArtFrame.ReferenceBounds(sprite);
             AssertApproximately(Mathf.Lerp(bounds.min.x, bounds.max.x, 0.25f),
                 spawnObject.transform.localPosition.x,
                 "형상 프로필의 병 입구 X가 적용되지 않았습니다.");

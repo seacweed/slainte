@@ -18,7 +18,7 @@ namespace Slainte.Bartending
         private const string CatalogResourcePath = ProjectResourcePaths.BartendingToolCabinetCatalog;
         private const string SettingsResourcePath = ProjectResourcePaths.BartendingSettings;
 
-        private static readonly ToolKind[] ToolOrder =
+        public static IReadOnlyList<ToolKind> ToolOrder { get; } = new ToolKind[]
         {
             ToolKind.Jigger,
             ToolKind.CobblerShaker,
@@ -26,7 +26,7 @@ namespace Slainte.Bartending
             // 기획이 정해질 때까지 그대로 둔다.
             ToolKind.BarSpoon
         };
-        private static readonly string[] GlassOrder =
+        public static IReadOnlyList<string> GlassOrder { get; } = new string[]
         {
             "glass_rock",
             "glass_martini",
@@ -211,7 +211,7 @@ namespace Slainte.Bartending
             ConfigureRow(toolRow, toolRowSpacing);
 
             GlassDef[] glasses = catalog.glasses ?? Array.Empty<GlassDef>();
-            for (int i = 0; i < GlassOrder.Length; i++)
+            for (int i = 0; i < GlassOrder.Count; i++)
             {
                 GlassDef definition = FindGlass(glasses, GlassOrder[i]);
                 if (definition == null || string.IsNullOrWhiteSpace(definition.StableId))
@@ -232,7 +232,7 @@ namespace Slainte.Bartending
             }
 
             ToolDef[] tools = catalog.tools ?? Array.Empty<ToolDef>();
-            for (int i = 0; i < ToolOrder.Length; i++)
+            for (int i = 0; i < ToolOrder.Count; i++)
             {
                 ToolDef definition = FindTool(tools, ToolOrder[i]);
                 if (definition == null || string.IsNullOrWhiteSpace(definition.StableId))
@@ -251,6 +251,8 @@ namespace Slainte.Bartending
                     definition.worldScale,
                     definition.kind == ToolKind.BarSpoon);
             }
+            glassRow.GetComponent<ShelfLayoutRow>().LoadPlacements();
+            toolRow.GetComponent<ShelfLayoutRow>().LoadPlacements();
         }
 
         // 월드 도구는 "스프라이트 원본 픽셀 크기 × worldScale"로 캔버스에 맞춰지므로(BartendingNativeSpriteSizer),
@@ -269,6 +271,8 @@ namespace Slainte.Bartending
             bool isGlass = false)
         {
             Vector2 measured = shelfIn != null ? shelfIn.rect.size : MeasureSprites(sprites);
+            if (shelfIn != null && shelfDisabled != null)
+                measured.x = Mathf.Max(measured.x, shelfDisabled.rect.width);
             Vector2 iconSize = measured * Mathf.Max(0.05f, worldScale) * iconScale;
             ToolSlotUI slot = Instantiate(slotPrefab, row);
             slot.IsGlass = isGlass;
@@ -311,9 +315,8 @@ namespace Slainte.Bartending
         // 잔과 도구는 블록 폭과 아이콘 여백이 달라 줄마다 간격을 따로 받는다.
         private void ConfigureRow(RectTransform row, float spacing)
         {
-            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
-            if (layout == null)
-                layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            var layout = row.GetComponent<ShelfLayoutRow>();
+            if (layout == null) layout = row.gameObject.AddComponent<ShelfLayoutRow>();
             layout.childAlignment = rowAlignment;
             layout.spacing = spacing;
             layout.childControlWidth = false;

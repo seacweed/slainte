@@ -270,7 +270,8 @@ namespace Slainte.Bartending
 
         // Measure the drawn image, including parent scale and preserveAspect letterboxing.
         // Slot rectangles alone can include empty space around a narrower bottle or tool.
-        public static bool TryGetImageWorldSize(Image image, out Vector2 worldSize, BartendingViewport viewport = null)
+        public static bool TryGetImageWorldSize(Image image, out Vector2 worldSize, BartendingViewport viewport = null,
+            RectTransform presentationSlot = null)
         {
             worldSize = default;
             viewport = viewport != null ? viewport : Active;
@@ -282,6 +283,13 @@ namespace Slainte.Bartending
             {
                 Vector2 source = image.sprite.rect.size;
                 size = source * Mathf.Min(size.x / source.x, size.y / source.y);
+            }
+            // Shelf adjustments affect presentation and pointer bounds only. Measure in the
+            // same unscaled frame as production used before the shelf editor was introduced.
+            if (presentationSlot != null)
+            {
+                size.x /= presentationSlot.localScale.x;
+                size.y /= presentationSlot.localScale.y;
             }
             var canvas = image.canvas.rootCanvas;
             Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;

@@ -68,7 +68,7 @@ namespace Slainte.Bartending
         {
             if (sprite == null || SourcePixelSize.x <= 0)
                 return 0f;
-            return sprite.bounds.size.x * EdgeRadiusPixels / SourcePixelSize.x;
+            return BartendingArtFrame.ReferenceBounds(sprite).size.x * EdgeRadiusPixels / SourcePixelSize.x;
         }
 
         public bool ContainsInteractionPoint(
@@ -187,7 +187,7 @@ namespace Slainte.Bartending
 
         private Vector2 PixelToSpriteLocal(Sprite sprite, Vector2 pixel)
         {
-            Bounds bounds = sprite.bounds;
+            Bounds bounds = BartendingArtFrame.ReferenceBounds(sprite);
             return new Vector2(
                 Mathf.Lerp(bounds.min.x, bounds.max.x, pixel.x / SourcePixelSize.x),
                 Mathf.Lerp(bounds.min.y, bounds.max.y, pixel.y / SourcePixelSize.y));
@@ -230,7 +230,7 @@ namespace Slainte.Bartending
     public static class JiggerCollisionProfiles
     {
         public const float FixedCapacityMl = 30f;
-        public static readonly Vector2Int SourcePixelSize = new(310, 590);
+        public static readonly Vector2Int SourcePixelSize = new(BartendingArtFrame.Width, BartendingArtFrame.Height);
 
         public static readonly JiggerCollisionProfileDefinition Standard30Ml = new(
             "jigger_front",

@@ -39,7 +39,22 @@ namespace Slainte.Bartending
         public bool IsDepleted { get; private set; }
         public bool IsCheckedOut { get; private set; }
         public bool TryGetShelfWorldSize(out Vector2 size, BartendingViewport viewport = null)
-            => BartendingViewport.TryGetImageWorldSize(icon, out size, viewport);
+            => BartendingViewport.TryGetImageWorldSize(icon, out size, viewport, transform as RectTransform);
+
+        // The original 160 x 320 icon is width-limited. Extend only its canvas,
+        // keeping the same rendered height for both shelf and disabled art.
+        private float referenceWidth;
+        private void FitShelfSprite(Sprite sprite)
+        {
+            if (icon == null || sprite == null || Definition is GarnishDef) return;
+            if (referenceWidth <= 0f) referenceWidth = icon.rectTransform.rect.width;
+            if (referenceWidth <= 0f) return;
+            float width = referenceWidth;
+            if (BartendingArtFrame.IsSupported(sprite.rect.size))
+                width *= sprite.rect.width / BartendingArtFrame.Width;
+            if (!Mathf.Approximately(icon.rectTransform.rect.width, width))
+                icon.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+        }
 
         protected override void PlayHoverSound()
         {
@@ -74,6 +89,15 @@ namespace Slainte.Bartending
                 icon.sprite = sprite;
                 icon.enabled = sprite != null;
                 icon.preserveAspect = true;
+                FitShelfSprite(sprite);
+                var disabled = definition != null ? definition.GetShelfDisabledSprite() : null;
+                if (definition is not GarnishDef && sprite != null && BartendingArtFrame.IsSupported(sprite.rect.size))
+                {
+                    float w = Mathf.Max(sprite.rect.width, disabled != null ? disabled.rect.width : 0f);
+                    if (w > BartendingArtFrame.Width)
+                        ((RectTransform)transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                            referenceWidth * w / BartendingArtFrame.Width);
+                }
             }
 
             SetLabels(
@@ -109,7 +133,10 @@ namespace Slainte.Bartending
             bool swapSprite = !available && disabledSprite != null;
             Sprite target = swapSprite ? disabledSprite : Definition.GetShelfSprite();
             if (icon.sprite != target)
+            {
                 icon.sprite = target;
+                FitShelfSprite(target);
+            }
 
             Color color = icon.color;
             color.a = available || swapSprite ? 1f : depletedAlpha;

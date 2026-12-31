@@ -356,7 +356,7 @@ public static class LiquorShelfSpawnValidator
                 out string failure),
             "The spawned bottle barSprite geometry could not be calculated: " + failure);
 
-        Bounds spriteBounds = renderer.sprite.bounds;
+        Bounds spriteBounds = BartendingArtFrame.ReferenceBounds(renderer.sprite);
         Vector2 expectedOffset = new Vector2(
             Mathf.Lerp(spriteBounds.min.x, spriteBounds.max.x, expectedCenterNormalized.x),
             Mathf.Lerp(spriteBounds.min.y, spriteBounds.max.y, expectedCenterNormalized.y));

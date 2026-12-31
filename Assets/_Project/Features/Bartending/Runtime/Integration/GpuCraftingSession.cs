@@ -97,6 +97,7 @@ namespace Slainte.Bartending
             Viewport.SetOutputVisible(false);
             sceneBackdropRoot = counter.parent;
             tableAnchor = floorAnchor != null ? floorAnchor : counter;
+            TableFloorOffsetPixels = ClampTableFloorOffsetPixels(settings.gpuCrafting.tableFloorOffsetPixels);
             BuildEnvironment(settings.gpuCrafting.tableThickness, viewportParent != null ? viewportParent : counter.parent as RectTransform);
             // Production ice displaces liquid as well as sampling its buoyancy and drag.
             Rig.iceLiquidMode = FluidExperimentIceLiquidMode.Colliding;
@@ -166,6 +167,14 @@ namespace Slainte.Bartending
             Rig.World.SpawnedIceScale = scale;
         }
 
+        public const float MinTableFloorOffsetPixels = -GameAspect.ReferenceHeight * .25f;
+        public const float MaxTableFloorOffsetPixels = GameAspect.ReferenceHeight * .25f;
+        public float TableFloorOffsetPixels { get; private set; }
+        public float TableFloorWorldY { get; private set; }
+
+        public static float ClampTableFloorOffsetPixels(float pixels) => float.IsFinite(pixels)
+            ? Mathf.Clamp(pixels, MinTableFloorOffsetPixels, MaxTableFloorOffsetPixels) : 0f;
+
         private void BuildEnvironment(float thickness, RectTransform layout)
         {
             using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.Environment);
@@ -178,6 +187,14 @@ namespace Slainte.Bartending
             Vector3 local = layout.InverseTransformPoint(tableAnchor.TransformPoint(tableAnchor.rect.center));
             float floorY = Mathf.LerpUnclamped(worldRect.yMin, worldRect.yMax,
                 (local.y - layout.rect.yMin) / layout.rect.height);
+            // Only the solid worktop moves. The backdrop, liquid drain and shelf keep their authored positions.
+            float unitsPerPixel = worldRect.height / GameAspect.ReferenceHeight;
+#if UNITY_EDITOR
+            tableFloorOriginY = floorY;
+            tableFloorUnitsPerPixel = unitsPerPixel;
+#endif
+            if (TableFloorOffsetPixels != 0f) floorY += TableFloorOffsetPixels * unitsPerPixel;
+            TableFloorWorldY = floorY;
             Vector2 center = worldRect.center;
             Vector2 size = worldRect.size;
             thickness = Mathf.Max(.05f, thickness);
@@ -410,6 +427,9 @@ namespace Slainte.Bartending
             bool canShow = CanShowDispenser;
             dispenserPresentation?.Update(canShow, (activeForCrafting || teardownPending) && modulesReady, Time.unscaledDeltaTime);
             if (!activeForCrafting) return;
+#if UNITY_EDITOR
+            if (pendingTableFloorRestore.HasValue) RetryTableFloorRestore();
+#endif
             if (!canShow && Rig.Interactor.HeldDispenser != null)
                 Rig.Interactor.ReleaseWithVelocity(Vector2.zero);
             CleanupFallenIce();

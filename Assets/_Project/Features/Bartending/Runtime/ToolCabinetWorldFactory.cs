@@ -197,7 +197,7 @@ namespace Slainte.Bartending
             renderer.flipY = true;
 
             CapsuleCollider2D collider = root.AddComponent<CapsuleCollider2D>();
-            Bounds bounds = renderer.sprite.bounds;
+            Bounds bounds = BartendingArtFrame.ReferenceBounds(renderer.sprite);
             collider.direction = CapsuleDirection2D.Vertical;
             collider.size = new Vector2(
                 Mathf.Max(0.15f, bounds.size.x * 0.35f),
@@ -502,7 +502,7 @@ namespace Slainte.Bartending
     [DisallowMultipleComponent]
     public sealed class ShakerVisualLayer : MonoBehaviour
     {
-        private static readonly Vector2 SourceSize = new(310f, 590f);
+        private static readonly Vector2 SourceSize = new(BartendingArtFrame.Width, BartendingArtFrame.Height);
         private SpriteRenderer spriteRenderer;
 
         public ShakerVisualRole Role { get; private set; }
@@ -535,7 +535,7 @@ namespace Slainte.Bartending
             Rect pixels = Role == ShakerVisualRole.Strainer
                 ? new Rect(53f, 271f, 203f, 160f)
                 : new Rect(105f, 370f, 99f, 78f);
-            Bounds bounds = spriteRenderer.sprite.bounds;
+            Bounds bounds = BartendingArtFrame.ReferenceBounds(spriteRenderer.sprite);
             localRect = Rect.MinMaxRect(
                 Mathf.Lerp(bounds.min.x, bounds.max.x, pixels.xMin / SourceSize.x),
                 Mathf.Lerp(bounds.min.y, bounds.max.y, pixels.yMin / SourceSize.y),

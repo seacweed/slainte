@@ -419,14 +419,7 @@ namespace Slainte.Editor
             List<string> failures = new();
             ValidateTexture(ArtRoot + "tool_cabinet.png", 2560, 820, 4096, failures);
 
-            string[] toolFiles = Directory.GetFiles(Path.GetFullPath(ToolRoot), "*.png");
-            if (toolFiles.Length != 17)
-                failures.Add("Expected 17 tool textures but found " + toolFiles.Length + ".");
-            for (int i = 0; i < toolFiles.Length; i++)
-            {
-                string path = ToolRoot + Path.GetFileName(toolFiles[i]);
-                ValidateTexture(path, 310, 590, 2048, failures);
-            }
+            BartendingArtContractValidator.ValidateCabinetSprites(failures);
 
             string[] iceFiles = Directory.GetFiles(Path.GetFullPath(IceRoot), "*.png");
             if (iceFiles.Length != 3)
@@ -435,15 +428,6 @@ namespace Slainte.Editor
             {
                 string path = IceRoot + Path.GetFileName(iceFiles[i]);
                 ValidateTexture(path, 70, 70, 2048, failures);
-            }
-
-            string[] glassFiles = Directory.GetFiles(Path.GetFullPath(GlassRoot), "*.png");
-            if (glassFiles.Length != 16)
-                failures.Add("Expected 16 layered glass textures but found " + glassFiles.Length + ".");
-            for (int i = 0; i < glassFiles.Length; i++)
-            {
-                string path = GlassRoot + Path.GetFileName(glassFiles[i]);
-                ValidateTexture(path, 310, 590, 2048, failures);
             }
 
             ToolCabinetCatalog catalog =
