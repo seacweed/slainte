@@ -134,6 +134,8 @@ namespace Slainte.Bartending
                 paymentCurrency = authoredOrder.order.paymentCurrency,
                 applyProgressRewards = true, recordSale = true, clearCustomerOnComplete = true
             };
+            bool sectorCheck = Array.IndexOf(Environment.GetCommandLineArgs(), "-sectorCheck") >= 0;
+            if (sectorCheck) request.requestedRecipeId = "rec_001";
             int moneyBefore = GameProgress.Instance.CurrentMoney;
             int salesBefore = GameProgress.Instance.DayDrinkSalesCount;
             measuringEntry = !manualInspection;
@@ -148,6 +150,12 @@ namespace Slainte.Bartending
             Require(bootstrap.IsSessionReady, "GPU session did not become ready.");
             Checks.Add("authored customer arrival/order dialogue enters GPU crafting");
             var session = bootstrap.ActiveSession;
+            if (sectorCheck)
+            {
+                var checks = CheckSectorOrder(session);
+                while (checks.MoveNext()) yield return checks.Current;
+                yield break;
+            }
             var firstRig = session.Rig;
             var firstTarget = session.Rig.inputCamera.targetTexture;
             if (manualInspection)

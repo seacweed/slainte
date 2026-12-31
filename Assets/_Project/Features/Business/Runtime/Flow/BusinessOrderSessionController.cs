@@ -22,7 +22,13 @@ namespace Slainte.Business
         private BusinessBartendingBootstrap bartending;
         private BusinessOrderSessionUI ui;
         private BusinessOrderFlowSettings settings;
-        private CocktailOrderGenerator orderGenerator;
+        private CocktailOrderGenerator orderGenerator, sectorGenerator;
+        private CocktailOrderEvaluator legacyEvaluator, sectorEvaluator;
+        private SectorRecipeData sectorData;
+        private CocktailRecipeCatalog legacyRecipes;
+        private bool? usingSector;
+        private IngredientSelectionUI shelf;
+        private RecipeSearchUI book;
         private CocktailOrderEvaluator orderEvaluator;
         private TVBroadcastDatabase tvBroadcastDatabase;
         private GeneratedCocktailOrder currentOrder;
@@ -75,10 +81,11 @@ namespace Slainte.Business
                 return false;
             }
 
-            if (orderGenerator == null
-                || !orderGenerator.CanGenerateOrder(
+            var generator = SelectGenerator(order.orderType, order.requestedRecipeId, order.tags, out string resolvedId);
+            if (generator == null
+                || !generator.CanGenerateOrder(
                     order.orderType,
-                    order.requestedRecipeId,
+                    resolvedId,
                     order.tags))
             {
                 failureReason = tagOrder
@@ -176,9 +183,10 @@ namespace Slainte.Business
             currentRequest = request;
             completionCallback = onCompleted;
             completionDispatched = false;
-            currentOrder = orderGenerator?.GenerateOrder(
+            var generator = SelectGenerator(request.orderType, request.requestedRecipeId, request.requestedTags, out string resolvedId);
+            currentOrder = generator?.GenerateOrder(
                 currentRequest.orderType,
-                currentRequest.requestedRecipeId,
+                resolvedId,
                 currentRequest.requestedTags,
                 currentRequest.requestedConditionLabel);
             pendingResult = null;
@@ -206,6 +214,7 @@ namespace Slainte.Business
                 return true;
             }
 
+            ApplyMenu(generator == sectorGenerator);
             if (!currentRequest.presentOrder)
             {
                 BeginCrafting();
@@ -549,9 +558,32 @@ namespace Slainte.Business
             CocktailOrderTemplateCatalog templateCatalog = CocktailOrderCsvLoader.LoadTemplatesFromStreamingAssets(
                 "Data",
                 "order_templates.csv");
-            CocktailEvaluator evaluator = new CocktailEvaluator(recipeCatalog);
+            legacyRecipes = recipeCatalog;
+            sectorData = SectorRecipeData.Load(itemCatalog);
             orderGenerator = new CocktailOrderGenerator(recipeCatalog, templateCatalog);
-            orderEvaluator = new CocktailOrderEvaluator(evaluator);
+            sectorGenerator = new CocktailOrderGenerator(sectorData.Recipes, templateCatalog);
+            legacyEvaluator = new CocktailOrderEvaluator(new CocktailEvaluator(recipeCatalog));
+            sectorEvaluator = new CocktailOrderEvaluator(new CocktailEvaluator(sectorData.Recipes));
+            shelf = FindFirstObjectByType<IngredientSelectionUI>(FindObjectsInactive.Include);
+            book = FindFirstObjectByType<RecipeSearchUI>(FindObjectsInactive.Include);
+            ApplyMenu(SectorRecipeData.CurrentChapter);
+        }
+
+        private CocktailOrderGenerator SelectGenerator(CocktailOrderType type, string id,
+            System.Collections.Generic.IEnumerable<string> tags, out string target)
+        {
+            target = id;
+            return sectorData != null && sectorData.Resolve(SectorRecipeData.CurrentChapter, type, id, tags, out target)
+                ? sectorGenerator : orderGenerator;
+        }
+
+        private void ApplyMenu(bool useSector)
+        {
+            if (usingSector == useSector) return;
+            usingSector = useSector;
+            orderEvaluator = useSector ? sectorEvaluator : legacyEvaluator;
+            if (shelf != null) shelf.SetSector(useSector ? sectorData : null);
+            if (book != null) book.SetCatalog(useSector ? sectorData.Recipes : legacyRecipes);
         }
 
         private void HandleDialogueClosed()
@@ -670,6 +702,7 @@ namespace Slainte.Business
             pendingResult = null;
             servingTarget = null;
             submittedComposition = null;
+            ApplyMenu(SectorRecipeData.CurrentChapter);
             OrderCompleted?.Invoke(result);
             callback?.Invoke(result);
         }

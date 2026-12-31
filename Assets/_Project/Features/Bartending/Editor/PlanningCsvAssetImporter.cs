@@ -451,6 +451,9 @@ namespace Slainte.EditorTools
 
             List<CsvRow> itemRows = ReadCsv(itemCsvPath);
             List<CsvRow> recipeRows = ReadCsv(recipeCsvPath);
+            if (recipeRows.Any(row => row.Get("ID").StartsWith("rec_0", StringComparison.OrdinalIgnoreCase))
+                || itemRows.Any(row => row.Get("ID").StartsWith("item_0", StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidDataException("섹터 0 전용 CSV는 Slainte/Bartending/섹터 0 CSV 가져오기를 사용하세요.");
             PlanningCsvImportReport report = new PlanningCsvImportReport();
             Dictionary<string, List<IngredientImportRow>> ingredientsByRecipe =
                 ReadIngredients(ingredientCsvPath, out Dictionary<string, int> iceCountsByRecipe, report);

@@ -48,6 +48,7 @@ namespace Slainte.Bartending
         public string id;
         public string displayName;
         public string englishName;
+        public string pairedRecipeId;
         public int price;
         public int strangeCoinPrice;
         public bool isOrderable = true;

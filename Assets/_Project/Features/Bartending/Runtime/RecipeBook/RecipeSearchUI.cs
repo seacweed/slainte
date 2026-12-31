@@ -82,7 +82,9 @@ public class RecipeSearchUI : MonoBehaviour
 
     private RecipeSearchCategory _currentCategory;
     private DetailOrigin         _detailOrigin;
-    private List<CocktailRecipe> _allBookRecipes = new();
+    private CocktailRecipeCatalog _catalog;
+    public IReadOnlyList<CocktailRecipe> BookRecipes { get; private set; } = Array.Empty<CocktailRecipe>();
+    public IReadOnlyList<CocktailRecipe> SearchResults { get; private set; } = Array.Empty<CocktailRecipe>();
 
     void Awake()
     {
@@ -96,8 +98,8 @@ public class RecipeSearchUI : MonoBehaviour
         // 재료로 찾기는 아직 기능이 없어 시안대로 자리만 보여 주고 반응하지 않게 둔다.
         if (ingredientButton) ingredientButton.SetInteractable(false);
 
-        LoadRecipes();
-        ShowMain();
+        // A business session may have supplied its catalog before this view was enabled.
+        if (_catalog == null) SetCatalog(null);
     }
 
     private static void BindScreenClick(UnityEngine.UI.Button button, Action onClick)
@@ -111,15 +113,20 @@ public class RecipeSearchUI : MonoBehaviour
         });
     }
 
-    private void LoadRecipes()
+    public void SetCatalog(CocktailRecipeCatalog catalog)
     {
-        ItemDefCatalog itemCatalog = ItemDefCatalog.LoadFromResources(
-            ProjectResourcePaths.BartendingItems);
-        CocktailRecipeCatalog catalog = CocktailRecipeDataLoader.LoadDefault(itemCatalog);
-        _allBookRecipes = catalog.Recipes
+        _catalog = catalog ?? CocktailRecipeDataLoader.LoadDefault(
+            ItemDefCatalog.LoadFromResources(ProjectResourcePaths.BartendingItems));
+        BookRecipes = _catalog.Recipes
             .Where(recipe => recipe != null && recipe.appearsInRecipeBook)
             .OrderBy(recipe => recipe.id, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+            .ToArray();
+
+        ClearContent(optionsContent);
+        ClearContent(resultsContent);
+        if (resultsTitleText) resultsTitleText.text = string.Empty;
+        if (recipeDetailUI) recipeDetailUI.Bind(null);
+        ShowMain();
     }
 
     // Called by RecipeBookUI only when the book transitions from disabled back to enabled
@@ -130,7 +137,8 @@ public class RecipeSearchUI : MonoBehaviour
 
     public void ShowMain()
     {
-        if (searchInputField) searchInputField.text = string.Empty;
+        SearchResults = Array.Empty<CocktailRecipe>();
+        if (searchInputField) searchInputField.SetTextWithoutNotify(string.Empty);
         ClearContent(searchResultsContent);
         SetSearchActive(false);
         SetViews(main: true, category: false, results: false, detail: false);
@@ -138,6 +146,7 @@ public class RecipeSearchUI : MonoBehaviour
 
     public void ShowCategory(RecipeSearchCategory category)
     {
+        SearchResults = Array.Empty<CocktailRecipe>();
         _currentCategory = category;
 
         CategoryHeaderConfig header = categoryHeaders.FirstOrDefault(c => c.category == category);
@@ -162,13 +171,14 @@ public class RecipeSearchUI : MonoBehaviour
         }
 
         SetSearchActive(true);
-        List<CocktailRecipe> matches = _allBookRecipes
-            .Where(recipe => !string.IsNullOrEmpty(recipe.displayName)
-                && recipe.displayName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
-            .ToList();
+        var matches = BookRecipes.Where(recipe =>
+            Matches(recipe.displayName, query) || Matches(recipe.englishName, query)).ToArray();
         PopulateRecipeList(searchResultsContent, matches, recipe => ShowDetail(recipe, DetailOrigin.SearchInline));
         SetViews(main: true, category: false, results: false, detail: false);
     }
+
+    private static bool Matches(string name, string query) =>
+        !string.IsNullOrWhiteSpace(name) && name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
 
     private void SetSearchActive(bool active)
     {
@@ -179,30 +189,39 @@ public class RecipeSearchUI : MonoBehaviour
     private void PopulateOptions(RecipeSearchCategory category)
     {
         ClearContent(optionsContent);
-        if (!optionButtonPrefab || !optionsContent || !tagPalette) return;
+        if (!optionButtonPrefab || !optionsContent) return;
 
-        List<TasteMoodTagPaletteDef.TagColorEntry> entries =
-            category == RecipeSearchCategory.Mood ? tagPalette.moodEntries : tagPalette.tasteEntries;
+        // Keep the authored order where possible. A new sector may contain tags
+        // that were never in the palette, while hidden recipes must not add options.
+        var tags = new HashSet<string>(BookRecipes.SelectMany(recipe => Tags(recipe, category)),
+            StringComparer.OrdinalIgnoreCase);
+        var palette = category == RecipeSearchCategory.Mood ? tagPalette?.moodEntries : tagPalette?.tasteEntries;
+        if (palette != null)
+            foreach (var entry in palette)
+                if (entry != null && tags.Remove(entry.tag))
+                    AddOption(entry.tag);
 
-        foreach (TasteMoodTagPaletteDef.TagColorEntry entry in entries)
+        foreach (string tag in tags.OrderBy(tag => tag, StringComparer.OrdinalIgnoreCase))
+            AddOption(tag);
+
+        void AddOption(string tag)
         {
-            if (entry == null) continue;
-            RecipeSearchOptionButton option = Instantiate(optionButtonPrefab, optionsContent);
-            option.Setup(entry.tag, _ => OnTagSelected(category, entry));
+            if (string.IsNullOrWhiteSpace(tag)) return;
+            var option = Instantiate(optionButtonPrefab, optionsContent);
+            option.Setup(tag, selected => OnTagSelected(category, selected));
         }
     }
 
-    private void OnTagSelected(RecipeSearchCategory category, TasteMoodTagPaletteDef.TagColorEntry entry)
+    private static HashSet<string> Tags(CocktailRecipe recipe, RecipeSearchCategory category) =>
+        category == RecipeSearchCategory.Mood ? recipe.moodTags : recipe.tasteTags;
+
+    private void OnTagSelected(RecipeSearchCategory category, string tag)
     {
         SlainteSfx.Play("sfx_click_screen");
-        List<CocktailRecipe> matches = _allBookRecipes
-            .Where(recipe => category == RecipeSearchCategory.Mood
-                ? recipe.moodTags.Contains(entry.tag)
-                : recipe.tasteTags.Contains(entry.tag))
-            .ToList();
+        var matches = BookRecipes.Where(recipe => Tags(recipe, category).Contains(tag)).ToArray();
         PopulateRecipeList(resultsContent, matches, recipe => ShowDetail(recipe, DetailOrigin.CategoryResults));
 
-        if (resultsTitleText) resultsTitleText.text = entry.tag;
+        if (resultsTitleText) resultsTitleText.text = tag;
 
         SetViews(main: false, category: false, results: true, detail: false);
     }
@@ -214,6 +233,8 @@ public class RecipeSearchUI : MonoBehaviour
 
     private void ShowDetail(CocktailRecipe recipe, DetailOrigin origin)
     {
+        // A button from the previous catalog can still exist until the end of the frame.
+        if (recipe == null || !recipe.appearsInRecipeBook || !BookRecipes.Contains(recipe)) return;
         SlainteSfx.Play("sfx_click_screen");
         _detailOrigin = origin;
         recipeDetailUI?.Bind(recipe);
@@ -233,8 +254,9 @@ public class RecipeSearchUI : MonoBehaviour
         }
     }
 
-    private void PopulateRecipeList(Transform content, List<CocktailRecipe> recipes, Action<CocktailRecipe> onClick)
+    private void PopulateRecipeList(Transform content, IReadOnlyList<CocktailRecipe> recipes, Action<CocktailRecipe> onClick)
     {
+        SearchResults = recipes;
         ClearContent(content);
         if (!content || !recipeListItemPrefab) return;
 
@@ -257,6 +279,10 @@ public class RecipeSearchUI : MonoBehaviour
     {
         if (!content) return;
         for (int i = content.childCount - 1; i >= 0; i--)
-            Destroy(content.GetChild(i).gameObject);
+        {
+            var child = content.GetChild(i).gameObject;
+            child.SetActive(false);
+            Destroy(child);
+        }
     }
 }

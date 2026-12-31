@@ -1,0 +1,19 @@
+ID,Name,Name_eng,재료,재료1,재료1 용량,재료2,재료2 용량,재료3,재료3 용량,재료4,재료4 용량,가니쉬,얼음 유무
+rec_001,바하 니트,Beatha Neat,바하 위스키 30ml,item_1012 바하,30,,,,,,,,X
+rec_002,바하 온더락,Beatha On the Rocks,바하 위스키 30ml,item_1012 바하,30,,,,,,,,O
+rec_003,바하 더블,Beatha Neat Double,바하 위스키 60ml,item_1012 바하,60,,,,,,,,X
+rec_004,바하 온더락 더블,Beatha On the Rocks Double,바하 위스키 60ml,item_1012 바하,60,,,,,,,,O
+rec_005,조니 독스 니트,Johnny Dogs Neat,조니 독스 위스키 30ml,item_1010 조니 독스,30,,,,,,,,X
+rec_006,조니 독스 온더락,Johnny Dogs On the Rocks,조니 독스 위스키 30ml,item_1010 조니 독스,30,,,,,,,,O
+rec_007,조니 독스 더블,Johnny Dogs Double,조니 독스 위스키 60ml,item_1010 조니 독스,60,,,,,,,,X
+rec_008,조니 독스 온더락 더블,Johnny Dogs On the Rocks Double,조니 독스 위스키 60ml,item_1010 조니 독스,60,,,,,,,,O
+rec_009,번햄 버번 니트,Burnham Bourbon Neat,번햄 버번 위스키 30ml,item_1011 번햄 버번,30,,,,,,,,X
+rec_010,번햄 버번 온더락,Burnham Bourbon On the Rocks,번햄 버번 위스키 30ml,item_1011 번햄 버번,30,,,,,,,,O
+rec_011,번햄 버번 더블,Burnham Bourbon Double,번햄 버번 위스키 60ml,item_1011 번햄 버번,60,,,,,,,,X
+rec_012,번햄 버번 온더락 더블,Burnham Bourbon On the Rocks Double,번햄 버번 위스키 60ml,item_1011 번햄 버번,60,,,,,,,,O
+rec_013,브리즈 니트,Breeze Neat,브리즈 보드카 30ml,item_1009 브리즈 보드카,30,,,,,,,,X
+rec_014,브리즈 온더락,Breeze On the Rocks,브리즈 보드카 30ml,item_1009 브리즈 보드카,30,,,,,,,,O
+rec_015,브리즈 더블,Breeze Neat Double,브리즈 보드카 60ml,item_1009 브리즈 보드카,60,,,,,,,,X
+rec_016,브리즈 온더락 더블,Breeze On the Rocks Double,브리즈 보드카 60ml,item_1009 브리즈 보드카,60,,,,,,,,O
+rec_017,갓레이디,God Lady,"코튼 30ml, 브리즈 보드카 30ml",item_1006 코튼,30,item_1009 브리즈 보드카,30,,,,,,O
+rec_018,갓로드,God Lord,"코튼 30ml, 조니 독스 위스키 30ml",item_1006 코튼,30,item_1010 조니 독스,30,,,,,,O

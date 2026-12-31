@@ -254,6 +254,16 @@ namespace Slainte.Bartending
             BuildRows();
         }
 
+        private SectorRecipeData sector;
+        public void SetSector(SectorRecipeData data)
+        {
+            if (sector == data) return;
+            sector = data;
+            if (!initialized) return;
+            RebuildRowsIfUnlockChanged();
+            RefreshAllAvailability();
+        }
+
         private void CollectUnlockedDefinitions(List<LiquorBottleDef> result)
         {
             result.Clear();
@@ -267,6 +277,7 @@ namespace Slainte.Bartending
                 if (definition == null || definition.category == null)
                     continue;
 
+                if (sector != null && !sector.ContainsItem(definition.InventoryId)) continue;
                 bool unlocked = string.IsNullOrEmpty(definition.unlockFlagKey)
                     || (progress != null && progress.HasFlag(definition.unlockFlagKey));
                 if (unlocked)
@@ -303,7 +314,10 @@ namespace Slainte.Bartending
             for (int i = 0; i < rows.Count; i++)
             {
                 if (rows[i].Rect != null)
+                {
+                    rows[i].Rect.gameObject.SetActive(false);
                     Destroy(rows[i].Rect.gameObject);
+                }
             }
             rows.Clear();
             slotsByInventoryId.Clear();

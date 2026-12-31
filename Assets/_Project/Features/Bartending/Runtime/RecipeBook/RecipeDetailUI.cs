@@ -4,10 +4,10 @@ using UnityEngine.UI;
 using TMPro;
 using Slainte.Bartending;
 
-// 레시피 상세 화면: 이름/도수, 칵테일 이미지, 분위기 칩(최대 2개, 아래 칸부터), 재료 라벨+양, 설명을 채운다.
+// 상세 화면의 기존 칩 두 칸을 맛과 분위기 표시에 사용한다.
 public class RecipeDetailUI : MonoBehaviour
 {
-    private const int MaxMoodChips = 2;
+    private const int MaxTagChips = 2;
 
     [Header("Header")]
     [SerializeField] private Image    iconImage;
@@ -33,19 +33,20 @@ public class RecipeDetailUI : MonoBehaviour
     public void Bind(CocktailRecipe recipe)
     {
         ClearSpawned();
-        if (recipe == null) return;
+        if (recipe != null && !recipe.appearsInRecipeBook) recipe = null;
 
         if (iconImage)
         {
-            iconImage.sprite = recipe.icon;
-            iconImage.enabled = recipe.icon != null;
+            iconImage.sprite = recipe?.icon;
+            iconImage.enabled = iconImage.sprite != null;
         }
-        if (nameText) nameText.text = recipe.displayName;
-        if (abvText) abvText.text = $"ALC {recipe.expectedAbvPercent:0.0}%";
-        if (descriptionText) descriptionText.text = recipe.description;
+        if (nameText) nameText.text = recipe?.displayName ?? string.Empty;
+        if (abvText) abvText.text = recipe == null ? string.Empty : $"ALC {recipe.expectedAbvPercent:0.0}%";
+        if (descriptionText) descriptionText.text = recipe?.description ?? string.Empty;
+        if (recipe == null) return;
 
         PopulateIngredients(recipe);
-        PopulateMoodChips(recipe.moodTags);
+        PopulateTagChips(recipe);
     }
 
     private void PopulateIngredients(CocktailRecipe recipe)
@@ -68,30 +69,40 @@ public class RecipeDetailUI : MonoBehaviour
         return defaultIngredientLabel;
     }
 
-    // 맛은 표시하지 않고 분위기만 표시한다. 칸은 아래부터 채우므로, 레이아웃이 위→아래로 쌓는 점을 이용해
-    // 나중에 만든 칩을 맨 앞으로 보낸다(첫 태그가 항상 맨 아래 칸).
-    private void PopulateMoodChips(IEnumerable<string> tags)
+    private void PopulateTagChips(CocktailRecipe recipe)
     {
-        if (!moodChipContent || !moodChipPrefab || tags == null) return;
+        if (!moodChipContent || !moodChipPrefab) return;
 
+        // 단일 태그 레시피는 위에 맛, 아래에 분위기를 표시한다.
+        // 기존 복수 태그 레시피는 원래의 분위기 두 칸을 유지한다.
+        bool singlePair = recipe.tasteTags.Count == 1 && recipe.moodTags.Count == 1;
         int count = 0;
-        foreach (string tag in tags)
+        foreach (string tag in recipe.moodTags)
         {
-            if (count >= MaxMoodChips) break;
             if (string.IsNullOrWhiteSpace(tag)) continue;
+            AddChip(singlePair ? $"분위기 {tag}" : tag);
+            if (++count >= MaxTagChips) break;
+        }
+        if (singlePair)
+            foreach (string tag in recipe.tasteTags) AddChip($"맛 {tag}");
 
+        void AddChip(string text)
+        {
             RecipeTagChipUI chip = Instantiate(moodChipPrefab, moodChipContent);
-            chip.Setup(tag);
+            chip.Setup(text);
             chip.transform.SetAsFirstSibling();
             _spawned.Add(chip.gameObject);
-            count++;
         }
     }
 
     private void ClearSpawned()
     {
         foreach (GameObject go in _spawned)
-            if (go) Destroy(go);
+        {
+            if (!go) continue;
+            go.SetActive(false);
+            Destroy(go);
+        }
         _spawned.Clear();
     }
 }

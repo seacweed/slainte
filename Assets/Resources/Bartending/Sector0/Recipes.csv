@@ -1,0 +1,19 @@
+ID,Name,Name_eng,가니쉬,분위기,맛,제작 방식,ABV,얼음 유무,잔,텍스트,레시피북 노출 여부,기본/더블 짝,기존 ID
+rec_001,바하 니트,Beatha Neat,-,포근한,씁쓸함_Bitterness,빌드,40,X,락 글라스,위스키를 잔 <b>락 글라스</b>에 따라 서빙.,O,rec_003,rec_1018
+rec_002,바하 온더락,Beatha Rocks,-,포근한,씁쓸함_Bitterness,빌드,40,O,락 글라스,위스키를 잔 <b>락 글라스</b>에 따라 <b>얼음</b>과 함께 서빙.,O,rec_004,rec_1019
+rec_003,바하 더블,Beatha Neat Double,-,포근한,씁쓸함_Bitterness,빌드,40,X,락 글라스,-,X,rec_001,
+rec_004,바하 온더락 더블,Beatha On the Rocks Double,-,포근한,씁쓸함_Bitterness,빌드,40,O,락 글라스,-,X,rec_002,
+rec_005,조니 독스 니트,Johnny Dogs Neat,-,고급스러운,씁쓸함_Bitterness,빌드,40,X,락 글라스,위스키를 잔 <b>락 글라스</b>에 따라 서빙.,O,rec_007,rec_1014
+rec_006,조니 독스 온더락,Johnny Dogs Rocks,-,고급스러운,씁쓸함_Bitterness,빌드,40,O,락 글라스,위스키를 잔 <b>락 글라스</b>에 따라 <b>얼음</b>과 함께 서빙.,O,rec_008,rec_1015
+rec_007,조니 독스 더블,Johnny Dogs Double,-,고급스러운,씁쓸함_Bitterness,빌드,40,X,락 글라스,-,X,rec_005,
+rec_008,조니 독스 온더락 더블,Johnny Dogs Rocks Double,-,고급스러운,씁쓸함_Bitterness,빌드,40,O,락 글라스,-,X,rec_006,
+rec_009,번햄 버번 니트,Burnham Bourbon Neat,-,정열적인,달콤함_Sweetness,빌드,45,X,락 글라스,위스키를 잔 <b>락 글라스</b>에 따라 서빙.,O,rec_011,rec_1016
+rec_010,번햄 버번 온더락,Burnham Bourbon Rocks,-,정열적인,달콤함_Sweetness,빌드,45,O,락 글라스,위스키를 잔 <b>락 글라스</b>에 따라 <b>얼음</b>과 함께 서빙.,O,rec_012,rec_1017
+rec_011,번햄 버번 더블,Burnham Bourbon Double,-,정열적인,달콤함_Sweetness,빌드,45,X,락 글라스,-,X,rec_009,
+rec_012,번햄 버번 온더락 더블,Burnham Bourbon Rocks,-,정열적인,달콤함_Sweetness,빌드,45,O,락 글라스,-,X,rec_010,
+rec_013,브리즈 니트,Breeze Neat,-,깔끔한,무맛_Neutral,빌드,40,X,락 글라스,보드카를 잔 <b>락 글라스</b>에 따라 서빙.,O,rec_015,rec_1020
+rec_014,브리즈 온더락,Breeze Rocks,-,깔끔한,무맛_Neutral,빌드,40,O,락 글라스,보드카를 잔 <b>락 글라스</b>에 따라 <b>얼음</b>과 함께 서빙.,O,rec_016,rec_1021
+rec_015,브리즈 더블,Breeze Neat Double,-,깔끔한,무맛_Neutral,빌드,40,X,락 글라스,-,X,rec_013,
+rec_016,브리즈 온더락 더블,Breeze Rocks Double,-,깔끔한,무맛_Neutral,빌드,40,O,락 글라스,-,X,rec_014,
+rec_017,갓레이디,God Lady,-,고급스러운,달큰함_Honeyed,스터,30,O,락 글라스,재료를 모두 <b>스터</b> 한 후 <b>락 글라스</b>에 담을 것.  <b>얼음</b>과 함께 서빙.,O,,rec_1003
+rec_018,갓로드,God Lord,-,고급스러운,달큰함_Honeyed,스터,30,O,락 글라스,재료를 모두 <b>스터</b> 한 후 <b>락 글라스</b>에 담을 것.  <b>얼음</b>과 함께 서빙.,O,,rec_1004

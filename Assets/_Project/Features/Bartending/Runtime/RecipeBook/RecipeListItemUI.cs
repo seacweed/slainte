@@ -12,21 +12,28 @@ public class RecipeListItemUI : MonoBehaviour
     [SerializeField] private TMP_Text nameText;
     [SerializeField] private Button   button;
 
-    void Awake()
-    {
-        if (!button) button = GetComponent<Button>();
-    }
-
     public void Setup(CocktailRecipe recipe, Action<CocktailRecipe> onClick)
     {
-        if (recipe == null) return;
+        if (recipe == null || !recipe.appearsInRecipeBook)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
+
+        // Setup may run before Awake under the inactive category results view.
+        if (!button) button = GetComponent<Button>();
 
         if (icon)
         {
             icon.sprite = recipe.icon;
             icon.enabled = recipe.icon != null;
         }
-        if (nameText) nameText.text = recipe.displayName;
+        if (nameText)
+        {
+            nameText.fontSizeMax = nameText.fontSize;
+            nameText.enableAutoSizing = true;
+            nameText.text = recipe.displayName;
+        }
 
         if (button)
         {

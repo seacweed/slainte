@@ -1,0 +1,6 @@
+ID,Name,Name_eng,대분류,소분류,ABV,Size(ml),기본 소지 개수,가격,RGBA,기존 ID
+item_001,바하,Beatha,스피릿_Spirit,위스키_Whiskey,40,-,-,-,FF8F26CC,item_1012
+item_002,조니 독스,Johnny Dogs,스피릿_Spirit,위스키_Whiskey,40,-,-,-,A95107CC,item_1010
+item_003,번햄 버번,Burnham Bourbon,스피릿_Spirit,위스키_Whiskey,45,-,-,-,F85405CC,item_1011
+item_004,브리즈 보드카,Breeze Vodka,스피릿_Spirit,보드카_Vodka,40,-,-,-,FFFFFF33,item_1009
+item_005,코튼,Cotton,리큐르_liquor,견과류 리큐르_Nut liqueur,20,-,-,-,E35700CC,item_1006
