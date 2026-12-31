@@ -23,6 +23,7 @@ namespace Slainte.Bartending
         public Sprite shelfInSprite;
         [Tooltip("Single image shown on the tool shelf while taken out. Expected artwork suffix: _dis.")]
         public Sprite shelfDisabledSprite;
+        [Tooltip("바스푼은 원본과 같은 크기와 피벗의 회전 이미지 3장을 순서대로 지정하세요. 비우면 기존 스푼 그림으로 회전합니다.")]
         public Sprite[] stateSprites = Array.Empty<Sprite>();
         public Sprite[] iceSprites = Array.Empty<Sprite>();
         public GameObject worldPrefab;

@@ -278,7 +278,11 @@ namespace Slainte.Bartending
             }
         }
 
-        internal void SetRecipeTechniques(CocktailTechnique required) => overlay.RequiredTechniques = required;
+        internal void SetRecipeTechniques(CocktailTechnique required, IceRequirement shakeIce)
+        {
+            overlay.RequiredTechniques = required;
+            overlay.ShakeIceRequirement = shakeIce;
+        }
 
         public void BeginCrafting()
         {
@@ -292,7 +296,7 @@ namespace Slainte.Bartending
             Viewport.SetInputRegistration(true);
             dispenserPresentation?.Update(CanShowDispenser, true, 0);
             Viewport.SetOutputVisible(modulesReady);
-            overlay.RequiredTechniques = CocktailTechnique.None;
+            SetRecipeTechniques(CocktailTechnique.None, IceRequirement.Any);
             overlay.gameObject.SetActive(true);
             SetSuspended(false);
             Rig.Interactor.enabled = true;

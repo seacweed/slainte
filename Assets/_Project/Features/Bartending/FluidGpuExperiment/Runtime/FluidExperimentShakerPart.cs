@@ -142,7 +142,7 @@ namespace Slainte.Bartending.FluidGpuExperiment
             Owner.RefreshShakerClosure();
         }
 
-        public bool TryAttach()
+        internal bool CanAttach()
         {
             if (Owner == null || Owner.IsHeld || IsAttached) return false;
             Transform carrier;
@@ -162,7 +162,12 @@ namespace Slainte.Bartending.FluidGpuExperiment
                 ? Owner.LocalToWorld(localPosition) : Owner.ShakerStrainer.PartPoint(localPosition);
             float scale = Mathf.Max(Mathf.Abs(carrier.lossyScale.x), Mathf.Abs(carrier.lossyScale.y));
             float attachmentDistance = Owner.shakerProfile != null ? Mathf.Max(.001f, Owner.shakerProfile.attachmentDistance) : .28f;
-            if (Vector2.Distance(Position, target) > attachmentDistance * scale) return false;
+            return Vector2.Distance(Position, target) <= attachmentDistance * scale;
+        }
+
+        public bool TryAttach()
+        {
+            if (!CanAttach()) return false;
             if (Role == FluidExperimentShakerPartRole.Strainer) AttachToBody();
             else AttachToStrainer();
             Owner.RefreshShakerClosure();

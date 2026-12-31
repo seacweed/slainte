@@ -234,6 +234,12 @@ namespace Slainte.Bartending
             Require(stock != null, "Bottle inventory definition missing.");
             var tropicalJuice = shopCatalog.bottles.FirstOrDefault(d => d?.item != null && d.item.id == "item_1001");
             Require(tropicalJuice != null, "Tropical Juice is missing from the production shelf.");
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-mixQA") >= 0)
+            {
+                var layeringTests = CheckLayering(session, worldRect, tropicalJuice.item);
+                while (layeringTests.MoveNext()) yield return layeringTests.Current;
+                yield break;
+            }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-physicsAudit") >= 0)
             {
                 var failures = new System.Collections.Generic.List<string>();
@@ -256,6 +262,7 @@ namespace Slainte.Bartending
             while (breaks.MoveNext()) yield return breaks.Current;
             CheckSizePreview(session, tropicalJuice, worldRect);
             CheckProductionControls(session, tropicalJuice, worldRect);
+            CheckSpoonSpin(session, worldRect);
             var stirProgress = CheckStirProgress(session, tropicalJuice.item, worldRect);
             while (stirProgress.MoveNext()) yield return stirProgress.Current;
             var shakerReview = CheckShakerReview(session, tropicalJuice, worldRect);

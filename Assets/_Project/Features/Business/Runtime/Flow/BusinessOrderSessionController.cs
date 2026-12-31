@@ -678,7 +678,8 @@ namespace Slainte.Business
             if (State != BusinessOrderSessionState.Crafting)
                 return;
 
-            bartending.SetRecipeTechniques(currentOrder?.RequiredTechniques ?? CocktailTechnique.None);
+            bartending.SetRecipeTechniques(currentOrder?.RequiredTechniques ?? CocktailTechnique.None,
+                currentOrder?.ShakeIceRequirement ?? IceRequirement.Any);
             StopCraftingPreparationTimeout();
         }
 

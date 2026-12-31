@@ -178,6 +178,130 @@ namespace Slainte.Bartending
                 liquid.ResetSimulation();
                 world.SimulationSuspended = suspended;
             }
+
+            try
+            {
+                CheckShakerStorage(session, juice, rect.center, Tick, Log);
+            }
+            finally
+            {
+                world.SimulationSuspended = suspended;
+            }
+        }
+
+        private void CheckShakerStorage(GpuCraftingSession session, LiquorBottleDef juice, Vector2 center,
+            System.Action<int> tick, System.Action<string> log)
+        {
+            const string id = "tool_cobbler_shaker";
+            const int ml = 20;
+            var rig = session.Rig;
+            var world = rig.World;
+            var input = rig.Interactor;
+            var liquid = rig.Liquid;
+            var supply = session.Supply;
+            Require(supply.TryTakeTool(id, center, out var reason), reason);
+            var shaker = input.Held;
+            uint vesselId = shaker.Id;
+            var cap = shaker.ShakerCap;
+            var strainer = shaker.ShakerStrainer;
+            FluidExperimentBody ice = null;
+
+            void Detach(FluidExperimentShakerPart part)
+            {
+                Require(input.PickPart(part, part.Position), $"Cannot pick up {part.Role} for shelf return.");
+                Require(!supply.IsHeldTool(), "Shelf interception blocked manual assembly.");
+                var side = part == cap ? Vector2.left : Vector2.right;
+                var point = shaker.LocalToWorld(part.HomeLocalPosition + side * 1.6f);
+                part.MoveToPointer(point);
+                Require(supply.IsHeldTool() && !supply.CanReturnHeldTool()
+                    && !supply.TryReturnTool(out string refusal) && refusal.Contains("본체") && input.HeldPart == part,
+                    "A loose part could be stored independently or the shelf did not explain how to return it.");
+                Require(input.Drop(point) && !part.IsAttached && part.Body.simulated, $"Failed to detach {part.Role}.");
+            }
+
+            void RoundTrip(string label, Vector2 position, int progress)
+            {
+                var before = shaker.ShakerClosure;
+                Require(supply.CanReturnHeldTool() && shaker.ShakerClosure == before, "Return preview altered the shaker.");
+                Require(supply.TryReturnTool(out string message), message);
+                Require(shaker.IsStored && ice.IsStored && !world.Items.Contains(shaker) && !world.Items.Contains(ice)
+                    && !cap.gameObject.activeInHierarchy && !strainer.gameObject.activeInHierarchy
+                    && !supply.TryReturnTool(out _), "A stored assembly remained in play or could be returned twice.");
+                tick(2);
+                Require(supply.TryTakeTool(id, position, out message), message);
+                liquid.ReadbackNow();
+                int restored = world.Cocktails.ShakePercent(shaker);
+                float volume = liquid.VolumeIn(vesselId);
+                log($"storage {label}: {before} -> {shaker.ShakerClosure}, ml={volume:F2}, ice={ice.ContainingVesselId}, shake={progress}->{restored}%");
+                Require(input.Held == shaker && shaker.Id == vesselId && shaker.HasCap && shaker.sealedVessel
+                    && shaker.ShakerCap == cap && shaker.ShakerStrainer == strainer
+                    && cap.transform.parent == strainer.transform && strainer.transform.parent == shaker.transform
+                    && cap.isActiveAndEnabled && strainer.isActiveAndEnabled && !cap.Body.simulated && !strainer.Body.simulated
+                    && shaker.GetComponentsInChildren<FluidExperimentShakerPart>(true).Length == 2,
+                    $"Shelf failed to restore exactly the original assembled parts ({label}).");
+                Require(world.Items.Count(body => body == shaker) == 1 && world.Items.Count(body => body == ice) == 1
+                    && ice.ContainingVesselId == vesselId && !ice.IsStored && ice.isActiveAndEnabled
+                    && Mathf.Abs(volume - ml) < .01f && restored == progress,
+                    $"Shelf changed vessel identity, liquid, ice or progress ({label}).");
+                input.ReleaseWithVelocity(Vector2.zero);
+                Require(!supply.TryTakeTool(id, center, out _), "Shelf issued a second shaker while the first was deployed.");
+            }
+
+            try
+            {
+                input.ReleaseWithVelocity(Vector2.zero);
+                Detach(cap);
+                Detach(strainer);
+                ice = rig.Spawn(world.Dispenser.icePrefab, shaker.LocalToWorld(Vector2.down * .9f));
+                ice.MarkPlaced();
+                world.RefreshIceContainment();
+                Require(ice.ContainingVesselId == vesselId && input.Pick(shaker, shaker.Position), "Storage fixture ice or pickup failed.");
+                Require(Mathf.Abs(liquid.Fill(shaker, juice.item, ml) - ml) < .01f, "Storage fixture fill failed.");
+                Require(!supply.CanReturnHeldTool() && !supply.TryReturnTool(out reason) && !string.IsNullOrEmpty(reason)
+                    && input.Held == shaker && !cap.IsAttached && !strainer.IsAttached, "Pending liquid failed to block shelf return cleanly.");
+                tick(40);
+                RoundTrip("both loose", center + Vector2.right * .3f, 0);
+
+                Require(input.Pick(shaker, shaker.Position), "Cannot pick up restored shaker.");
+                Vector2 origin = shaker.Position;
+                for (int i = 1; i <= 16; i++)
+                {
+                    shaker.SetHeldPose(origin + Vector2.up * (.10f * Mathf.Sin(i * Mathf.PI / 2f)), 0);
+                    shaker.ApplyHeldPose();
+                    tick(1);
+                }
+                liquid.ReadbackNow();
+                int progress = world.Cocktails.ShakePercent(shaker);
+                Require(progress > 0 && progress < 100, $"Expected partial shake progress, got {progress}%.");
+                input.ReleaseWithVelocity(Vector2.zero);
+                Detach(cap);
+                Require(input.Pick(shaker, shaker.Position), "Cannot pick up uncapped shaker.");
+                RoundTrip("cap loose", center, progress);
+                Detach(strainer);
+                Require(cap.IsAttached && input.Pick(shaker, shaker.Position), "Cannot pick up shaker with detached lid assembly.");
+                RoundTrip("cap on loose strainer", center + Vector2.left * .3f, progress);
+                Require(input.Pick(shaker, shaker.Position), "C-key fixture pickup failed.");
+                foreach (var expected in new[] { FluidExperimentShakerClosure.Straining, FluidExperimentShakerClosure.Open,
+                    FluidExperimentShakerClosure.Closed, FluidExperimentShakerClosure.Straining })
+                {
+                    shaker.CycleShakerClosure();
+                    Require(shaker.ShakerClosure == expected, "C-key closure order changed.");
+                }
+                RoundTrip("C-key cap removal", center, progress);
+                Checks.Add("shaker cabinet returns recover original parts, retain 20 ml, ice and partial shake progress, and prevent duplicate pickup");
+                log("PASS " + Checks.Last());
+            }
+            finally
+            {
+                input.ReleaseWithVelocity(Vector2.zero);
+                if (ice != null)
+                {
+                    ice.gameObject.SetActive(false);
+                    Destroy(ice.gameObject);
+                }
+                liquid.ResetSimulation();
+                if (!shaker.IsStored && input.Pick(shaker, shaker.Position)) supply.TryReturnTool(out _);
+            }
         }
     }
 }

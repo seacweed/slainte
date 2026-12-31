@@ -38,7 +38,8 @@ namespace Slainte.Bartending
         public bool IsSessionReady => craftingActive && session != null && session.Ready;
         public int SessionBottleCount => session?.Supply?.DeployedCount ?? 0;
         public GpuCraftingSession ActiveSession => craftingActive ? session : null;
-        internal void SetRecipeTechniques(CocktailTechnique required) => ActiveSession?.SetRecipeTechniques(required);
+        internal void SetRecipeTechniques(CocktailTechnique required, IceRequirement shakeIce = IceRequirement.Any)
+            => ActiveSession?.SetRecipeTechniques(required, shakeIce);
         public bool IsGpuPrepared => session != null && session.IsPrepared;
         public event Action<string> StockChanged;
         public event Action SessionReady, SessionDestroyed;

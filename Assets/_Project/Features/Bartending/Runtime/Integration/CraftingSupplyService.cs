@@ -24,6 +24,7 @@ namespace Slainte.Bartending
             public FluidExperimentBody prefab;
             public FluidExperimentBody instance;
             public FluidExperimentBreakableGlass glass;
+            public ToolDef tool;
             public bool Available => instance == null || instance.IsStored || (glass != null && glass.IsBroken);
         }
 
@@ -258,17 +259,17 @@ namespace Slainte.Bartending
                             ToolKind.IceBucket => LabItemKind.IceBucket,
                             _ => null
                         };
-                        if (kind.HasValue) AddCabinet(tool.StableId, FindBody(kind.Value));
+                        if (kind.HasValue) AddCabinet(tool.StableId, FindBody(kind.Value), tool);
                     }
             }
             foreach (var entry in cabinet)
                 ToolAvailabilityChanged?.Invoke(entry.Key, entry.Value.Available);
         }
 
-        private void AddCabinet(string id, FluidExperimentBody prefab)
+        private void AddCabinet(string id, FluidExperimentBody prefab, ToolDef tool = null)
         {
             if (prefab == null) { Debug.LogError("[GpuCrafting] Missing cabinet mapping: " + id); return; }
-            cabinet.Add(id, new CabinetEntry { prefab = prefab });
+            cabinet.Add(id, new CabinetEntry { prefab = prefab, tool = tool });
             if (prefab.TryGetComponent(out FluidExperimentBreakableGlass glass) && glass.profile != null)
                 rig.World.PrepareFallingShards(glass.profile);
         }
@@ -287,8 +288,8 @@ namespace Slainte.Bartending
         {
             using var measurement = Slainte.Bartending.GpuCraftingDiagnostics.Measure(Slainte.Bartending.GpuCraftingDiagnostics.Stage.TakeTool);
             failure = string.Empty;
-            if (HasHeldItem()) { failure = "Put down the item already held before taking a tool."; return false; }
-            if (!cabinet.TryGetValue(id, out var entry)) { failure = "No GPU cabinet mapping is ready for " + id; return false; }
+            if (HasHeldItem()) { failure = "들고 있는 물건을 내려놓은 뒤 도구를 꺼내 주세요."; return false; }
+            if (!cabinet.TryGetValue(id, out var entry)) { failure = "술장에 등록되지 않은 도구입니다. (" + id + ")"; return false; }
             // 복원 시 액체도 같은 위치로 옮기므로, 집기 전에 시뮬레이션 경계 안의 위치로 맞춘다.
             // 게임 세션은 바닥 높이 제한을 두지 않으므로(GpuCraftingSession) 술장 위치 그대로 꺼내진다.
             bool refill = entry.glass != null && entry.glass.IsBroken;
@@ -299,6 +300,8 @@ namespace Slainte.Bartending
             if (entry.instance == null)
             {
                 entry.instance = SpawnSized(entry.prefab, id, pickupPosition);
+                if (entry.instance.kind == LabItemKind.Spoon)
+                    BarSpoonSpin.Attach(entry.instance, entry.tool.stateSprites);
                 if (entry.instance.TryGetComponent(out entry.glass))
                     entry.glass.Broken += HandleGlassBroken;
             }
@@ -311,13 +314,15 @@ namespace Slainte.Bartending
                 entry.glass.RestoreIntact();
             }
             else if (!entry.instance.IsStored || !entry.instance.TryRestore(pickupPosition))
-            { failure = "This tool is already deployed or its contents are still updating."; return false; }
-            if (!rig.Interactor.Pick(entry.instance, position)) { failure = "The GPU tool could not be picked up."; return false; }
+            { failure = "이미 꺼낸 도구이거나 내용물이 아직 갱신 중입니다."; return false; }
+            if (!rig.Interactor.Pick(entry.instance, position)) { failure = "도구를 집을 수 없습니다."; return false; }
             ToolAvailabilityChanged?.Invoke(id, false);
             return true;
         }
 
-        public bool IsHeldTool() => FindHeldToolId() != null;
+        // 조립할 수 있는 위치에서는 수동 조립을 우선한다. 부품만 술장에 놓으면 본체 수납을 안내한다.
+        public bool IsHeldTool() => rig.Interactor.HeldPart != null
+            ? !rig.Interactor.HeldPart.CanAttach() : FindHeldToolId() != null;
 
         private void HandleGlassBroken(FluidExperimentBreakableGlass glass)
         {
@@ -338,15 +343,15 @@ namespace Slainte.Bartending
             return null;
         }
 
-        internal bool CanReturnHeldTool() => IsHeldTool() && CheckToolReturn(rig.Interactor.Held, out _);
+        internal bool CanReturnHeldTool() => FindHeldToolId() != null && CheckToolReturn(rig.Interactor.Held, out _);
 
         private bool CheckToolReturn(FluidExperimentBody held, out string failure)
         {
             failure = string.Empty;
-            if (held.kind == LabItemKind.Shaker && (!held.HasCap || !held.HasStrainer))
-            { failure = "Reassemble the shaker before returning it."; return false; }
+            if (!held.CanCollectShakerParts)
+            { failure = "이 셰이커의 캡과 스트레이너를 회수할 수 없습니다."; return false; }
             if (!rig.Liquid.CanSuspendContents)
-            { failure = "Wait for the next liquid tick before returning this tool."; return false; }
+            { failure = "액체가 들어가는 중입니다. 잠시 후 다시 수납해 주세요."; return false; }
             return true;
         }
 
@@ -355,13 +360,20 @@ namespace Slainte.Bartending
             failure = string.Empty;
             string id = FindHeldToolId();
             var held = rig.Interactor.Held;
-            if (id == null || !CheckToolReturn(held, out failure)) return false;
+            if (id == null)
+            {
+                failure = rig.Interactor.HeldPart != null
+                    ? "셰이커 본체를 술장에 넣으면 캡과 스트레이너도 함께 수납됩니다."
+                    : "수납할 도구를 먼저 집어 주세요.";
+                return false;
+            }
+            if (!CheckToolReturn(held, out failure)) return false;
             ReturnStarted?.Invoke(held);
             rig.Interactor.ReleaseWithVelocity(Vector2.zero);
             rig.World.RefreshIceContainment();
             bool stored = held.TryStore();
             ReturnFinished?.Invoke(held, stored);
-            if (!stored) { failure = "The tool could not be stored."; return false; }
+            if (!stored) { failure = "도구를 수납할 수 없습니다."; return false; }
             ToolAvailabilityChanged?.Invoke(id, true);
             return true;
         }

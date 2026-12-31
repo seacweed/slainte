@@ -156,6 +156,7 @@ namespace Slainte.Bartending
         private float nextContentsRefreshTime;
 
         internal CocktailTechnique RequiredTechniques { get; set; }
+        internal IceRequirement ShakeIceRequirement { get; set; }
         public int VisibleVesselLabelCount => labels.Count;
         public void BindGpuWorld(FluidExperimentWorld world) => gpuWorld = world;
         public bool TryGetGpuVesselContentsText(FluidExperimentBody body, out string text)
@@ -735,7 +736,7 @@ namespace Slainte.Bartending
             // Keep both steps visible for a combined recipe and carry completed steps across pours.
             const CocktailTechnique both = CocktailTechnique.Stir | CocktailTechnique.Shake;
             bool showBoth = (RequiredTechniques & both) == both;
-            var completed = techniques.CompletedTechniquesIn(vessel);
+            var completed = techniques.CompletedTechniquesIn(vessel, ShakeIceRequirement);
             bool stirred = (completed & CocktailTechnique.Stir) != 0;
             bool shaken = (completed & CocktailTechnique.Shake) != 0;
             int lines = 0;
@@ -746,7 +747,7 @@ namespace Slainte.Bartending
             }
             if (shaking || showBoth || shaken)
             {
-                int shakePercent = shaken ? 100 : techniques.ShakePercent(vessel);
+                int shakePercent = shaken ? 100 : techniques.ShakePercent(vessel, ShakeIceRequirement);
                 contentsBuilder.Append("<b>셰이킹</b>  ").Append(shakePercent).AppendLine("%");
                 lines++;
             }

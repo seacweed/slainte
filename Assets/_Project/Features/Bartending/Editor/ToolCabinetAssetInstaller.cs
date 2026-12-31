@@ -302,7 +302,9 @@ namespace Slainte.Editor
             definition.kind = kind;
             definition.cabinetLayers = LoadSprites(ToolRoot, layerNames);
             definition.worldLayers = LoadSprites(ToolRoot, layerNames);
-            definition.stateSprites = LoadSprites(ToolRoot, stateNames);
+            // Keep the optional artist-assigned spin frames when rebuilding the cabinet.
+            if (kind != ToolKind.BarSpoon || stateNames.Length > 0)
+                definition.stateSprites = LoadSprites(ToolRoot, stateNames);
             definition.iceSprites = LoadSprites(IceRoot, iceNames);
             definition.worldPrefab = string.IsNullOrWhiteSpace(prefabPath)
                 ? null

@@ -30,11 +30,18 @@ namespace Slainte.Bartending.FluidGpuExperiment
         public bool IsStored { get; private set; }
         private readonly List<FluidExperimentBody> storedContents = new List<FluidExperimentBody>();
 
+        internal bool CanCollectShakerParts => kind != LabItemKind.Shaker
+            || (ShakerCap != null && ShakerCap.Owner == this && !ShakerCap.IsHeld
+                && ShakerStrainer != null && ShakerStrainer.Owner == this && !ShakerStrainer.IsHeld);
+
         // 일반 비활성화는 파손/제거 경로로 소유권을 해제한다. 보관은 ID와 담긴 물체를 유지해야 한다.
         public bool TryStore()
         {
             if (IsStored || World == null || IsHeld || kind == LabItemKind.Dispenser) return false;
-            if (!World.Liquid.TrySuspendContents(Id, true)) return false;
+            if (!CanCollectShakerParts || !World.Liquid.TrySuspendContents(Id, true)) return false;
+            // 수납이 확정된 후에만 본체 소유의 기존 부품을 회수한다. 미리보기·거부 시에는 위치를 유지한다.
+            if (kind == LabItemKind.Shaker && !HasCap)
+                SetShakerClosure(FluidExperimentShakerClosure.Closed);
             storedContents.Clear();
             foreach (var item in new List<FluidExperimentBody>(World.Items))
                 if (item != null && item.ContainingVesselId == Id)

@@ -37,7 +37,7 @@
 #define STATE_STIR_ATTEMPTED 1u
 #define STATE_SHAKEN_WITH_ICE 2u
 #define STATE_SUSPENDED 4u
-#define MIX_NEIGHBOR_NORMALIZATION 32.0
+#define FREE_STREAM_NORMALIZATION 32.0
 
 
 struct LiquidParticle
@@ -1518,7 +1518,7 @@ void ReleaseOwner(uint3 dispatchId : SV_DispatchThreadID)
 }
 // Symmetric mass exchange k_ij. Both endpoints use the same birth-clipped time and volume
 // product, so an unequal-volume or newly born pair exchanges equal/opposite ingredient ml.
-float ConservativeExchange(uint i, uint j, LiquidParticle a, LiquidParticle b)
+float ContactMass(uint i, uint j, LiquidParticle a, LiquidParticle b)
 {
     if (a.active == 0u || b.active == 0u || a.volumeMl <= 0.0 || b.volumeMl <= 0.0
         || ((a.stateFlags | b.stateFlags) & STATE_SUSPENDED) != 0u
@@ -1526,10 +1526,17 @@ float ConservativeExchange(uint i, uint j, LiquidParticle a, LiquidParticle b)
     float sharedDt = min(_StreamParticles[i].stepDt, _StreamParticles[j].stepDt);
     if (sharedDt <= 0.000001) return 0.0;
     float distanceWeight = saturate(1.0 - length(a.position - b.position) / max(1e-5, _SmoothingRadius));
+    return distanceWeight * (a.volumeMl * b.volumeMl / (a.volumeMl + b.volumeMl));
+}
+
+float ConservativeExchange(uint i, uint j, LiquidParticle a, LiquidParticle b)
+{
+    float mass = ContactMass(i, j, a, b);
+    if (mass <= 0.0) return 0.0;
+    float sharedDt = min(_StreamParticles[i].stepDt, _StreamParticles[j].stepDt);
     float agitation = saturate(length(a.velocity - b.velocity) / max(.01, _FullMixRelativeSpeed));
-    float weight = min((_PassiveMixRate + _AgitationMixRate * agitation) * distanceWeight * sharedDt,
-        _MaximumMixPerSubstep) / MIX_NEIGHBOR_NORMALIZATION;
-    return weight * (a.volumeMl * b.volumeMl / (a.volumeMl + b.volumeMl));
+    float rate = min((_PassiveMixRate + _AgitationMixRate * agitation) * sharedDt, _MaximumMixPerSubstep);
+    return mass * rate;
 }
 
 [numthreads(THREAD_GROUP_SIZE, 1, 1)]
@@ -1538,6 +1545,12 @@ void CalculateConservativeMixWeights(uint3 dispatchId : SV_DispatchThreadID)
     uint i = dispatchId.x;
     if (i >= (uint)_ParticleCapacity) return;
     LiquidParticle p = _Particles[i];
+    // Outside a vessel, preserve the original stream mixing scale.
+    if (p.vesselId == 0u)
+    {
+        _ConservativeMixWeights[i] = FREE_STREAM_NORMALIZATION;
+        return;
+    }
     float sum = 0.0;
     if (p.active != 0u && p.volumeMl > 0.0)
     {
@@ -1549,14 +1562,14 @@ void CalculateConservativeMixWeights(uint3 dispatchId : SV_DispatchThreadID)
             int j = _GridHeads[GetCellIndex(cell)], guard = 0;
             while (j >= 0 && guard++ < _ParticleCapacity)
             {
-                if (j != (int)i) sum += ConservativeExchange(i, (uint)j, p, _Particles[j]) / p.volumeMl;
+                if (j != (int)i) sum += ContactMass(i, (uint)j, p, _Particles[j]) / p.volumeMl;
                 j = _GridNext[j];
             }
         }
     }
-    // Limit the sum, not each channel after mixing. The maximum of both endpoint factors is
-    // symmetric and gives a convex update even in a very dense neighborhood.
-    _ConservativeMixWeights[i] = max(1.0, sum / max(1e-5, _MaximumMixPerSubstep));
+    // Normalize by actual contact, not a fixed neighbour count. A shared divisor
+    // bounds both endpoints by the per-step rate without transferring technique flags.
+    _ConservativeMixWeights[i] = max(1.0, sum);
 }
 
 [numthreads(THREAD_GROUP_SIZE, 1, 1)]

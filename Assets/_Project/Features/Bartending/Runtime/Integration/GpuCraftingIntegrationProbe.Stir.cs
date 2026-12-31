@@ -24,6 +24,8 @@ namespace Slainte.Bartending
             var shaker = rig.Spawn(shakerPrefab, rect.center + Vector2.right * 2,
                 scale: session.Supply.GetShelfScale(shakerPrefab, "tool_cobbler_shaker"));
             var required = overlay.RequiredTechniques;
+            var originalShakeIce = overlay.ShakeIceRequirement;
+            FluidExperimentBody ice = null;
             var recipe = new CocktailRecipe
             {
                 id = "test_dual", requiredTechnique = CocktailRecipeCsvLoader.ParseTechnique("스터 + 셰이킹")
@@ -149,6 +151,31 @@ namespace Slainte.Bartending
                 Expect(-1);
                 Checks.Add($"stir label 0 -> {middle}% -> idle 3s, remove/reinsert after 1s: {middle}% -> "
                     + $"{nearEnd}% held 2s -> {resumed}% after 2 ticks -> 100% with GPU flags, volume retained");
+
+                // Keep the same vessel, GPU generation, ingredient and volume. Do not
+                // query progress while empty: idle observation must end the old batch.
+                input.MoveHeld(glass.Position + Vector2.up);
+                spoon.ApplyHeldPose();
+                Tick(5);
+                Require(liquid.TryTransferContents(glass.Id, liquid.SnapshotRevision, out _)
+                    && liquid.VolumeIn(glass.Id) == 0, "Could not drain the stirred glass.");
+                Tick(8);
+                Require(liquid.Fill(glass, ingredient, 40) == 40, "Same-ingredient refill failed.");
+                Tick(55);
+                Tick(1, glass);
+                spoon.SetSpoonContactEnabled(true);
+                Tick(3);
+                yield return new WaitForSecondsRealtime(.15f);
+                Expect(0);
+                Require(world.Cocktails.StirPercent(glass) == 0, "Refill restored the previous stir timer.");
+                Tick(15, glass);
+                int refilled = world.Cocktails.StirPercent(glass);
+                Require(refilled > 0 && refilled < 40 && world.Cocktails.CompletedTechniquesIn(glass) == CocktailTechnique.None,
+                    $"New 40 ml inherited stir history: {refilled}%.");
+                yield return new WaitForSecondsRealtime(.15f);
+                Expect(refilled);
+                Checks.Add($"stirred 40 ml -> empty -> same 40 ml: 0% then {refilled}% after 15 ticks, no GPU completion");
+                spoon.SetSpoonContactEnabled(false);
                 bootstrap.SetRecipeTechniques(recipe.requiredTechnique);
                 liquid.ResetSimulation();
                 Require(liquid.Fill(glass, ingredient, 40) == 40, "Second ingredient fixture fill failed.");
@@ -348,10 +375,79 @@ namespace Slainte.Bartending
                 yield return new WaitForSecondsRealtime(.15f);
                 ExpectBoth(shaker, 100, 100, true);
                 Checks.Add($"stir -> shake: {beforeCap}% preserved through closing/reopening, stir 100% and shake {shakeMiddle}% preserved while using spoon, both 100%, combined recipe and TMP layout validated");
+
+                liquid.ResetSimulation();
+                Require(liquid.Fill(shaker, ingredient, 40) == 40, "Shake pause fixture fill failed.");
+                Tick(55);
+                Tick(46, shake: true);
+                int paused = world.Cocktails.ShakePercent(shaker);
+                Require(paused >= 85 && paused < 100, $"Unexpected progress before short pause: {paused}%.");
+                Tick(25);
+                for (int i = 0; i < 10; ++i)
+                {
+                    shaker.SetHeldPose(shaker.Position + Vector2.left * .06f, 0);
+                    shaker.ApplyHeldPose();
+                    Tick(1);
+                }
+                Require(world.Cocktails.ShakePercent(shaker) == paused
+                    && world.Cocktails.CompletedTechniquesIn(shaker) == CocktailTechnique.None,
+                    "One-way motion after a 0.5 second pause earned a shake.");
+                Tick(12, shake: true);
+                Require(world.Cocktails.ShakePercent(shaker) == 100
+                    && world.Cocktails.CompletedTechniquesIn(shaker) == CocktailTechnique.Shake,
+                    "Reversing after the pause failed to resume earned shake progress.");
+                Checks.Add($"shake {paused}% -> 0.5 s idle -> 10 one-way ticks: {paused}% -> resumed swing: 100%");
+
+                // Use a single known ingredient to isolate the order's shake-ice
+                // requirement from glass, serving ice and unrelated recipe criteria.
+                var iceRecipe = new CocktailRecipe { id = "test_ice_shake", requiredTechnique = CocktailTechnique.Shake,
+                    shakeIceRequirement = IceRequirement.Required };
+                iceRecipe.ingredients.Add(new CocktailRecipeIngredient { item = ingredient, targetMl = 40, toleranceMl = 5 });
+                catalog.Add(iceRecipe);
+                var order = new GeneratedCocktailOrder { requestedRecipe = iceRecipe };
+                Require(order.ShakeIceRequirement == IceRequirement.Required, "Order lost the shake-ice rule.");
+                order.acceptedRecipes = new[] { iceRecipe, recipe };
+                Require(order.ShakeIceRequirement == IceRequirement.Any, "Alternative accepts dry shaking.");
+                order.acceptedRecipes = new[] { iceRecipe, new CocktailRecipe { requiredTechnique = CocktailTechnique.Stir } };
+                Require(order.ShakeIceRequirement == IceRequirement.Required, "Stir alternative masked shake-ice rule.");
+                bootstrap.SetRecipeTechniques(order.RequiredTechniques, order.ShakeIceRequirement);
+                void ExpectIceShake(int percent, bool hasIce)
+                {
+                    Require(overlay.TryGetGpuVesselContentsText(shaker, out var text)
+                        && text.Contains($"셰이킹</b>  {percent}%"), $"Expected ice shake {percent}%, got '{text}'.");
+                    Require(liquid.TryBuildCocktailComposition(shaker, world.Cocktails.ItemCatalog,
+                        out var composition, out var error), error);
+                    var result = evaluator.EvaluateRecipe(iceRecipe.id, composition);
+                    Require(composition.HasIce == hasIce && result.techniqueValid && result.ingredientsValid
+                        && result.shakeIceValid == (percent == 100) && result.isSuccess == (percent == 100),
+                        $"Shake label, ice and evaluation disagree: {percent}%, {result.failureReason}");
+                }
+                yield return new WaitForSecondsRealtime(.15f);
+                ExpectIceShake(0, false);
+                shaker.SetShakerClosure(FluidExperimentShakerClosure.Open);
+                shaker.SetHeld(false);
+                ice = rig.Spawn(session.Supply.FindBody(LabItemKind.Ice), shaker.LocalToWorld(shaker.contentRegions[0].center));
+                Physics2D.SyncTransforms();
+                world.RefreshIceContainment();
+                shaker.SetHeld(true);
+                shaker.SetShakerClosure(FluidExperimentShakerClosure.Closed);
+                Tick(3);
+                yield return new WaitForSecondsRealtime(.15f);
+                ExpectIceShake(0, true);
+                Tick(18, shake: true);
+                int withIce = world.Cocktails.ShakePercent(shaker);
+                Require(withIce > 0 && withIce < 100, "Expected partial re-shake with ice.");
+                yield return new WaitForSecondsRealtime(.15f);
+                ExpectIceShake(withIce, true);
+                Tick(60, shake: true);
+                yield return new WaitForSecondsRealtime(.15f);
+                ExpectIceShake(100, true);
+                Checks.Add($"ice-required shake: dry 0%, added ice 0%, 18 ticks {withIce}%, finished 100%, evaluation agrees");
             }
             finally
             {
-                bootstrap.SetRecipeTechniques(required);
+                bootstrap.SetRecipeTechniques(required, originalShakeIce);
+                if (ice != null) { ice.gameObject.SetActive(false); Destroy(ice.gameObject); }
                 shaker.gameObject.SetActive(false);
                 Destroy(shaker.gameObject);
                 if (input.Held == spoon) input.ReleaseWithVelocity(Vector2.zero);

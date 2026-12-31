@@ -74,6 +74,24 @@ namespace Slainte.Bartending
                 return techniques;
             }
         }
+
+        // Only constrain the shake meter when all shake-capable answers agree.
+        // A stir-only alternative places no constraint on a player choosing to shake.
+        public IceRequirement ShakeIceRequirement
+        {
+            get
+            {
+                IceRequirement? rule = requestedRecipe != null && (requestedRecipe.requiredTechnique & CocktailTechnique.Shake) != 0
+                    ? requestedRecipe.shakeIceRequirement : null;
+                foreach (var recipe in acceptedRecipes)
+                {
+                    if ((recipe.requiredTechnique & CocktailTechnique.Shake) == 0) continue;
+                    if (rule.HasValue && rule.Value != recipe.shakeIceRequirement) return IceRequirement.Any;
+                    rule = recipe.shakeIceRequirement;
+                }
+                return rule ?? IceRequirement.Any;
+            }
+        }
         public CocktailOrderTemplate sourceTemplate;
         public readonly HashSet<string> requiredTasteTags = new(System.StringComparer.OrdinalIgnoreCase);
         public readonly HashSet<string> requiredMoodTags = new(System.StringComparer.OrdinalIgnoreCase);
