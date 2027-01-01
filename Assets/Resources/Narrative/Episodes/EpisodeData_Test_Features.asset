@@ -39,8 +39,8 @@ MonoBehaviour:
     choices: []
     branches: []
     characters:
-    - characterKey: f54
-      expressionKey: smile
+    - characterKey: animation_test
+      expressionKey: smile_anim
       slotIndex: 0
       layer: 0
     requiresCrafting: 0
@@ -131,8 +131,8 @@ MonoBehaviour:
         episodeId: 
     branches: []
     characters:
-    - characterKey: f54
-      expressionKey: mid
+    - characterKey: animation_test
+      expressionKey: smile_loop
       slotIndex: 0
       layer: 0
     requiresCrafting: 0

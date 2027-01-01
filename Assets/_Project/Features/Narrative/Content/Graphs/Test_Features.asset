@@ -44,6 +44,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -102,6 +103,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -159,6 +161,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -214,6 +217,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -271,6 +275,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -336,6 +341,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -372,6 +378,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -408,6 +415,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -444,6 +452,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -481,6 +490,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -518,6 +528,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -561,7 +572,7 @@ MonoBehaviour:
     requiredCustomerAppearances: []
   SettlementRewards: []
   SourceCsvPath: Assets/_Project/Features/Narrative/Content/Source/Episodes/EpisodeData_Test_Features.csv
-  LastSyncedCsvHash: 3C683D23560CF18A1D384AC6C42B1F62
+  LastSyncedCsvHash: AC59AC15F1B87F2526ACF669BC63D77E
   Nodes:
   - {fileID: 1846172634820032386}
   - {fileID: -2725015963870783935}
@@ -695,6 +706,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -752,6 +764,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -809,6 +822,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -857,8 +871,8 @@ MonoBehaviour:
       \uC5B4\uB5BB\uAC8C \uBCF4\uC5EC\uC57C \uD558\uB294\uC9C0 \uB0B4\uAC00 \uB9D0\uD574
       \uC904 \uD14C\uB2C8 \uD654\uBA74\uACFC \uBE44\uAD50\uD574 \uBD10."
     CharacterAppearances:
-    - CharacterKey: f54
-      ExpressionKey: smile
+    - CharacterKey: animation_test
+      ExpressionKey: smile_anim
       SlotIndex: 0
       Layer: 0
     Choices: []
@@ -866,6 +880,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -885,8 +900,8 @@ MonoBehaviour:
     Text: "\uBA3C\uC800 \uCF24 \uD50C\uB798\uADF8\uB97C \uACE8\uB77C \uC918. \uACE0\uB974\uC9C0
       \uC54A\uC740 \uD50C\uB798\uADF8\uB294 \uAEBC\uC838."
     CharacterAppearances:
-    - CharacterKey: f54
-      ExpressionKey: mid
+    - CharacterKey: animation_test
+      ExpressionKey: smile_loop
       SlotIndex: 0
       Layer: 0
     Choices:
@@ -926,6 +941,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -985,6 +1001,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1041,6 +1058,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1096,6 +1114,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1182,6 +1201,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1242,6 +1262,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6
@@ -1298,6 +1319,7 @@ MonoBehaviour:
     BgmClipName: 
     SfxCommand: 0
     SfxClipName: 
+    Directives: []
     CraftingOrderTicket: {fileID: 0}
     CraftingTicketKey: 
     CraftingOrderType: 6

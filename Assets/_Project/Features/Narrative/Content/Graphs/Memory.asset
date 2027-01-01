@@ -2479,7 +2479,7 @@ MonoBehaviour:
   OutgoingBranches:
   - Next
   RouterNodeId: 
-  ShowAllEvents: 0
+  ShowAllEvents: 1
 --- !u!114 &3135112117684187673
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4005,4 +4005,4 @@ MonoBehaviour:
   - "\uC548\uB155\uD558\uC138\uC694\u2026"
   - "\u2026"
   RouterNodeId: 
-  ShowAllEvents: 0
+  ShowAllEvents: 1

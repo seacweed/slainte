@@ -15,7 +15,7 @@ nodeId,speakerKey,overrideSpeakerName,text,nextNodeId,requiresCrafting,craftingT
 2_1_1,f54,,A만 켰어. 다음 선택지는 <b>4개</b>야. 'A가 꺼져 있을 때'만 안 보여야 해.,3,,,,,,,,,,
 2_2_1,f54,,B만 켰어. 다음 선택지는 <b>4개</b>야. 'A가 켜져 있을 때'만 안 보여야 해.,3,,,,,,,,,,
 2_3_1,f54,,A와 B를 둘 다 켰어. 다음 선택지는 <b>4개</b>야. 'A가 꺼져 있을 때'만 안 보여야 해.,3,,,,,,,,,,
-2_4_1,f54,,"둘 다 껐어. 다음 선택지는 <b>3개</b>야. '항상 표시' 2개와 'A가 꺼져 있을 때'만 보여야 해.",3,,,,,,,,,,
+2_4_1,f54,,둘 다 껐어. 다음 선택지는 <b>3개</b>야. '항상 표시' 2개와 'A가 꺼져 있을 때'만 보여야 해.,3,,,,,,,,,,
 3,f54,,추가 선택지 테스트야. 개수를 확인하고 아무거나 골라 줘.,,,,,,,,,,,
 4_1_1,f54,,'항상 표시 1'을 골랐어.,5,,,,,,,,,,
 4_2_1,f54,,'A가 켜져 있을 때'를 골랐어. A가 켜져 있어야 정상이야.,5,,,,,,,,,,
@@ -38,8 +38,8 @@ nodeId,result,nextNodeId,flag,varChanges
 
 #NODE_CHARS
 nodeId,characterKey,expressionKey,slotIndex,layer
-0,f54,smile,0,
-1,f54,mid,0,
+0,animation_test,smile_anim,0,
+1,animation_test,smile_loop,0,
 2_1_1,f54,mid,0,
 2_2_1,f54,mid,0,
 2_3_1,f54,mid,0,
